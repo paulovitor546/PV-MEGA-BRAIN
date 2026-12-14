@@ -1,0 +1,2412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>PV MEGA BRAIN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2ee; --panel:#ffffff; --panel2:#f4f7f4; --ink:#101812; --muted:#5c6b5f;
+    --line:#d9e2da; --accent:#16a34a; --accent-ink:#ffffff; --accent-soft:#e2f4e7;
+    --amber:#b45309; --amber-soft:#fdf0dd; --red:#b91c1c; --red-soft:#fde8e8;
+    --chatgpt:#0f766e; --claude:#c05621; --gemini:#2563eb; --muse:#16a34a;
+    --shadow:0 10px 30px rgba(16,40,24,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#070b08; --panel:#0e1510; --panel2:#121c14; --ink:#eef6ef; --muted:#9db3a2;
+      --line:#223128; --accent:#2ee06f; --accent-ink:#04140a; --accent-soft:#12301d;
+      --amber:#fbbf24; --amber-soft:#33270c; --red:#f87171; --red-soft:#381414;
+      --chatgpt:#2dd4bf; --claude:#fb923c; --gemini:#60a5fa; --muse:#2ee06f;
+      --shadow:0 14px 36px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;overflow-x:clip;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+  .layout>*{min-width:0}
+  /* ---------- Sidebar ---------- */
+  .side{position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid var(--line);
+    background:var(--panel);display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+  .brand{display:flex;gap:12px;align-items:center;padding:2px 6px}
+  .brand-mark{width:44px;height:44px;flex:none;border-radius:13px;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;font-weight:900;font-size:15px;letter-spacing:.02em}
+  .brand b{display:block;font-size:16px;letter-spacing:.04em;line-height:1.1}
+  .brand span{font-size:12px;color:var(--muted)}
+  nav.tabs{display:flex;flex-direction:column;gap:6px}
+  .tab{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;border:1px solid transparent;
+    border-radius:12px;background:transparent;font-weight:600;font-size:14.5px;color:var(--muted)}
+  .tab svg{width:19px;height:19px;flex:none}
+  .tab:hover{background:var(--panel2);color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--accent-soft);color:var(--ink);border-color:var(--line)}
+  .tab .count{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:12px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--muted)}
+  .side-foot{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+  .side-foot b{font-size:13px;display:block;margin-bottom:6px}
+  .side-foot p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:99px;background:var(--amber);margin-right:6px;vertical-align:1px}
+  /* ---------- Main ---------- */
+  main{padding:26px clamp(16px,3.5vw,42px) 60px;max-width:1240px;width:100%;margin:0 auto;min-width:0}
+  section.view{display:none}
+  section.view.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+  h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0 0 10px;font-weight:900;letter-spacing:-.01em}
+  h2{font-size:21px;margin:0 0 6px;font-weight:800}
+  h3{font-size:16px;margin:0 0 6px;font-weight:800}
+  .lead{color:var(--muted);font-size:16px;line-height:1.55;margin:0;max-width:62ch}
+  .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3.4vw,36px);box-shadow:var(--shadow)}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:7px 12px;
+    border-radius:99px;border:1px solid var(--line);background:var(--panel2)}
+  .pill.warn{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+  .pill.ok{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+  .hero-art{width:100%;height:auto;display:block}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .stat .num{font-family:"JetBrains Mono",monospace;font-size:34px;font-weight:700;line-height:1}
+  .stat .lbl{color:var(--muted);font-size:13px;font-weight:600;margin-top:7px;line-height:1.4}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .card p{color:var(--muted);line-height:1.55;margin:0}
+  .ia-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+  .ia{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel2)}
+  .ia .tag{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .ia b{display:block;font-size:18px;margin:6px 0 4px}
+  .ia span{font-size:13px;color:var(--muted);line-height:1.45;display:block}
+  .ia .agents{margin-top:10px;font-size:12.5px;font-weight:700}
+  .guard{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+  .guard:last-child{border-bottom:0;padding-bottom:0}
+  .guard:first-of-type{padding-top:4px}
+  .guard .ic{width:36px;height:36px;flex:none;border-radius:10px;background:var(--red-soft);color:var(--red);display:grid;place-items:center}
+  .guard .ic svg{width:18px;height:18px}
+  .guard b{font-size:14.5px;display:block}
+  .guard span{font-size:13px;color:var(--muted);line-height:1.45}
+  .lock{margin-left:auto;flex:none;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;
+    color:var(--red);background:var(--red-soft);padding:5px 9px;border-radius:99px}
+  .section-head{margin:6px 0 18px}
+  /* ---------- Salas ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .filters input[type="search"],.filters select,.field input,.field select,.field textarea{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:14.5px}
+  .filters input[type="search"]{flex:1 1 220px}
+  .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}
+  .room{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;
+    display:flex;flex-direction:column;gap:9px;transition:border-color .15s,transform .15s;width:100%}
+  .room:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .room-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .room-num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;color:var(--muted)}
+  .room h3{margin:0;font-size:17px}
+  .room p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5;flex:1}
+  .room-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .badge{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel2)}
+  .badge.ia-ChatGPT{color:var(--chatgpt)} .badge.ia-Claude{color:var(--claude)}
+  .badge.ia-Gemini{color:var(--gemini)} .badge.ia-Muse{color:var(--muse)}
+  .badge.dept{color:var(--muted);font-weight:600}
+  .status{font-size:12px;font-weight:700;color:var(--amber)}
+  .empty{border:1.5px dashed var(--line);border-radius:18px;padding:34px;text-align:center;color:var(--muted)}
+  /* ---------- Forms / buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 18px;
+    font-weight:800;font-size:14.5px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
+  .btn.danger{color:var(--red)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+  .field label{font-size:13px;font-weight:800}
+  .field textarea{resize:vertical;min-height:84px;line-height:1.5}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .note{font-size:13px;color:var(--muted);line-height:1.55}
+  /* ---------- Comunicação ---------- */
+  .feed{display:flex;flex-direction:column;gap:12px}
+  .msg{border:1px solid var(--line);border-radius:16px;padding:15px 17px;background:var(--panel2)}
+  .msg-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin-bottom:7px}
+  .msg-head b{font-size:14px}
+  .msg-head .arrow{color:var(--muted)}
+  .msg-head time{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted)}
+  .msg p{margin:0;line-height:1.55;font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .msg .state{margin-top:9px;font-size:12px;font-weight:700;color:var(--amber)}
+  /* ---------- Tarefas ---------- */
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
+  .col{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:120px}
+  .col h3{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px}
+  .col h3 .n{font-family:"JetBrains Mono",monospace;font-size:12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:99px;padding:1px 8px;color:var(--muted)}
+  .task{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+  .task b{font-size:14.5px;line-height:1.4;display:block}
+  .task .meta{font-size:12.5px;color:var(--muted);margin:6px 0 10px;line-height:1.5}
+  .prio{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
+  .prio.alta{background:var(--red-soft);color:var(--red)}
+  .prio.media{background:var(--amber-soft);color:var(--amber)}
+  .prio.baixa{background:var(--accent-soft);color:var(--accent)}
+  .task-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .col .none{color:var(--muted);font-size:13px;text-align:center;padding:14px 4px}
+  /* ---------- Permissões ---------- */
+  .perm-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .perm-row:last-child{border-bottom:0}
+  .perm-row>div{min-width:0;flex:1}
+  .perm-row b{font-size:15px;display:block;overflow-wrap:anywhere}
+  .perm-row span{font-size:13px;color:var(--muted);line-height:1.45;display:block;overflow-wrap:anywhere}
+  .perm-row .lock-note{color:var(--red);font-weight:700;margin-top:4px}
+  .switch{margin-left:auto;flex:none;width:56px;height:34px;border-radius:99px;border:1px solid var(--line);
+    background:var(--panel2);position:relative;padding:0;min-height:34px}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:99px;
+    background:var(--muted);transition:left .18s,background .18s}
+  .switch[aria-checked="true"]{background:var(--accent-soft)}
+  .switch[aria-checked="true"]::after{left:25px;background:var(--accent)}
+  .switch:disabled{opacity:.5;cursor:not-allowed}
+  /* ---------- Histórico / etapas ---------- */
+  .timeline{list-style:none;margin:0;padding:0}
+  .timeline li{display:grid;grid-template-columns:86px 18px 1fr;gap:12px;padding:0 0 20px;position:relative}
+  .timeline time{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);padding-top:2px;text-align:right}
+  .timeline .pt{width:13px;height:13px;border-radius:99px;background:var(--accent);margin-top:3px;justify-self:center;z-index:1}
+  .timeline li::before{content:"";position:absolute;left:calc(86px + 12px + 8px);top:18px;bottom:-2px;width:2px;background:var(--line)}
+  .timeline li:last-child::before{display:none}
+  .timeline b{font-size:15px;display:block}
+  .timeline span{color:var(--muted);font-size:13.5px;line-height:1.5}
+  .steps{display:flex;flex-direction:column;gap:14px}
+  .step{display:grid;grid-template-columns:58px 1fr auto;gap:16px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .step .n{width:52px;height:52px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);
+    display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:19px}
+  .step.current{border-color:var(--accent)}
+  .step.current .n{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .step p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.55}
+  .step .state{font-size:12px;font-weight:800;padding:6px 11px;border-radius:99px;background:var(--panel2);color:var(--muted);white-space:nowrap}
+  .step.current .state{background:var(--amber-soft);color:var(--amber)}
+  .step.done .state{background:var(--accent-soft);color:var(--accent)}
+  /* ---------- Drawer ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(4,10,6,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .overlay.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100dvh;width:min(440px,100vw);max-width:100vw;background:var(--panel);z-index:41;
+    transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;
+    overflow-y:auto;overflow-x:hidden;padding:24px;
+    padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:var(--shadow)}
+  .drawer.open{transform:none;visibility:visible;transition:transform .25s ease}
+  .drawer-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+  .drawer-head>div{min-width:0;flex:1}
+  .drawer-head .x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);font-size:18px;line-height:1}
+  .drawer h2{font-size:24px;overflow-wrap:anywhere}
+  .drawer .sub{color:var(--muted);line-height:1.55;margin:8px 0 18px;overflow-wrap:anywhere}
+  .drawer .note,.drawer .badge{overflow-wrap:anywhere}
+  .drawer .badge{white-space:normal}
+  .drawer .field input,.drawer .field select,.drawer .field textarea{width:100%;max-width:100%;min-width:0}
+  .drawer .btn{max-width:100%;white-space:normal;text-align:center}
+  .drawer h3{margin:24px 0 4px}
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;
+    padding:13px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .mt{margin-top:18px}
+  /* ---------- Memória / backup / modal (Etapa 2) ---------- */
+  .mem-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+  .mem-stats .stat{background:var(--panel2)}
+  .status-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .danger-card{border-color:var(--red)}
+  .btn.danger-solid{background:var(--red);color:#fff;border-color:transparent}
+  .file-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+    padding:11px 18px;font-weight:800;font-size:14.5px;border:1px solid var(--line);
+    background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:2.25rem}
+  .mem-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel2);margin-bottom:10px}
+  .mem-item b{font-size:14px;display:block;overflow-wrap:anywhere}
+  .mem-item span{font-size:13px;color:var(--muted);line-height:1.5;display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+  .mem-item .when{font-family:"JetBrains Mono",monospace;font-size:11.5px;margin-top:5px}
+  .mem-kind{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+  .mem-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:5px}
+  .icon-btn{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--red);font-size:15px;line-height:1}
+  .modal-overlay{position:fixed;inset:0;background:rgba(4,10,6,.6);z-index:70;display:grid;place-items:center;padding:18px}
+  .modal-overlay[hidden]{display:none}
+  .modal{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;
+    width:min(540px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;padding:24px;box-shadow:var(--shadow)}
+  .modal p,.modal li{color:var(--muted);line-height:1.55;font-size:14.5px}
+  .modal ul{margin:10px 0;padding-left:20px}
+  .modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .modal-actions .btn{flex:1 1 auto}
+  .summary-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+  .summary-box p{margin:4px 0}
+  .room .mem-line{font-size:12px;font-weight:700;color:var(--accent)}
+  /* ---------- Piloto IA local (Incremento 3.2, só Sala 01) ---------- */
+  .ai-panel{border:1px solid var(--accent);border-radius:18px;padding:18px;margin:18px 0;background:var(--panel2)}
+  .ai-panel h3{margin-top:0}
+  .ai-status{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;
+    padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
+  .ai-status.active{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+  .ai-status.loading{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+  .ai-status.unavailable{background:var(--red-soft);color:var(--red);border-color:transparent}
+  .ai-progress{height:12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin:12px 0 8px}
+  .ai-progress-bar{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s ease}
+  .ai-error{border:1px solid var(--red);background:var(--red-soft);color:var(--red);
+    border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.55;margin-top:14px;overflow-wrap:anywhere}
+  .ai-reply{border:1px solid var(--line);background:var(--panel);border-radius:14px;
+    padding:14px 16px;margin-top:14px;line-height:1.6;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ai-reply b{display:block;margin-bottom:6px}
+  .ai-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .ai-actions .btn{flex:1 1 auto}
+  /* Diagnóstico do piloto (Incremento 3.2, Passo 1 — só leitura, só Sala 01) */
+  .ai-diag{border:1px solid var(--line);background:var(--panel);border-radius:14px;
+    padding:16px;margin-top:14px}
+  .ai-diag h4{margin:16px 0 8px;font-size:14px}
+  .ai-diag h4:first-child{margin-top:0}
+  .ai-diag dl{margin:0;display:grid;grid-template-columns:minmax(120px,.9fr) 1.4fr;gap:7px 14px}
+  .ai-diag dt{font-size:13px;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
+  .ai-diag dd{margin:0;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+  .ai-diag .ok{color:var(--accent);font-weight:800}
+  .ai-diag .warn{color:var(--amber);font-weight:800}
+  .ai-diag .bad{color:var(--red);font-weight:800}
+  .ai-diag .raw{font-family:"JetBrains Mono",monospace;font-size:11.5px;line-height:1.55;
+    white-space:pre-wrap;word-break:break-word;background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 0}
+  @media (max-width:520px){.ai-diag dl{grid-template-columns:1fr;gap:2px 0}
+    .ai-diag dd{margin-bottom:8px}}
+  /* ---------- Mobile ---------- */
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+    nav.tabs{flex-direction:row;flex-wrap:wrap}
+    .tab{width:auto;padding:10px 13px}
+    .tab .count{display:none}
+    .side-foot{display:none}
+    .hero{grid-template-columns:1fr}
+    .hero-art{max-width:340px;margin:0 auto}
+    .stats{grid-template-columns:1fr 1fr}
+    .grid2,.ia-grid,.board,.form-grid,.mem-stats{grid-template-columns:1fr}
+    .mem-stats{grid-template-columns:1fr 1fr}
+    .step{grid-template-columns:52px 1fr}
+    .step .state{grid-column:2;justify-self:start}
+    .timeline li{grid-template-columns:64px 16px 1fr;gap:9px}
+    .timeline li::before{left:calc(64px + 9px + 7px)}
+    main{padding-top:18px}
+    .drawer{width:100vw;padding:18px;
+      padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">PV</div>
+      <div><b>PV MEGA BRAIN</b><span>Central de agentes de IA</span></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Áreas do painel">
+      <button class="tab" role="tab" aria-selected="true" data-view="visao">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Visão geral</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="salas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+        Salas dos agentes <span class="count">30</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-view="comunicacao">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>
+        Comunicação <span class="count" id="count-msgs">0</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-view="tarefas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tarefas <span class="count" id="count-tasks">0</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-view="permissoes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/></svg>
+        Permissões</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="historico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        Histórico</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="memoria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        Memória &amp; backup</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="etapas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V4"/><path d="M4 4h13l-2.5 4L17 12H4"/></svg>
+        Etapas do projeto</button>
+    </nav>
+    <div class="side-foot">
+      <b><span class="dot" aria-hidden="true"></span><span id="side-etapa">Etapa 2 — Memória local</span></b>
+      <p id="side-etapa-text">Histórico salvo neste navegador e dispositivo. Nenhuma IA conectada; APIs, gastos e publicações automáticas continuam desligados.</p>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ============ VISÃO GERAL ============ -->
+    <section class="view active" id="view-visao">
+      <div class="hero">
+        <div>
+          <h1>30 agentes.<br>Uma central de comando.</h1>
+          <p class="lead">O PV MEGA BRAIN é um projeto novo e independente: 30 salas, uma para cada agente especializado, com comunicação entre eles, tarefas, permissões e histórico — agora com memória salva neste navegador, tudo sob o seu controle, etapa por etapa.</p>
+          <div class="pills">
+            <span class="pill warn" id="etapa-pill">Etapa 2 · Memória local ativa</span>
+            <span class="pill">Piloto IA local só na Sala 01 · opcional</span>
+            <span class="pill ok">APIs desligadas · R$ 0 de custo</span>
+          </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 320 240" role="img" aria-label="Rede de agentes conectados ao núcleo do PV MEGA BRAIN">
+          <g stroke="var(--line)" stroke-width="1.6">
+            <line x1="160" y1="120" x2="52" y2="46"/><line x1="160" y1="120" x2="130" y2="30"/>
+            <line x1="160" y1="120" x2="222" y2="34"/><line x1="160" y1="120" x2="278" y2="72"/>
+            <line x1="160" y1="120" x2="286" y2="150"/><line x1="160" y1="120" x2="228" y2="204"/>
+            <line x1="160" y1="120" x2="128" y2="212"/><line x1="160" y1="120" x2="48" y2="176"/>
+            <line x1="160" y1="120" x2="36" y2="104"/>
+            <line x1="52" y1="46" x2="130" y2="30"/><line x1="222" y1="34" x2="278" y2="72"/>
+            <line x1="48" y1="176" x2="128" y2="212"/><line x1="228" y1="204" x2="286" y2="150"/>
+          </g>
+          <g fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.6">
+            <circle cx="52" cy="46" r="11"/><circle cx="130" cy="30" r="9"/><circle cx="222" cy="34" r="11"/>
+            <circle cx="278" cy="72" r="9"/><circle cx="286" cy="150" r="11"/><circle cx="228" cy="204" r="9"/>
+            <circle cx="128" cy="212" r="11"/><circle cx="48" cy="176" r="9"/><circle cx="36" cy="104" r="10"/>
+          </g>
+          <circle cx="160" cy="120" r="46" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 6"/>
+          <circle cx="160" cy="120" r="34" fill="var(--accent)"/>
+          <text x="160" y="128" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="19" fill="var(--accent-ink)">PV</text>
+        </svg>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">30</div><div class="lbl">agentes especializados planejados</div></div>
+        <div class="stat"><div class="num">30</div><div class="lbl">salas individuais, uma por agente</div></div>
+        <div class="stat"><div class="num">4</div><div class="lbl">IAs planejadas: ChatGPT, Claude, Gemini e Muse</div></div>
+        <div class="stat"><div class="num" id="stat-tasks">0</div><div class="lbl">tarefas abertas no painel agora</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px">
+        <h2>Memória local dos 30 agentes</h2>
+        <p id="memory-summary">Mensagens, tarefas, decisões e atividades ficam salvos neste navegador e neste dispositivo, e continuam aqui ao fechar e reabrir o painel. Sem sincronização entre dispositivos nesta etapa.</p>
+        <p class="note" style="margin-top:8px">No início, 26 agentes começam com a memória vazia e 4 possuem registros iniciais.</p>
+        <div class="status-line">
+          <span class="pill ok" id="memory-pill">Memória ativa neste dispositivo</span>
+          <button class="btn small" data-goto="memoria">Abrir memória &amp; backup</button>
+          <button class="btn small" id="export-btn-home">Exportar backup</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>As 4 IAs planejadas</h2>
+        <p>Cada agente foi pensado para trabalhar com uma IA principal. No Incremento 3.2, só o Diretor Geral (Sala 01) ganhou um piloto de IA local gratuita que você ativa manualmente dentro da sala dele; os outros 29 continuam simulados, sem nenhuma IA conectada.</p>
+        <div class="ia-grid" id="ia-grid"></div>
+      </div>
+
+      <div class="grid2 mt">
+        <div class="card">
+          <h2>Proteções ativas</h2>
+          <p style="margin-bottom:8px">Travas do projeto desde o primeiro dia:</p>
+          <div id="guards"></div>
+        </div>
+        <div class="card">
+          <h2>Atividade recente</h2>
+          <p style="margin-bottom:14px">Últimos registros do histórico do painel.</p>
+          <ul class="timeline" id="recent-history"></ul>
+          <button class="btn small" data-goto="historico">Ver histórico completo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SALAS ============ -->
+    <section class="view" id="view-salas">
+      <div class="section-head">
+        <h1>As 30 salas</h1>
+        <p class="lead">Cada sala é o posto de trabalho de um agente: função, IA planejada, permissões, tarefas e mensagens. Toque numa sala para abrir e ajustar. Os nomes e funções são a proposta da Etapa 1 — você aprova ou pede mudanças.</p>
+      </div>
+      <div class="filters">
+        <input type="search" id="room-search" placeholder="Buscar agente, função ou sala…" aria-label="Buscar nas salas">
+        <select id="room-ia" aria-label="Filtrar por IA">
+          <option value="">Todas as IAs</option><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>Muse</option>
+        </select>
+        <select id="room-dept" aria-label="Filtrar por área"><option value="">Todas as áreas</option></select>
+      </div>
+      <div class="rooms" id="rooms"></div>
+      <div class="empty" id="rooms-empty" hidden>Nenhuma sala encontrada com esse filtro.</div>
+    </section>
+
+    <!-- ============ COMUNICAÇÃO ============ -->
+    <section class="view" id="view-comunicacao">
+      <div class="section-head">
+        <h1>Comunicação entre agentes</h1>
+        <p class="lead">Canal interno da central: você manda ordens para um agente ou registra a conversa entre dois agentes. As mensagens ficam salvas na memória local deste dispositivo e entram no histórico de cada agente envolvido — os agentes só respondem de verdade depois que as IAs forem conectadas, com a sua aprovação.</p>
+      </div>
+      <div class="grid2">
+        <form class="card" id="msg-form">
+          <h2>Nova mensagem</h2>
+          <p style="margin-bottom:16px">Escolha quem envia, quem recebe e escreva a ordem ou o recado.</p>
+          <div class="form-grid">
+            <div class="field"><label for="msg-from">De</label><select id="msg-from"></select></div>
+            <div class="field"><label for="msg-to">Para</label><select id="msg-to"></select></div>
+          </div>
+          <div class="field"><label for="msg-text">Mensagem</label>
+            <textarea id="msg-text" placeholder="Ex.: Prepare 3 ideias de vídeo para esta semana e mande para o Roteirista revisar." required></textarea></div>
+          <button class="btn primary" type="submit" style="width:100%">Registrar mensagem</button>
+          <p class="note" style="margin-top:12px">Salvo automaticamente na memória local deste navegador. Nenhuma IA é acionada e nenhum custo é gerado.</p>
+        </form>
+        <div>
+          <h2 style="margin-bottom:10px">Caixa de mensagens</h2>
+          <div class="field"><label for="msg-filter">Mostrar mensagens de</label><select id="msg-filter"></select></div>
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAREFAS ============ -->
+    <section class="view" id="view-tarefas">
+      <div class="section-head">
+        <h1>Gerenciamento de tarefas</h1>
+        <p class="lead">Quadro de trabalho da central. Crie tarefas, atribua a um agente e mova entre as colunas. Tarefas que mexem com dinheiro, publicação ou dados sempre passam pela coluna de aprovação — nada anda sem o seu OK. Cada tarefa e cada mudança de coluna ficam salvas na memória local, mesmo fechando o painel.</p>
+      </div>
+      <form class="card" id="task-form" style="margin-bottom:18px">
+        <h2>Nova tarefa</h2>
+        <div class="form-grid" style="margin-top:14px">
+          <div class="field"><label for="task-title">O que precisa ser feito</label>
+            <input id="task-title" placeholder="Ex.: Levantar os 10 produtos mais vendidos do mês" required></div>
+          <div class="field"><label for="task-agent">Agente responsável</label><select id="task-agent"></select></div>
+          <div class="field"><label for="task-prio">Prioridade</label>
+            <select id="task-prio"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
+          <div class="field"><label>&nbsp;</label><button class="btn primary" type="submit">Adicionar ao quadro</button></div>
+        </div>
+      </form>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- ============ PERMISSÕES ============ -->
+    <section class="view" id="view-permissoes">
+      <div class="section-head">
+        <h1>Permissões</h1>
+        <p class="lead">Você decide o que cada agente pode e não pode fazer. As travas gerais do projeto ficam bloqueadas até uma etapa futura ser aprovada por você. As permissões por agente você ajusta aqui ou dentro de cada sala. Somente você altera permissões: nenhum agente pode mudar permissões administrativas nem liberar a trava geral de publicação.</p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Travas gerais do projeto</h2>
+          <p>Bloqueadas nesta etapa, por regra sua:</p>
+          <div id="guards-2" style="margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <h2>Permissões por agente</h2>
+          <p style="margin-bottom:14px">Escolha o agente e ligue ou desligue cada permissão. Toda mudança entra no histórico.</p>
+          <div class="field"><label for="perm-agent">Agente</label><select id="perm-agent"></select></div>
+          <div id="perm-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HISTÓRICO ============ -->
+    <section class="view" id="view-historico">
+      <div class="section-head">
+        <h1>Histórico</h1>
+        <p class="lead">Registro de tudo que acontece na central: mensagens, tarefas criadas e movidas, decisões, permissões alteradas e aprovações de etapa. Tudo fica salvo na memória local deste navegador e dispositivo — feche e reabra o painel que o histórico continua aqui.</p>
+      </div>
+      <div class="filters">
+        <select id="history-agent" aria-label="Filtrar histórico por agente" style="flex:1 1 220px"></select>
+        <select id="history-type" aria-label="Filtrar histórico por tipo">
+          <option value="">Todos os tipos</option>
+          <option value="mensagem">Mensagens</option>
+          <option value="tarefa">Tarefas</option>
+          <option value="decisao">Decisões</option>
+          <option value="anotacao">Anotações</option>
+          <option value="atividade">Atividades</option>
+          <option value="permissao">Permissões</option>
+          <option value="backup">Backup</option>
+          <option value="sistema">Sistema e etapas</option>
+        </select>
+      </div>
+      <div class="card"><ul class="timeline" id="history"></ul>
+        <div class="empty" id="history-empty" hidden>Nenhum registro com esse filtro.</div>
+      </div>
+    </section>
+
+    <!-- ============ MEMÓRIA & BACKUP (Etapa 2) ============ -->
+    <section class="view" id="view-memoria">
+      <div class="section-head">
+        <h1>Memória &amp; backup</h1>
+        <p class="lead">Cada um dos 30 agentes tem a própria memória: mensagens, tarefas com seus estados, decisões e atividades. Tudo é salvo automaticamente no armazenamento local deste navegador, neste dispositivo — sem Supabase, sem API, sem custo e sem sincronização entre dispositivos nesta etapa. Memória local não é nuvem: se trocar de aparelho, exporte o backup aqui e importe no novo. No início, 26 agentes começam com a memória vazia e 4 possuem registros iniciais.</p>
+      </div>
+
+      <div class="card">
+        <h2>Estado da memória</h2>
+        <div class="mem-stats">
+          <div class="stat"><div class="num">30</div><div class="lbl">memórias individuais, uma por agente</div></div>
+          <div class="stat"><div class="num" id="mem-msgs">0</div><div class="lbl">mensagens salvas</div></div>
+          <div class="stat"><div class="num" id="mem-tasks">0</div><div class="lbl">tarefas salvas com seus estados</div></div>
+          <div class="stat"><div class="num" id="mem-logs">0</div><div class="lbl">decisões e atividades registradas</div></div>
+        </div>
+        <p id="mem-status">Verificando o armazenamento local…</p>
+        <p class="note" style="margin-top:8px">Proteção contra perda: antes de cada gravação, a versão anterior válida fica guardada como cópia de segurança neste navegador. Se os dados principais forem danificados, o painel recupera essa cópia. Para levar a memória a outro aparelho, use o backup abaixo.</p>
+      </div>
+
+      <div class="grid2 mt">
+        <div class="card">
+          <h2>Exportar backup</h2>
+          <p style="margin-bottom:16px">Baixa um arquivo com a memória completa dos 30 agentes: mensagens, tarefas, decisões, atividades, histórico e permissões. Guarde esse arquivo num lugar seguro.</p>
+          <button class="btn primary" id="export-btn" style="width:100%">Exportar backup (.json)</button>
+        </div>
+        <div class="card">
+          <h2>Importar / restaurar backup</h2>
+          <p style="margin-bottom:16px">Escolha um arquivo de backup do PV MEGA BRAIN. Nada é sobrescrito na hora: primeiro você vê o resumo do arquivo, pode exportar o backup atual e só então confirma a restauração.</p>
+          <label class="file-label" for="import-file" style="width:100%">Escolher arquivo de backup</label>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+          <p class="note" style="margin-top:12px">Arquivos que não forem um backup válido do PV MEGA BRAIN são recusados sem alterar nada.</p>
+        </div>
+      </div>
+
+      <div class="card mt" id="prerestore-card" hidden>
+        <h2>Cópia anterior à última restauração</h2>
+        <p style="margin-bottom:16px">Antes da última importação, o painel guardou automaticamente uma cópia da memória que estava ativa. Se a restauração não era o que você queria, volte para essa cópia.</p>
+        <button class="btn" id="restore-prev-btn">Voltar para a cópia anterior</button>
+      </div>
+
+      <div class="card mt">
+        <h2>Consultar a memória de um agente</h2>
+        <p style="margin-bottom:14px">Escolha o agente para ver mensagens, tarefas, decisões e atividades só dele.</p>
+        <div class="field"><label for="mem-agent">Agente</label><select id="mem-agent"></select></div>
+        <div id="mem-agent-summary" style="margin-bottom:14px"></div>
+        <div id="mem-agent-list"></div>
+        <button class="btn small" id="mem-open-room">Abrir a sala deste agente</button>
+      </div>
+
+      <div class="card mt danger-card">
+        <h2>Apagar todos os dados locais</h2>
+        <p style="margin-bottom:16px">Remove mensagens, tarefas, decisões e histórico salvos neste navegador e volta o painel ao estado inicial da Etapa 2. Só acontece com confirmação reforçada — e o recomendado é exportar um backup antes.</p>
+        <div class="status-line">
+          <button class="btn" id="export-btn-danger">Exportar backup antes</button>
+          <button class="btn danger" id="clear-all-btn">Apagar todos os dados locais</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ETAPAS ============ -->
+    <section class="view" id="view-etapas">
+      <div class="section-head">
+        <h1>Etapas do projeto</h1>
+        <p class="lead">O PV MEGA BRAIN avança uma etapa de cada vez, e cada etapa só começa depois que você aprova a anterior. Nada de contratar serviço ou consumir API sem a sua autorização.</p>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="card mt" id="approve-card">
+        <h2>Aprovação da Etapa 2</h2>
+        <p id="approve-text">Teste a memória: registre uma mensagem e uma tarefa, feche e reabra o painel e confira se continuam salvas. Exporte e importe um backup. Se estiver do seu gosto, aprove aqui — a Etapa 3 continua bloqueada até você autorizar.</p>
+        <button class="btn primary mt" id="approve-btn">Aprovar a Etapa 2</button>
+        <p class="note" style="margin-top:12px">Aprovar não conecta nenhuma IA, não usa Supabase e não gera custo. É só o seu OK sobre o sistema de memória local.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Detalhes da sala" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <div class="room-num mono" id="d-room">SALA 01</div>
+      <h2 id="d-name">Agente</h2>
+    </div>
+    <button class="x" id="drawer-close" aria-label="Fechar sala">✕</button>
+  </div>
+  <div class="room-meta" id="d-badges"></div>
+  <p class="sub" id="d-desc"></p>
+  <p class="note" id="d-status-note"><span class="status">● Aguardando conexão</span> — este agente ainda não está ligado a nenhuma IA. A conexão acontece numa etapa futura, só com a sua aprovação.</p>
+
+  <!-- Piloto WebLLM do Incremento 3.2: aparece somente na Sala 01 -->
+  <section class="ai-panel" id="d-ai-panel" hidden aria-label="Piloto de IA local do Diretor Geral">
+    <h3>Piloto de IA local — Incremento 3.2</h3>
+    <div class="status-line" style="margin-top:0">
+      <span class="ai-status" id="ai-status" role="status">● Simulado</span>
+      <span class="badge" id="ai-model-badge">Qwen2.5-0.5B · WebLLM</span>
+    </div>
+    <p class="note" style="margin-top:12px">Motor de IA gratuito rodando <b>neste aparelho</b>, sem API, sem chave, sem cartão e sem assinatura (R$ 0). Ele só carrega quando você tocar em ativar — nunca ao abrir o painel. Com o motor ativo, o Diretor Geral responde usando a memória individual dele; desligado ou em caso de falha, ele continua no modo simulado atual, sem apagar nada. Os outros 29 agentes não mudam.</p>
+    <p class="note" style="margin-top:8px" id="ai-download-note"><b>Antes de ativar:</b> na primeira vez, o modelo pequeno Qwen2.5-0.5B baixa cerca de 300 a 500 MB e fica guardado no cache deste navegador — prefira Wi-Fi. Nas próximas ativações, ele abre do cache. Ao fechar e reabrir o painel, o motor volta desligado (simulado), mas a memória e as respostas salvas continuam aqui.</p>
+    <div id="ai-progress-wrap" hidden>
+      <div class="ai-progress" role="progressbar" aria-label="Progresso do carregamento da IA local" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ai-progress">
+        <div class="ai-progress-bar" id="ai-progress-bar"></div>
+      </div>
+      <p class="note mono" id="ai-progress-text" aria-live="polite">Preparando…</p>
+    </div>
+    <div class="ai-error" id="ai-error" role="alert" hidden></div>
+    <div class="ai-actions">
+      <button class="btn primary" id="ai-activate-btn" type="button">Ativar IA local</button>
+      <button class="btn" id="ai-deactivate-btn" type="button" hidden>Desativar e voltar ao simulado</button>
+      <button class="btn" id="ai-diag-btn" type="button" aria-expanded="false" aria-controls="ai-diag-result">Ver diagnóstico</button>
+    </div>
+    <p class="note" style="margin-top:10px">O diagnóstico só verifica e mostra: WebGPU, adaptador gráfico, navegador, cache do modelo, espaço e o último erro registrado. Ele <b>não</b> cria o motor WebLLM, <b>não</b> baixa o modelo e não altera memórias, mensagens, tarefas nem histórico.</p>
+    <div class="ai-diag" id="ai-diag-result" aria-live="polite" hidden></div>
+    <form id="ai-ask-form" style="margin-top:18px">
+      <div class="field"><label for="ai-ask-text">Perguntar ao Diretor Geral</label>
+        <textarea id="ai-ask-text" placeholder="Ex.: Resuma o que você tem na memória e quais são as minhas tarefas abertas." required></textarea></div>
+      <button class="btn primary" id="ai-ask-btn" type="submit" style="width:100%">Registrar no modo simulado</button>
+      <p class="note" style="margin-top:10px">A pergunta e a resposta (quando o motor está ativo) ficam salvas na memória do Diretor Geral e na caixa de mensagens. A trava de publicação continua bloqueada: ele não publica, não gasta e não apaga nada.</p>
+    </form>
+    <div class="ai-reply" id="ai-reply" aria-live="polite" hidden></div>
+  </section>
+
+  <h3>Permissões deste agente</h3>
+  <div id="d-perms"></div>
+
+  <h3>Memória deste agente</h3>
+  <div id="d-memory-summary" style="margin-bottom:12px"></div>
+  <form id="d-note-form">
+    <div class="field"><label for="d-note-type">Registrar na memória</label>
+      <select id="d-note-type">
+        <option value="decisao">Decisão</option>
+        <option value="anotacao">Anotação</option>
+        <option value="atividade">Atividade</option>
+      </select></div>
+    <div class="field"><label for="d-note-text">Texto do registro</label>
+      <textarea id="d-note-text" placeholder="Ex.: Decidido testar primeiro o agente com tarefas internas, sem publicar nada." required></textarea></div>
+    <button class="btn" type="submit" style="width:100%">Salvar na memória deste agente</button>
+  </form>
+  <div id="d-memory-list" style="margin-top:16px"></div>
+
+  <h3>Tarefas desta sala</h3>
+  <div id="d-tasks"></div>
+
+  <h3>Mandar uma ordem</h3>
+  <form id="d-msg-form">
+    <div class="field"><label for="d-msg-text">Mensagem para este agente</label>
+      <textarea id="d-msg-text" placeholder="Escreva a ordem ou o recado…" required></textarea></div>
+    <button class="btn primary" type="submit" style="width:100%">Registrar na caixa de mensagens</button>
+  </form>
+</aside>
+
+<div class="modal-overlay" id="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">Confirmar</h2>
+    <div id="modal-body"></div>
+    <div class="field" id="modal-confirm-wrap" hidden style="margin-top:16px">
+      <label for="modal-confirm-input" id="modal-confirm-label">Digite para confirmar</label>
+      <input id="modal-confirm-input" autocomplete="off">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="modal-extra" hidden>Exportar backup atual</button>
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Dados da Etapa 1 (aprovada e preservada) ================= */
+var AGENTS = [
+  ["Diretor Geral","Comando","Muse","Coordena os outros 29 agentes, distribui ordens e resume o dia para você."],
+  ["Estrategista","Comando","ChatGPT","Planeja metas, campanhas e os próximos passos do negócio."],
+  ["Gerente de Projetos","Comando","Claude","Organiza prazos, acompanha tarefas e cobra entregas dos agentes."],
+  ["Pesquisador de Mercado","Pesquisa","Gemini","Estuda tendências, produtos em alta e o que o público procura."],
+  ["Analista de Concorrência","Pesquisa","ChatGPT","Acompanha preços e movimentos das lojas concorrentes."],
+  ["Copywriter","Marketing","Claude","Escreve textos de venda: anúncios, descrições e chamadas."],
+  ["Social Media","Marketing","ChatGPT","Planeja posts e calendário de conteúdo das redes sociais."],
+  ["Roteirista de Vídeo","Conteúdo","Gemini","Cria roteiros de vídeos curtos, stories e reels."],
+  ["Planejador de Vídeo","Conteúdo","Muse","Organiza gravação, edição e fila de publicação dos vídeos."],
+  ["Designer","Conteúdo","Gemini","Briefings e artes de posts, banners e capas."],
+  ["Fotógrafo de Produtos","Conteúdo","ChatGPT","Roteiros de fotos e vídeos de produtos para o catálogo."],
+  ["Gestor de Tráfego","Marketing","ChatGPT","Planeja anúncios pagos e acompanha o retorno de cada real."],
+  ["Especialista em SEO","Marketing","Gemini","Faz a loja ser encontrada nas buscas do Google."],
+  ["E-mail e WhatsApp","Marketing","Claude","Mensagens de oferta, recuperação de carrinho e avisos."],
+  ["Vendedor Consultivo","Vendas","ChatGPT","Ajuda o cliente a escolher o suplemento certo para o objetivo dele."],
+  ["Atendimento ao Cliente","Vendas","Muse","Responde dúvidas comuns de preço, entrega e produtos."],
+  ["Pós-venda","Vendas","Claude","Acompanha quem comprou, pede avaliação e incentiva a recompra."],
+  ["Gestor de Catálogo","Operação","Muse","Cuida de produtos, preços e descrições do catálogo."],
+  ["Controle de Estoque","Operação","Gemini","Avisa o que está acabando e o que está parado."],
+  ["Logística e Entregas","Operação","ChatGPT","Prazos, fretes e acompanhamento de envios."],
+  ["Financeiro","Finanças","Claude","Entradas, saídas, contas a pagar e fluxo de caixa."],
+  ["Precificação","Finanças","ChatGPT","Calcula margem e sugere preço de venda de cada produto."],
+  ["Analista de Dados","Dados","Gemini","Transforma números de vendas em decisões práticas."],
+  ["Relatórios e Dashboards","Dados","Muse","Resumos diários e semanais prontos para você ler."],
+  ["Automação","Tecnologia","Muse","Liga rotinas repetitivas para rodarem sozinhas, com seu OK."],
+  ["Desenvolvedor","Tecnologia","Claude","Constrói e mantém as ferramentas internas da central."],
+  ["Segurança e Privacidade","Tecnologia","Claude","Vigia acessos, senhas e riscos de vazamento de dados."],
+  ["Jurídico e Conformidade","Gestão","ChatGPT","Confere regras de propaganda de suplementos e contratos."],
+  ["Treinamento da Equipe","Gestão","Gemini","Manuais e treinamentos para quem trabalha com você."],
+  ["Auditor de Qualidade","Gestão","Muse","Revisa o trabalho dos outros agentes antes de chegar em você."]
+].map(function(a,i){
+  return { id:i+1, room:i+1, name:a[0], dept:a[1], ia:a[2], desc:a[3],
+    perms:{ ler:true, criar:true, publicar:false, gastar:false, api:false, apagar:false } };
+});
+
+var IAS = [
+  ["ChatGPT","Estratégia, vendas e textos rápidos","var(--chatgpt)"],
+  ["Claude","Textos longos, análise e código","var(--claude)"],
+  ["Gemini","Pesquisa, dados e conteúdo visual","var(--gemini)"],
+  ["Muse","Comando da central e automação","var(--muse)"]
+];
+
+var GUARDS = [
+  ["APIs pagas desligadas","Nenhuma API paga é acionada e nenhum serviço é contratado. A única IA é o piloto local gratuito da Sala 01, que só roda quando você ativa."],
+  ["Gastos bloqueados","Nenhum agente pode gastar dinheiro, assinar plano ou fazer compra."],
+  ["Publicação automática desligada","Nada é postado em rede social sem você ver e aprovar antes."],
+  ["Site PV fora do alcance","Esta central é independente e não acessa nem altera o site PV Evolution Supplements."],
+  ["Banco de dados atual intocado","Nenhuma conexão com o Supabase existente do site."]
+];
+
+/* Trava geral de publicação: enquanto estiver bloqueada, ela prevalece
+   sobre a permissão individual "publicar" de todos os 30 agentes.
+   Nenhum agente pode alterar permissões administrativas nem esta trava. */
+var TRAVA_PUBLICACAO_BLOQUEADA = true;
+function podePublicar(agent){
+  return !TRAVA_PUBLICACAO_BLOQUEADA && !!agent.perms.publicar;
+}
+
+var PERMS = [
+  ["ler","Ler informações","Ver dados e relatórios da central para trabalhar."],
+  ["criar","Criar rascunhos","Escrever textos, planos e propostas para sua revisão."],
+  ["publicar","Publicar conteúdo","Postar em redes sociais ou canais oficiais."],
+  ["gastar","Gastar dinheiro","Compras, anúncios pagos e assinaturas."],
+  ["api","Usar APIs externas","Acionar serviços pagos de IA ou de terceiros."],
+  ["apagar","Apagar registros","Excluir tarefas, mensagens ou dados da central."]
+];
+
+var COLS = [
+  ["fazer","A fazer"],["andando","Em andamento"],
+  ["aprovacao","Aguardando sua aprovação"],["feita","Concluída"]
+];
+
+/* ================= Etapa 2 — Sistema de memória local =================
+   Armazenamento local do próprio aplicativo (neste navegador e neste
+   dispositivo). Sem Supabase, sem APIs de IA, sem custos, sem credenciais
+   externas e sem sincronização entre dispositivos nesta etapa. */
+var STORAGE_KEY = "pv-mega-brain:memoria:v2";
+var STORAGE_PREV_KEY = "pv-mega-brain:memoria:v2:anterior";
+var STORAGE_PRERESTORE_KEY = "pv-mega-brain:memoria:v2:pre-restauracao";
+var SCHEMA_VERSION = 2;
+
+var tasks = [];
+var messages = [];
+var logEntries = [];
+var nextTaskId = 1, nextMsgId = 1, nextLogId = 1;
+var etapa1Aprovada = true;
+var etapa2Aprovada = false;
+var openAgentId = null;
+var storageAvailable = false;
+var lastSavedAt = null;
+var restoredFrom = null; /* "principal" | "anterior" | null (primeiro uso) */
+
+function nowISO(){ return new Date().toISOString(); }
+function nowTime(){
+  var d=new Date();
+  return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+function fmtDate(iso){
+  var d=new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear()+
+    " às "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+function agentById(id){ return AGENTS.filter(function(a){return a.id===id;})[0]; }
+function personName(id){ return id===0 ? "Você (Paulo)" : (agentById(id) ? agentById(id).name : "Agente "+id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function colName(col){
+  var c=COLS.filter(function(x){return x[0]===col;})[0];
+  return c?c[1]:col;
+}
+var LOG_TYPES = ["mensagem","tarefa","decisao","anotacao","atividade","permissao","backup","sistema"];
+var LOG_TYPE_LABEL = {mensagem:"Mensagem",tarefa:"Tarefa",decisao:"Decisão",anotacao:"Anotação",
+  atividade:"Atividade",permissao:"Permissão",backup:"Backup",sistema:"Sistema"};
+
+/* ---------- Estado inicial (primeiro uso neste navegador) ---------- */
+function defaultPerms(){
+  return { ler:true, criar:true, publicar:false, gastar:false, api:false, apagar:false };
+}
+function seedState(){
+  AGENTS.forEach(function(a){ a.perms=defaultPerms(); });
+  etapa1Aprovada=true; etapa2Aprovada=false;
+  var t=Date.now();
+  function iso(offsetSec){ return new Date(t-offsetSec*1000).toISOString(); }
+  tasks=[
+    {id:1,title:"Aprovar os nomes e funções dos 30 agentes",agent:1,prio:"alta",col:"feita",createdAt:iso(400),updatedAt:iso(300)},
+    {id:2,title:"Testar a exportação e a importação do backup da memória",agent:27,prio:"alta",col:"fazer",createdAt:iso(240),updatedAt:iso(240)},
+    {id:3,title:"Conferir o histórico individual dos 30 agentes",agent:30,prio:"media",col:"andando",createdAt:iso(180),updatedAt:iso(120)},
+    {id:4,title:"Montar a estrutura visual do painel (Etapa 1)",agent:26,prio:"alta",col:"feita",createdAt:iso(500),updatedAt:iso(420)},
+    {id:5,title:"Aprovar a Etapa 2 — sistema de memória local",agent:1,prio:"alta",col:"aprovacao",createdAt:iso(60),updatedAt:iso(60)}
+  ];
+  messages=[
+    {id:1,fromId:0,toId:1,from:"Você (Paulo)",to:"Diretor Geral",
+     text:"Quero a central montada por etapas, aprovando cada uma antes de continuar. Nada de conectar IA ou gastar sem minha autorização.",
+     date:iso(360),time:nowTime(),state:"Salva na memória local · aguardando conexão do agente"}
+  ];
+  logEntries=[
+    {id:4,date:iso(30),time:nowTime(),type:"sistema",agentIds:[],
+     title:"Etapa 2 ativada — sistema de memória local",
+     detail:"Memória individual dos 30 agentes ligada neste navegador e dispositivo: mensagens, tarefas, decisões, atividades e histórico salvos automaticamente, com exportação e importação de backup. Sem Supabase, sem APIs e sem custo."},
+    {id:3,date:iso(90),time:nowTime(),type:"sistema",agentIds:[],
+     title:"Etapa 1 aprovada e preservada",
+     detail:"Estrutura do painel, 30 salas, comunicação, tarefas, permissões e histórico mantidos integralmente, sem alterar a distribuição nem as funções dos agentes."},
+    {id:2,date:iso(150),time:nowTime(),type:"sistema",agentIds:[],
+     title:"Travas de segurança ativadas",
+     detail:"APIs desligadas, gastos bloqueados, publicação automática desligada e nenhuma ligação com o site PV Evolution Supplements ou com o Supabase atual."},
+    {id:1,date:iso(210),time:nowTime(),type:"sistema",agentIds:[],
+     title:"30 agentes criados",
+     detail:"Nomes, funções e IA planejada de cada agente definidos na Etapa 1 e preservados na Etapa 2."}
+  ];
+  nextTaskId=6; nextMsgId=2; nextLogId=5;
+}
+
+/* ---------- Serialização / validação (proteção contra sobrescrita) ---------- */
+function agentMemory(id){
+  return {
+    messages: messages.filter(function(m){return m.fromId===id||m.toId===id;}),
+    tasks: tasks.filter(function(t){return t.agent===id;}),
+    logs: logEntries.filter(function(l){return (l.agentIds||[]).indexOf(id)!==-1;})
+  };
+}
+function serializeState(forExport){
+  var agents={};
+  AGENTS.forEach(function(a){
+    var entry={ sala:a.room, nome:a.name, area:a.dept, iaPlanejada:a.ia,
+      permissoes:{ ler:!!a.perms.ler, criar:!!a.perms.criar,
+        publicar: podePublicar(a), gastar:!!a.perms.gastar,
+        api:!!a.perms.api, apagar:!!a.perms.apagar } };
+    if(forExport){
+      var mem=agentMemory(a.id);
+      entry.memoria={
+        mensagens: mem.messages.map(function(m){return m.id;}),
+        tarefas: mem.tasks.map(function(t){return t.id;}),
+        registros: mem.logs.map(function(l){return l.id;})
+      };
+    }
+    agents[String(a.id)]=entry;
+  });
+  var data={
+    app:"PV MEGA BRAIN",
+    tipo:"backup-memoria-agentes",
+    schema:SCHEMA_VERSION,
+    etapa:2,
+    savedAt:lastSavedAt||nowISO(),
+    agentes:agents,
+    mensagens:messages,
+    tarefas:tasks,
+    historico:logEntries,
+    aprovacoes:{ etapa1:etapa1Aprovada, etapa2:etapa2Aprovada },
+    contadores:{ tarefa:nextTaskId, mensagem:nextMsgId, registro:nextLogId }
+  };
+  if(forExport) data.exportedAt=nowISO();
+  return data;
+}
+function validDate(v){ return typeof v==="string" && !isNaN(new Date(v).getTime()); }
+function cleanStr(v,max){ return typeof v==="string" ? v.slice(0,max) : ""; }
+function validateBackup(data){
+  if(!data || typeof data!=="object") return {ok:false,error:"O arquivo não contém dados válidos."};
+  if(data.app!=="PV MEGA BRAIN") return {ok:false,error:"Este arquivo não é um backup do PV MEGA BRAIN."};
+  if(data.schema!==SCHEMA_VERSION) return {ok:false,error:"Versão de backup não reconhecida (schema "+esc(data.schema)+"). Nada foi alterado."};
+  if(!Array.isArray(data.mensagens)||!Array.isArray(data.tarefas)||!Array.isArray(data.historico))
+    return {ok:false,error:"Backup incompleto: faltam mensagens, tarefas ou histórico. Nada foi alterado."};
+  if(!data.agentes || typeof data.agentes!=="object")
+    return {ok:false,error:"Backup incompleto: faltam as memórias dos agentes. Nada foi alterado."};
+  var agentCount=0;
+  for(var i=1;i<=30;i++){ if(data.agentes[String(i)]) agentCount++; }
+  return {ok:true, summary:{
+    agentes:agentCount,
+    mensagens:data.mensagens.length,
+    tarefas:data.tarefas.length,
+    registros:data.historico.length,
+    quando: data.exportedAt||data.savedAt||null
+  }};
+}
+function applyState(data){
+  /* Permissões: somente o Paulo altera; a trava geral força publicar=false. */
+  AGENTS.forEach(function(a){
+    var saved=data.agentes && data.agentes[String(a.id)];
+    var p=(saved && saved.permissoes) || {};
+    a.perms={ ler:p.ler!==false, criar:p.criar!==false, publicar:false,
+      gastar:!!p.gastar, api:!!p.api, apagar:!!p.apagar };
+  });
+  var seen={};
+  tasks=(data.tarefas||[]).filter(function(t){return t && agentById(Number(t.agent));}).map(function(t){
+    var id=Number(t.id); if(!id||seen["t"+id]) id=Object.keys(seen).length+1000; seen["t"+id]=1;
+    return { id:id, title:cleanStr(t.title,300)||"Tarefa sem título",
+      agent:Number(t.agent),
+      prio:["alta","media","baixa"].indexOf(t.prio)!==-1?t.prio:"media",
+      col:COLS.some(function(c){return c[0]===t.col;})?t.col:"fazer",
+      createdAt:validDate(t.createdAt)?t.createdAt:nowISO(),
+      updatedAt:validDate(t.updatedAt)?t.updatedAt:nowISO() };
+  });
+  seen={};
+  /* toId 0 = resposta de um agente para você (ex.: IA local da Sala 01);
+     backups antigos, só com toId 1–30, continuam importando igual. */
+  messages=(data.mensagens||[]).filter(function(m){
+    return m && Number(m.toId)>=0 && Number(m.toId)<=30 && Number(m.fromId)>=0 && Number(m.fromId)<=30;
+  }).map(function(m){
+    var id=Number(m.id); if(!id||seen["m"+id]) id=Object.keys(seen).length+1000; seen["m"+id]=1;
+    var fromId=Number(m.fromId), toId=Number(m.toId);
+    return { id:id, fromId:fromId, toId:toId,
+      from:personName(fromId), to:personName(toId),
+      text:cleanStr(m.text,5000),
+      date:validDate(m.date)?m.date:nowISO(),
+      time:cleanStr(m.time,10),
+      state:cleanStr(m.state,200)||"Salva na memória local · aguardando conexão do agente" };
+  });
+  seen={};
+  logEntries=(data.historico||[]).filter(function(l){return l && cleanStr(l.title,300);}).map(function(l){
+    var id=Number(l.id); if(!id||seen["l"+id]) id=Object.keys(seen).length+1000; seen["l"+id]=1;
+    return { id:id, date:validDate(l.date)?l.date:nowISO(), time:cleanStr(l.time,10),
+      type:LOG_TYPES.indexOf(l.type)!==-1?l.type:"atividade",
+      agentIds:Array.isArray(l.agentIds)?l.agentIds.map(Number).filter(function(x){return x>=1&&x<=30;}):[],
+      title:cleanStr(l.title,300), detail:cleanStr(l.detail,2000) };
+  });
+  etapa1Aprovada = !data.aprovacoes || data.aprovacoes.etapa1!==false;
+  etapa2Aprovada = !!(data.aprovacoes && data.aprovacoes.etapa2);
+  function maxId(list){ return list.reduce(function(m,x){return Math.max(m,x.id);},0); }
+  nextTaskId=maxId(tasks)+1; nextMsgId=maxId(messages)+1; nextLogId=maxId(logEntries)+1;
+  lastSavedAt=validDate(data.savedAt)?data.savedAt:null;
+}
+
+/* ---------- Gravação e leitura no armazenamento local ---------- */
+function testStorage(){
+  try{
+    var k="pv-mega-brain:test";
+    window.localStorage.setItem(k,"1");
+    window.localStorage.removeItem(k);
+    return true;
+  }catch(e){ return false; }
+}
+function saveState(){
+  lastSavedAt=nowISO();
+  if(storageAvailable){
+    try{
+      var previous=window.localStorage.getItem(STORAGE_KEY);
+      if(previous){
+        try{ JSON.parse(previous); window.localStorage.setItem(STORAGE_PREV_KEY,previous); }catch(e){}
+      }
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState(false)));
+    }catch(e){
+      toast("Não foi possível gravar na memória local (espaço do navegador). Exporte um backup agora.");
+    }
+  }
+  renderMemoryStats();
+}
+function loadState(){
+  storageAvailable=testStorage();
+  if(storageAvailable){
+    var raw=null;
+    try{ raw=window.localStorage.getItem(STORAGE_KEY); }catch(e){}
+    if(raw){
+      try{
+        var data=JSON.parse(raw);
+        if(validateBackup(data).ok){ applyState(data); restoredFrom="principal"; return; }
+        throw new Error("invalid");
+      }catch(e){
+        /* Proteção: recupera a cópia anterior válida em vez de apagar tudo. */
+        try{
+          var prev=window.localStorage.getItem(STORAGE_PREV_KEY);
+          var prevData=prev?JSON.parse(prev):null;
+          if(prevData && validateBackup(prevData).ok){
+            applyState(prevData); restoredFrom="anterior";
+            saveState();
+            setTimeout(function(){ toast("Memória recuperada da cópia de segurança anterior."); },400);
+            return;
+          }
+        }catch(e2){}
+      }
+    }
+  }
+  seedState();
+  restoredFrom=null;
+  saveState();
+}
+/* Outra aba do mesmo navegador gravou: recarrega em vez de sobrescrever. */
+window.addEventListener("storage",function(e){
+  if(e.key!==STORAGE_KEY || !e.newValue) return;
+  try{
+    var data=JSON.parse(e.newValue);
+    if(!validateBackup(data).ok) return;
+    if(lastSavedAt && data.savedAt && data.savedAt<=lastSavedAt) return;
+    applyState(data); restoredFrom="principal";
+    refreshAll();
+    toast("Memória atualizada em outra aba e recarregada aqui.");
+  }catch(err){}
+});
+
+/* ---------- Histórico / decisões / atividades ---------- */
+function logHistory(title, detail, type, agentIds){
+  logEntries.unshift({ id:nextLogId++, date:nowISO(), time:nowTime(),
+    type:type||"atividade", agentIds:agentIds||[], title:title, detail:detail });
+  renderHistory();
+  saveState();
+}
+var toastTimer=null;
+function toast(text){
+  var t=document.getElementById("toast");
+  t.textContent=text; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 3600);
+}
+
+/* ---------- Modal de confirmação (nada é apagado/restaurado sem confirmar) ---------- */
+var modalOnOk=null, modalOnExtra=null;
+function openModal(opts){
+  document.getElementById("modal-title").textContent=opts.title;
+  document.getElementById("modal-body").innerHTML=opts.bodyHTML||"";
+  var ok=document.getElementById("modal-ok");
+  ok.textContent=opts.okLabel||"Confirmar";
+  ok.className="btn "+(opts.danger?"danger-solid":"primary");
+  var extra=document.getElementById("modal-extra");
+  extra.hidden=!opts.extraLabel;
+  extra.textContent=opts.extraLabel||"";
+  modalOnExtra=opts.onExtra||null;
+  var wrap=document.getElementById("modal-confirm-wrap");
+  var input=document.getElementById("modal-confirm-input");
+  input.value="";
+  if(opts.requireText){
+    wrap.hidden=false;
+    document.getElementById("modal-confirm-label").textContent=
+      "Para confirmar, digite "+opts.requireText;
+    ok.disabled=true;
+    input.oninput=function(){ ok.disabled=input.value.trim()!==opts.requireText; };
+  }else{
+    wrap.hidden=true; ok.disabled=false; input.oninput=null;
+  }
+  modalOnOk=opts.onOk||null;
+  document.getElementById("modal-overlay").hidden=false;
+  (opts.requireText?input:document.getElementById("modal-cancel")).focus();
+}
+function closeModal(){
+  document.getElementById("modal-overlay").hidden=true;
+  modalOnOk=null; modalOnExtra=null;
+}
+document.getElementById("modal-cancel").addEventListener("click",closeModal);
+document.getElementById("modal-overlay").addEventListener("click",function(e){
+  if(e.target===this) closeModal();
+});
+document.getElementById("modal-extra").addEventListener("click",function(){
+  if(modalOnExtra) modalOnExtra();
+});
+document.getElementById("modal-ok").addEventListener("click",function(){
+  var fn=modalOnOk; closeModal();
+  if(fn) fn();
+});
+
+/* ================= Navegação ================= */
+function goto(view){
+  document.querySelectorAll(".tab").forEach(function(b){
+    b.setAttribute("aria-selected", b.dataset.view===view ? "true" : "false");
+  });
+  document.querySelectorAll("section.view").forEach(function(s){
+    s.classList.toggle("active", s.id==="view-"+view);
+  });
+  window.scrollTo({top:0});
+}
+document.querySelectorAll(".tab").forEach(function(b){
+  b.addEventListener("click",function(){ goto(b.dataset.view); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){ goto(b.dataset.goto); });
+});
+
+/* ================= Visão geral ================= */
+function renderIAs(){
+  document.getElementById("ia-grid").innerHTML = IAS.map(function(ia){
+    var n = AGENTS.filter(function(a){return a.ia===ia[0];}).length;
+    return '<div class="ia"><span class="tag" style="color:'+ia[2]+'">IA planejada</span>'+
+      '<b>'+ia[0]+'</b><span>'+ia[1]+'</span>'+
+      '<div class="agents">'+n+' agentes · não conectada</div></div>';
+  }).join("");
+}
+function guardsHTML(){
+  var lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  return GUARDS.map(function(g){
+    return '<div class="guard"><div class="ic">'+lock+'</div><div><b>'+g[0]+'</b><span>'+g[1]+'</span></div>'+
+      '<span class="lock">BLOQUEADO</span></div>';
+  }).join("");
+}
+
+/* ================= Salas ================= */
+function roomCard(a){
+  var mem=agentMemory(a.id);
+  var total=mem.messages.length+mem.tasks.length+mem.logs.length;
+  return '<button class="room" data-room="'+a.id+'" aria-label="Abrir sala '+a.room+': '+esc(a.name)+'">'+
+    '<div class="room-top"><span class="room-num">SALA '+("0"+a.room).slice(-2)+'</span>'+
+    '<span class="status">● '+(a.id===1?aiStatusLabel():"Aguardando conexão")+'</span></div>'+
+    '<h3>'+esc(a.name)+'</h3><p>'+esc(a.desc)+'</p>'+
+    '<div class="mem-line">Memória: '+total+' '+(total===1?"registro":"registros")+
+      ' · '+mem.messages.length+' msg · '+mem.tasks.length+' tarefas</div>'+
+    '<div class="room-meta"><span class="badge ia-'+a.ia+'">'+a.ia+'</span>'+
+    '<span class="badge dept">'+esc(a.dept)+'</span></div></button>';
+}
+function renderRooms(){
+  var q=document.getElementById("room-search").value.trim().toLowerCase();
+  var ia=document.getElementById("room-ia").value;
+  var dept=document.getElementById("room-dept").value;
+  var list=AGENTS.filter(function(a){
+    if(ia && a.ia!==ia) return false;
+    if(dept && a.dept!==dept) return false;
+    if(q && (a.name+" "+a.desc+" "+a.dept+" sala "+a.room).toLowerCase().indexOf(q)===-1) return false;
+    return true;
+  });
+  document.getElementById("rooms").innerHTML=list.map(roomCard).join("");
+  document.getElementById("rooms-empty").hidden=list.length>0;
+  document.querySelectorAll("[data-room]").forEach(function(el){
+    el.addEventListener("click",function(){ openRoom(Number(el.dataset.room)); });
+  });
+}
+["room-search","room-ia","room-dept"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",renderRooms);
+});
+
+/* ================= Drawer da sala + memória do agente ================= */
+function permRowsHTML(agent){
+  return PERMS.map(function(p){
+    var travada = p[0]==="publicar" && TRAVA_PUBLICACAO_BLOQUEADA;
+    var on = travada ? podePublicar(agent) : agent.perms[p[0]];
+    return '<div class="perm-row"><div><b>'+p[1]+'</b><span>'+p[2]+'</span>'+
+      (travada ? '<span class="lock-note">Bloqueado pela trava geral de publicação — vale para todos os agentes até você liberar. Agentes não podem alterar esta trava nem permissões administrativas.</span>' : '')+
+      '</div>'+
+      '<button class="switch" role="switch" aria-checked="'+on+'" data-perm="'+p[0]+'" data-agent="'+agent.id+'" '+
+      (travada ? 'disabled aria-disabled="true" ' : '')+
+      'aria-label="'+p[1]+' para '+esc(agent.name)+(travada?' (bloqueado pela trava geral de publicação)':'')+'"></button></div>';
+  }).join("");
+}
+function bindPermSwitches(container){
+  container.querySelectorAll(".switch[data-perm]").forEach(function(sw){
+    sw.addEventListener("click",function(){
+      var agent=agentById(Number(sw.dataset.agent));
+      var key=sw.dataset.perm;
+      if(key==="publicar" && TRAVA_PUBLICACAO_BLOQUEADA){
+        agent.perms.publicar=false;
+        toast("Publicação bloqueada pela trava geral. Nenhum agente pode publicar até você liberar.");
+        refreshPermViews();
+        return;
+      }
+      agent.perms[key]=!agent.perms[key];
+      var label=PERMS.filter(function(p){return p[0]===key;})[0][1];
+      logHistory("Permissão alterada",
+        label+" "+(agent.perms[key]?"liberada":"bloqueada")+" para "+agent.name+" (Sala "+agent.room+"), por você.",
+        "permissao",[agent.id]);
+      toast(label+" "+(agent.perms[key]?"liberada":"bloqueada")+" para "+agent.name+" e salvo na memória.");
+      refreshPermViews();
+      renderRooms(); renderMemory();
+    });
+  });
+}
+function refreshPermViews(){
+  renderPermPanel();
+  if(openAgentId){
+    var d=document.getElementById("d-perms");
+    d.innerHTML=permRowsHTML(agentById(openAgentId));
+    bindPermSwitches(d);
+  }
+}
+function memorySummaryHTML(id){
+  var mem=agentMemory(id);
+  return '<div class="status-line" style="margin-top:0">'+
+    '<span class="pill ok">'+mem.messages.length+' mensagens</span>'+
+    '<span class="pill">'+mem.tasks.length+' tarefas</span>'+
+    '<span class="pill">'+mem.logs.length+' decisões/atividades</span></div>';
+}
+function memoryListHTML(id){
+  var mem=agentMemory(id);
+  var items=[];
+  mem.logs.forEach(function(l){
+    items.push({date:l.date,kind:LOG_TYPE_LABEL[l.type]||"Registro",title:l.title,detail:l.detail,logId:l.id});
+  });
+  mem.messages.forEach(function(m){
+    items.push({date:m.date,kind:"Mensagem",
+      title:personName(m.fromId)+" → "+personName(m.toId),detail:m.text,logId:null});
+  });
+  mem.tasks.forEach(function(t){
+    items.push({date:t.updatedAt,kind:"Tarefa · "+colName(t.col),title:t.title,
+      detail:"Prioridade "+t.prio+" · estado atual: "+colName(t.col),logId:null});
+  });
+  items.sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+  if(!items.length) return '<p class="note">Nenhum registro na memória deste agente ainda.</p>';
+  return items.map(function(it){
+    return '<div class="mem-item"><div class="mem-head"><span class="mem-kind">'+esc(it.kind)+'</span>'+
+      (it.logId?'<button class="icon-btn" data-del-log="'+it.logId+'" aria-label="Excluir registro: '+esc(it.title)+'">✕</button>':"")+
+      '</div><b>'+esc(it.title)+'</b><span>'+esc(it.detail)+'</span>'+
+      '<span class="when">'+fmtDate(it.date)+'</span></div>';
+  }).join("");
+}
+function bindMemoryDeletes(container){
+  container.querySelectorAll("[data-del-log]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=Number(b.dataset.delLog);
+      var entry=logEntries.filter(function(l){return l.id===id;})[0];
+      if(!entry) return;
+      openModal({
+        title:"Excluir este registro?",
+        bodyHTML:"<p>“"+esc(entry.title)+"” será removido do histórico e da memória do agente. Esta ação não tem desfazer — se quiser guardar, exporte um backup antes.</p>",
+        okLabel:"Excluir registro", danger:true,
+        extraLabel:"Exportar backup antes",
+        onExtra:function(){ exportBackup(); },
+        onOk:function(){
+          logEntries=logEntries.filter(function(l){return l.id!==id;});
+          saveState(); renderHistory(); renderRooms(); renderMemory();
+          if(openAgentId) renderDrawerMemory();
+          toast("Registro excluído da memória.");
+        }
+      });
+    });
+  });
+}
+function renderDrawerMemory(){
+  if(!openAgentId) return;
+  document.getElementById("d-memory-summary").innerHTML=memorySummaryHTML(openAgentId);
+  var list=document.getElementById("d-memory-list");
+  list.innerHTML=memoryListHTML(openAgentId);
+  bindMemoryDeletes(list);
+  var mine=tasks.filter(function(t){return t.agent===openAgentId;});
+  document.getElementById("d-tasks").innerHTML = mine.length
+    ? mine.map(function(t){
+        return '<div class="task"><b>'+esc(t.title)+'</b><div class="meta">'+colName(t.col)+
+          ' · Prioridade '+t.prio+'</div></div>';
+      }).join("")
+    : '<p class="note">Nenhuma tarefa nesta sala ainda. Crie uma na área de Tarefas.</p>';
+}
+function openRoom(id){
+  var a=agentById(id); openAgentId=id;
+  document.getElementById("d-room").textContent="SALA "+("0"+a.room).slice(-2)+" DE 30";
+  document.getElementById("d-name").textContent=a.name;
+  document.getElementById("d-badges").innerHTML=
+    '<span class="badge ia-'+a.ia+'">IA planejada: '+a.ia+'</span>'+
+    '<span class="badge dept">Área: '+esc(a.dept)+'</span>';
+  document.getElementById("d-desc").textContent=a.desc;
+  var d=document.getElementById("d-perms");
+  d.innerHTML=permRowsHTML(a); bindPermSwitches(d);
+  renderAiPanel();
+  renderDrawerMemory();
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("drawer").setAttribute("aria-hidden","false");
+  document.getElementById("overlay").classList.add("open");
+}
+function closeRoom(){
+  openAgentId=null;
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawer").setAttribute("aria-hidden","true");
+  document.getElementById("overlay").classList.remove("open");
+}
+document.getElementById("drawer-close").addEventListener("click",closeRoom);
+document.getElementById("overlay").addEventListener("click",closeRoom);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    if(!document.getElementById("modal-overlay").hidden) closeModal();
+    else closeRoom();
+  }
+});
+document.getElementById("d-msg-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var text=document.getElementById("d-msg-text").value.trim();
+  if(!text || !openAgentId) return;
+  if(openAgentId===1){
+    /* Sala 01: fica na sala para ver a resposta da IA local (ou o registro simulado). */
+    askDiretorGeral(text);
+    document.getElementById("d-msg-text").value="";
+    return;
+  }
+  addMessage(0, openAgentId, text);
+  document.getElementById("d-msg-text").value="";
+  closeRoom(); goto("comunicacao");
+});
+document.getElementById("d-note-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!openAgentId) return;
+  var type=document.getElementById("d-note-type").value;
+  var text=document.getElementById("d-note-text").value.trim();
+  if(!text) return;
+  var a=agentById(openAgentId);
+  var label=LOG_TYPE_LABEL[type]||"Registro";
+  logHistory(label+" — "+a.name, text, type, [a.id]);
+  document.getElementById("d-note-text").value="";
+  renderDrawerMemory(); renderRooms(); renderMemory();
+  toast(label+" salva na memória de "+a.name+".");
+});
+
+/* ================= Comunicação ================= */
+function addMessage(fromId,toId,text,state,toastText){
+  var msg={ id:nextMsgId++, fromId:fromId, toId:toId,
+    from:personName(fromId), to:personName(toId), text:text,
+    date:nowISO(), time:nowTime(),
+    state:state||"Salva na memória local · aguardando conexão do agente" };
+  messages.unshift(msg);
+  renderFeed();
+  var ids=[]; if(toId>=1) ids.push(toId); if(fromId>=1 && fromId!==toId) ids.push(fromId);
+  logHistory("Mensagem registrada",
+    personName(fromId)+" → "+personName(toId)+": “"+(text.length>90?text.slice(0,90)+"…":text)+"”",
+    "mensagem", ids);
+  renderRooms(); renderMemory();
+  toast(toastText||"Mensagem salva na memória local.");
+  return msg;
+}
+function renderFeed(){
+  document.getElementById("count-msgs").textContent=messages.length;
+  var filter=document.getElementById("msg-filter").value;
+  var list=messages.filter(function(m){
+    if(filter==="") return true;
+    var id=Number(filter);
+    return m.fromId===id || m.toId===id;
+  });
+  document.getElementById("feed").innerHTML = list.length
+    ? list.map(function(m){
+        return '<article class="msg"><div class="msg-head"><b>'+esc(personName(m.fromId))+'</b>'+
+          '<span class="arrow">→</span><b>'+esc(personName(m.toId))+'</b>'+
+          '<time>'+fmtDate(m.date)+'</time>'+
+          '<button class="icon-btn" data-del-msg="'+m.id+'" aria-label="Excluir mensagem para '+esc(personName(m.toId))+'">✕</button></div>'+
+          '<p>'+esc(m.text)+'</p><div class="state">'+esc(m.state)+'</div></article>';
+      }).join("")
+    : '<div class="empty">'+(messages.length?"Nenhuma mensagem desse agente ainda.":"Nenhuma mensagem ainda.")+'</div>';
+  document.querySelectorAll("[data-del-msg]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=Number(b.dataset.delMsg);
+      var m=messages.filter(function(x){return x.id===id;})[0];
+      if(!m) return;
+      openModal({
+        title:"Excluir esta mensagem?",
+        bodyHTML:"<p>A mensagem de <b>"+esc(personName(m.fromId))+"</b> para <b>"+esc(personName(m.toId))+
+          "</b> será removida da memória local. O registro de que ela existiu continua no histórico.</p><p>“"+
+          esc(m.text.length>160?m.text.slice(0,160)+"…":m.text)+"”</p>",
+        okLabel:"Excluir mensagem", danger:true,
+        extraLabel:"Exportar backup antes",
+        onExtra:function(){ exportBackup(); },
+        onOk:function(){
+          messages=messages.filter(function(x){return x.id!==id;});
+          var ids=[m.toId]; if(m.fromId>=1) ids.push(m.fromId);
+          logHistory("Mensagem excluída",
+            "Você excluiu a mensagem de "+personName(m.fromId)+" para "+personName(m.toId)+".",
+            "atividade", ids);
+          renderFeed(); renderRooms(); renderMemory();
+          if(openAgentId) renderDrawerMemory();
+          toast("Mensagem excluída da memória.");
+        }
+      });
+    });
+  });
+}
+document.getElementById("msg-filter").addEventListener("change",renderFeed);
+document.getElementById("msg-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var fromId=Number(document.getElementById("msg-from").value);
+  var toId=Number(document.getElementById("msg-to").value);
+  var text=document.getElementById("msg-text").value.trim();
+  if(!text) return;
+  if(fromId===toId){ toast("Quem envia e quem recebe não podem ser o mesmo agente."); return; }
+  addMessage(fromId,toId,text);
+  document.getElementById("msg-text").value="";
+  /* Só o Diretor Geral responde, e só com o motor local ativo. */
+  if(fromId===0 && toId===1 && aiState==="active") diretorGeralReply(text);
+});
+
+/* ================= Incremento 3.2 — Piloto WebLLM (só Sala 01) =================
+   Motor de IA local e gratuito (WebLLM via CDN, modelo Qwen2.5-0.5B),
+   sem API, sem chave, sem cartão e sem assinatura. O motor e o modelo
+   carregam SOMENTE quando você toca em "Ativar IA local" — nada é baixado
+   ao abrir o painel. Se o aparelho não tiver WebGPU ou algo falhar, o
+   Diretor Geral continua no modo simulado atual e nenhum dado é apagado.
+   Os outros 29 agentes não são alterados por este piloto. */
+var AI_CDN_URL = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.87/+esm";
+var AI_MODEL_F16 = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+var AI_MODEL_F32 = "Qwen2.5-0.5B-Instruct-q4f32_1-MLC";
+var aiState = "idle"; /* idle=simulado | loading | active | unavailable */
+var aiEngine = null;
+var aiModelId = AI_MODEL_F16;
+var aiProgress = 0;
+var aiProgressText = "";
+var aiError = "";
+var aiGenerating = false;
+var aiLastReply = "";
+
+function aiDisplayState(){
+  if(aiState==="idle" && !navigator.gpu) return "unavailable";
+  return aiState;
+}
+function aiStatusLabel(){
+  var s=aiDisplayState();
+  if(s==="active") return "IA local ativa";
+  if(s==="loading") return "Carregando IA local…";
+  if(s==="unavailable") return "Indisponível neste aparelho";
+  return "Simulado · piloto IA local";
+}
+function setAiState(state, errorText){
+  aiState=state;
+  aiError=errorText||"";
+  renderAiPanel();
+  renderRooms();
+}
+function renderAiPanel(){
+  var panel=document.getElementById("d-ai-panel");
+  var note=document.getElementById("d-status-note");
+  if(!panel) return;
+  var isDiretor = openAgentId===1;
+  panel.hidden=!isDiretor;
+  if(note){
+    note.innerHTML = isDiretor
+      ? '<span class="status">● '+esc(aiStatusLabel())+'</span> — piloto do Incremento 3.2: IA local gratuita opcional, só nesta sala. Os outros 29 agentes continuam simulados.'
+      : '<span class="status">● Aguardando conexão</span> — este agente ainda não está ligado a nenhuma IA. A conexão acontece numa etapa futura, só com a sua aprovação.';
+  }
+  if(!isDiretor) return;
+  var s=aiDisplayState();
+  var pill=document.getElementById("ai-status");
+  pill.textContent="● "+(s==="idle"?"Simulado":aiStatusLabel());
+  pill.className="ai-status"+(s==="active"?" active":s==="loading"?" loading":s==="unavailable"?" unavailable":"");
+  document.getElementById("ai-model-badge").textContent=
+    "Qwen2.5-0.5B · WebLLM"+(aiModelId===AI_MODEL_F32?" · q4f32":" · q4f16");
+  var wrap=document.getElementById("ai-progress-wrap");
+  wrap.hidden = s!=="loading";
+  if(s==="loading"){
+    var pct=Math.max(0,Math.min(100,Math.round(aiProgress*100)));
+    document.getElementById("ai-progress-bar").style.width=pct+"%";
+    document.getElementById("ai-progress").setAttribute("aria-valuenow",String(pct));
+    document.getElementById("ai-progress-text").textContent=
+      pct+"% · "+(aiProgressText||"Carregando o modelo neste aparelho…");
+  }
+  var err=document.getElementById("ai-error");
+  var errText=aiError;
+  if(!errText && s==="unavailable" && !navigator.gpu){
+    errText="Este navegador/aparelho não tem WebGPU, que é o que o modelo local precisa para rodar. Nada foi baixado e nada foi apagado: o Diretor Geral continua no modo simulado. Para testar a IA local, abra o painel num navegador com WebGPU (por exemplo, Chrome ou Edge recentes no computador, ou Safari recente com WebGPU).";
+  }
+  err.hidden=!errText;
+  err.textContent=errText;
+  var act=document.getElementById("ai-activate-btn");
+  act.hidden = s==="active";
+  act.disabled = s==="loading" || aiGenerating || !navigator.gpu;
+  act.textContent = s==="loading" ? "Carregando IA local…"
+    : (aiState==="unavailable" ? "Tentar ativar de novo" : "Ativar IA local");
+  var deact=document.getElementById("ai-deactivate-btn");
+  deact.hidden = s!=="active";
+  deact.disabled = aiGenerating;
+  document.getElementById("ai-download-note").hidden = s==="active";
+  var askBtn=document.getElementById("ai-ask-btn");
+  askBtn.disabled = aiGenerating || s==="loading";
+  askBtn.textContent = aiGenerating ? "Gerando resposta neste aparelho…"
+    : s==="active" ? "Perguntar e gerar resposta"
+    : s==="loading" ? "Aguarde o carregamento…"
+    : "Registrar no modo simulado";
+  var reply=document.getElementById("ai-reply");
+  if(aiGenerating){
+    reply.hidden=false;
+    reply.innerHTML="<b>Diretor Geral · IA local</b>Gerando a resposta neste aparelho… pode levar alguns segundos.";
+  } else if(aiLastReply){
+    reply.hidden=false;
+    reply.innerHTML="<b>Diretor Geral · IA local</b>"+esc(aiLastReply);
+  } else {
+    reply.hidden=true;
+    reply.innerHTML="";
+  }
+}
+function aiFriendlyError(err){
+  var detail=(err && err.message) ? String(err.message) : String(err||"erro desconhecido");
+  if(detail.length>240) detail=detail.slice(0,240)+"…";
+  return "A IA local não conseguiu carregar neste aparelho ("+detail+"). "+
+    "Nada foi apagado: o Diretor Geral voltou ao modo simulado e o painel continua funcionando. "+
+    "Confira a conexão (o primeiro download é grande), feche outras abas pesadas e tente de novo no Wi-Fi.";
+}
+function activateAi(){
+  if(aiState==="loading" || aiState==="active" || aiGenerating) return;
+  if(!navigator.gpu){
+    setAiState("unavailable","");
+    toast("IA local indisponível neste aparelho. Modo simulado mantido.");
+    return;
+  }
+  aiProgress=0; aiProgressText="Verificando o WebGPU deste aparelho…";
+  setAiState("loading","");
+  navigator.gpu.requestAdapter().then(function(adapter){
+    if(!adapter) throw new Error("nenhum adaptador WebGPU disponível");
+    /* GPUs sem shader-f16 usam a variante q4f32 do mesmo modelo pequeno. */
+    var hasF16 = !!(adapter.features && adapter.features.has && adapter.features.has("shader-f16"));
+    aiModelId = hasF16 ? AI_MODEL_F16 : AI_MODEL_F32;
+    aiProgressText="Baixando o motor WebLLM…";
+    renderAiPanel();
+    return import(AI_CDN_URL);
+  }).then(function(webllm){
+    if(!webllm || typeof webllm.CreateMLCEngine!=="function"){
+      throw new Error("motor WebLLM não carregou do CDN");
+    }
+    aiProgressText="Baixando e carregando o modelo Qwen2.5-0.5B…";
+    renderAiPanel();
+    return webllm.CreateMLCEngine(aiModelId, {
+      initProgressCallback:function(report){
+        if(report && typeof report.progress==="number") aiProgress=report.progress;
+        if(report && report.text) aiProgressText=String(report.text);
+        renderAiPanel();
+      }
+    });
+  }).then(function(engine){
+    aiEngine=engine;
+    aiProgress=1;
+    setAiState("active","");
+    logHistory("IA local ativada — Sala 01",
+      "Você ativou o piloto WebLLM do Diretor Geral (modelo "+aiModelId+", rodando neste aparelho, sem API e sem custo). Os outros 29 agentes continuam simulados e a trava de publicação continua bloqueada.",
+      "atividade",[1]);
+    toast("IA local ativa na Sala 01 — Diretor Geral.");
+  }).catch(function(err){
+    aiEngine=null;
+    setAiState("unavailable", aiFriendlyError(err));
+    logHistory("IA local não carregou — Sala 01",
+      "A ativação do piloto WebLLM falhou e o Diretor Geral permaneceu no modo simulado, sem apagar dados. Detalhe: "+
+        String((err && err.message) || err || "erro desconhecido").slice(0,300),
+      "atividade",[1]);
+    toast("IA local não carregou. Modo simulado mantido, sem apagar nada.");
+  });
+}
+function deactivateAi(){
+  if(aiGenerating) return;
+  var engine=aiEngine;
+  aiEngine=null;
+  setAiState("idle","");
+  if(engine && typeof engine.unload==="function"){
+    try{ var p=engine.unload(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+  }
+  logHistory("IA local desativada — Sala 01",
+    "Você desativou o piloto WebLLM do Diretor Geral e voltou ao modo simulado. Memória e respostas salvas foram mantidas.",
+    "atividade",[1]);
+  toast("IA local desativada. Diretor Geral no modo simulado.");
+}
+/* ================= Diagnóstico do piloto (Incremento 3.2, Passo 1) =================
+   Somente leitura, somente na Sala 01: verifica WebGPU, adaptador gráfico,
+   navegador, cache do modelo, espaço estimado e o último erro registrado.
+   NÃO cria o motor WebLLM, NÃO baixa o modelo, NÃO grava histórico nem
+   altera memórias, mensagens ou tarefas. Cada verificação tem tempo limite
+   e falha isolada, para nunca travar o painel. */
+var aiDiagRunning=false;
+var aiDiagText="";
+function diagTimeout(promise, ms, label){
+  return Promise.race([Promise.resolve(promise), new Promise(function(resolve,reject){
+    setTimeout(function(){ reject(new Error("tempo limite de "+Math.round(ms/1000)+"s esgotado em "+label)); }, ms);
+  })]);
+}
+function diagBytes(n){
+  if(typeof n!=="number" || !isFinite(n)) return "não informado";
+  if(n<1024) return n+" B";
+  var units=["KB","MB","GB","TB"], v=n/1024, i=0;
+  while(v>=1024 && i<units.length-1){ v/=1024; i++; }
+  return (v>=100?Math.round(v):v.toFixed(1).replace(".",","))+" "+units[i];
+}
+function diagBrowser(ua){
+  var m;
+  if((m=ua.match(/CriOS\/([\d.]+)/))) return "Chrome no iOS "+m[1];
+  if((m=ua.match(/FxiOS\/([\d.]+)/))) return "Firefox no iOS "+m[1];
+  if((m=ua.match(/EdgiOS\/([\d.]+)/))) return "Edge no iOS "+m[1];
+  if((m=ua.match(/Edg\/([\d.]+)/))) return "Microsoft Edge "+m[1];
+  if((m=ua.match(/OPR\/([\d.]+)/))) return "Opera "+m[1];
+  if((m=ua.match(/Chrome\/([\d.]+)/))) return "Google Chrome "+m[1];
+  if((m=ua.match(/Firefox\/([\d.]+)/))) return "Mozilla Firefox "+m[1];
+  if((m=ua.match(/Version\/([\d.]+).*Safari\//))) return "Safari "+m[1];
+  return "Navegador não identificado pela assinatura";
+}
+function diagSystem(ua){
+  var m=ua.match(/(?:iPhone|iPad|iPod)[^)]*?OS (\d+[._]\d+(?:[._]\d+)?) like Mac OS X/);
+  if(m) return {os:"iOS/iPadOS "+m[1].replace(/_/g,"."),
+    device:/iPad/.test(ua)?"iPad":/iPod/.test(ua)?"iPod touch":"iPhone"};
+  if(/Macintosh/.test(ua) && navigator.maxTouchPoints>1)
+    return {os:"iPadOS (assinatura de Mac)", device:"iPad (modelo exato não informado)"};
+  if((m=ua.match(/Android ([\d.]+)/)))
+    return {os:"Android "+m[1], device:"Aparelho Android (modelo na assinatura abaixo, se houver)"};
+  if(/Macintosh/.test(ua)) return {os:"macOS", device:"Mac"};
+  if(/Windows/.test(ua)) return {os:"Windows", device:"Computador Windows"};
+  if(/Linux/.test(ua)) return {os:"Linux", device:"Computador Linux"};
+  return {os:"Não identificado", device:"Não identificado"};
+}
+function diagLastError(){
+  /* 1) Erro da sessão atual, se a ativação falhou agora. */
+  if(aiError) return {when:"nesta sessão do painel", text:aiError};
+  /* 2) Último registro de falha já salvo no histórico local (só leitura). */
+  var hit=null;
+  for(var i=0;i<logEntries.length;i++){
+    var l=logEntries[i];
+    if(l.title==="IA local não carregou — Sala 01" || l.title==="Falha ao gerar resposta — Sala 01"){ hit=l; break; }
+  }
+  if(hit){
+    var detail=String(hit.detail||"");
+    var pos=detail.indexOf("Detalhe: ");
+    return {when:fmtDate(hit.date)||hit.date, title:hit.title,
+      text:(pos===-1?detail:detail.slice(pos+9))};
+  }
+  return null;
+}
+function diagCacheState(){
+  /* Só lê os nomes/URLs já guardados no Cache Storage e no IndexedDB.
+     Nada é baixado: caches.keys()/cache.keys() não fazem rede. */
+  var out={supported:!!(window.caches && caches.keys), caches:[], matched:0,
+    samples:[], idbNames:null, error:""};
+  var jobs=[];
+  if(out.supported){
+    jobs.push(diagTimeout(caches.keys(),8000,"listagem do cache").then(function(names){
+      return Promise.all(names.map(function(name){
+        return diagTimeout(caches.open(name),8000,"abertura do cache").then(function(cache){
+          return diagTimeout(cache.keys(),8000,"leitura do cache");
+        }).then(function(reqs){
+          var hits=reqs.filter(function(r){
+            return /qwen|mlc|web-?llm|huggingface|tvmjs|ndarray-cache/i.test(r.url);
+          });
+          out.caches.push({name:name,total:reqs.length,matched:hits.length});
+          out.matched+=hits.length;
+          hits.slice(0,6).forEach(function(r){
+            if(out.samples.length<6) out.samples.push(r.url.split("/").pop().split("?")[0]);
+          });
+        }).catch(function(){ out.caches.push({name:name,total:-1,matched:0}); });
+      }));
+    }));
+  }
+  if(window.indexedDB && typeof indexedDB.databases==="function"){
+    jobs.push(diagTimeout(indexedDB.databases(),5000,"listagem do IndexedDB").then(function(dbs){
+      out.idbNames=dbs.map(function(d){return d.name;}).filter(Boolean);
+    }).catch(function(){ out.idbNames=null; }));
+  }
+  return Promise.all(jobs).then(function(){ return out; })
+    .catch(function(err){ out.error=String((err&&err.message)||err); return out; });
+}
+function runAiDiagnostic(){
+  if(aiDiagRunning) return;
+  aiDiagRunning=true;
+  var btn=document.getElementById("ai-diag-btn");
+  var box=document.getElementById("ai-diag-result");
+  btn.disabled=true; btn.textContent="Verificando…";
+  btn.setAttribute("aria-expanded","true");
+  box.hidden=false;
+  box.innerHTML="<h4>Diagnóstico da IA local — Sala 01</h4>"+
+    "<p class='note'>Verificando neste aparelho, sem baixar nada e sem criar o motor…</p>";
+  var ua=String(navigator.userAgent||"");
+  var sys=diagSystem(ua);
+  var d={
+    when:new Date(), ua:ua, browser:diagBrowser(ua), os:sys.os, device:sys.device,
+    modelExact:"o navegador não informa o modelo exato do aparelho",
+    gpuPresent:!!navigator.gpu, adapter:null, adapterError:"", adapterMs:null,
+    storage:null, storageError:"", persisted:null, cache:null,
+    battery:null, batteryNote:"", uaData:null
+  };
+  var jobs=[];
+  /* 1+2) WebGPU e adaptador gráfico, com tempo limite. */
+  if(d.gpuPresent){
+    var t0=Date.now();
+    jobs.push(diagTimeout(navigator.gpu.requestAdapter(),8000,"solicitação do adaptador gráfico")
+      .then(function(adapter){
+        d.adapterMs=Date.now()-t0;
+        if(!adapter){ d.adapterError="o navegador respondeu sem nenhum adaptador (null)"; return; }
+        var info=adapter.info||{};
+        d.adapter={
+          vendor:info.vendor||"", architecture:info.architecture||"",
+          device:info.device||"", description:info.description||"",
+          shaderF16:!!(adapter.features && adapter.features.has && adapter.features.has("shader-f16")),
+          maxBufferSize:adapter.limits?adapter.limits.maxBufferSize:null,
+          maxStorageBuffer:adapter.limits?adapter.limits.maxStorageBufferBindingSize:null
+        };
+      }).catch(function(err){
+        d.adapterMs=Date.now()-t0;
+        d.adapterError=String((err&&err.message)||err||"erro desconhecido");
+      }));
+  }
+  /* 5) Espaço estimado, se o navegador permitir. */
+  if(navigator.storage && typeof navigator.storage.estimate==="function"){
+    jobs.push(diagTimeout(navigator.storage.estimate(),5000,"estimativa de espaço")
+      .then(function(est){ d.storage=est; })
+      .catch(function(err){ d.storageError=String((err&&err.message)||err); }));
+    if(typeof navigator.storage.persisted==="function"){
+      jobs.push(diagTimeout(navigator.storage.persisted(),5000,"persistência do armazenamento")
+        .then(function(p){ d.persisted=!!p; }).catch(function(){}));
+    }
+  } else {
+    d.storageError="navigator.storage.estimate não existe neste navegador";
+  }
+  /* 4) Cache do modelo, sem baixar nada. */
+  jobs.push(diagCacheState().then(function(c){ d.cache=c; }));
+  /* 7) Bateria / modo de pouca energia: a web quase nunca expõe isso. */
+  if(typeof navigator.getBattery==="function"){
+    jobs.push(diagTimeout(navigator.getBattery(),3000,"leitura da bateria")
+      .then(function(b){ d.battery={level:b.level,charging:b.charging}; })
+      .catch(function(){ d.batteryNote="leitura de bateria recusada pelo navegador"; }));
+  } else {
+    d.batteryNote="este navegador não expõe bateria nem o Modo de Pouca Energia para páginas web";
+  }
+  if(navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues==="function"){
+    jobs.push(diagTimeout(
+      navigator.userAgentData.getHighEntropyValues(["model","platform","platformVersion","uaFullVersion"]),
+      3000,"identificação do aparelho")
+      .then(function(v){ d.uaData=v; }).catch(function(){}));
+  }
+  Promise.all(jobs).then(function(){
+    renderAiDiagnostic(d);
+  }).catch(function(err){
+    box.innerHTML="<h4>Diagnóstico da IA local — Sala 01</h4>"+
+      "<p class='note'><span class='bad'>O diagnóstico em si falhou:</span> "+
+      esc(String((err&&err.message)||err))+
+      ". Nada foi baixado, nada foi alterado e o modo simulado continua funcionando.</p>";
+  }).then(function(){
+    aiDiagRunning=false;
+    btn.disabled=false; btn.textContent="Ver diagnóstico";
+  });
+}
+function renderAiDiagnostic(d){
+  var box=document.getElementById("ai-diag-result");
+  var lastErr=diagLastError();
+  var cache=d.cache||{supported:false,caches:[],matched:0,samples:[],idbNames:null,error:""};
+  var idbModel=(cache.idbNames||[]).filter(function(n){return /mlc|web-?llm|tvm|qwen/i.test(n);});
+  var cacheVerdict, cacheClass;
+  if(!cache.supported && !cache.idbNames){
+    cacheVerdict="não foi possível inspecionar o cache neste navegador"; cacheClass="warn";
+  } else if(cache.matched===0 && idbModel.length===0){
+    cacheVerdict="nenhum arquivo do modelo encontrado — download ausente ou cache limpo"; cacheClass="warn";
+  } else if(cache.matched>0 && cache.matched<8){
+    cacheVerdict="poucos arquivos do modelo em cache — download provavelmente parcial/interrompido"; cacheClass="warn";
+  } else {
+    cacheVerdict="há arquivos do modelo em cache — download presente (integridade não conferida)"; cacheClass="ok";
+  }
+  var free=(d.storage && typeof d.storage.quota==="number" && typeof d.storage.usage==="number")
+    ? d.storage.quota-d.storage.usage : null;
+  var standalone=!!navigator.standalone ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  var hints=[];
+  if(!d.gpuPresent)
+    hints.push("WebGPU ausente neste navegador: isso sozinho já impede o WebLLM de carregar.");
+  else if(d.adapterError)
+    hints.push("O WebGPU existe, mas o adaptador gráfico não foi obtido ("+d.adapterError+") — sem adaptador, o motor não inicia.");
+  else if(cache.matched===0 && idbModel.length===0)
+    hints.push("WebGPU e adaptador responderam, mas não há arquivos do modelo em cache: o indício é de falha/interrupção no download do modelo ou no carregamento da biblioteca, não de falta de WebGPU.");
+  else if(cache.matched>0 && cache.matched<8)
+    hints.push("WebGPU e adaptador responderam e o cache está parcial: o indício é de download interrompido antes de completar.");
+  else
+    hints.push("WebGPU, adaptador e cache responderam: se a ativação ainda falhar, as hipóteses restantes são memória do aparelho/aba encerrada pelo sistema ou erro ao montar o modelo já baixado.");
+  if(free!==null && free<600*1024*1024)
+    hints.push("O espaço livre estimado para este site é pequeno para um modelo de 300–500 MB.");
+  function row(label,valueHtml){ return "<dt>"+esc(label)+"</dt><dd>"+valueHtml+"</dd>"; }
+  var adapterHtml;
+  if(!d.gpuPresent) adapterHtml="<span class='bad'>Não solicitado</span> — sem WebGPU, não há adaptador para pedir.";
+  else if(d.adapterError) adapterHtml="<span class='bad'>Falhou</span> em "+d.adapterMs+" ms: "+esc(d.adapterError);
+  else if(d.adapter){
+    var parts=[];
+    if(d.adapter.description) parts.push(esc(d.adapter.description));
+    if(d.adapter.vendor) parts.push("fabricante: "+esc(d.adapter.vendor));
+    if(d.adapter.architecture) parts.push("arquitetura: "+esc(d.adapter.architecture));
+    if(d.adapter.device) parts.push("dispositivo: "+esc(d.adapter.device));
+    adapterHtml="<span class='ok'>Obtido</span> em "+d.adapterMs+" ms"+
+      (parts.length?" — "+parts.join(" · "):" (sem detalhes do chip)")+
+      "<br>shader-f16: "+(d.adapter.shaderF16?"<span class='ok'>sim</span> (variante q4f16)":"<span class='warn'>não</span> (variante q4f32)")+
+      "<br>Limites: buffer máximo "+diagBytes(d.adapter.maxBufferSize)+
+      " · buffer de armazenamento "+diagBytes(d.adapter.maxStorageBuffer);
+  } else adapterHtml="<span class='warn'>Sem resposta registrada.</span>";
+  var cacheList=cache.caches.length
+    ? cache.caches.map(function(c){
+        return esc(c.name)+": "+(c.total<0?"não foi possível ler":c.total+" itens, "+c.matched+" do modelo");
+      }).join("<br>")
+    : "nenhum cache encontrado neste navegador/origem";
+  var html=
+    "<h4>Diagnóstico da IA local — Sala 01 · "+esc(fmtDate(d.when.toISOString()))+"</h4>"+
+    "<p class='note'>Leitura feita neste aparelho, sem criar o motor WebLLM, sem baixar o modelo e sem alterar nenhum registro. Modelo do piloto (sem troca): <b>Qwen2.5-0.5B</b> ("+esc(aiModelId)+"). Estado atual do piloto: <b>"+esc(aiStatusLabel())+"</b>.</p>"+
+    "<h4>1 · WebGPU</h4><dl>"+
+      row("navigator.gpu", d.gpuPresent?"<span class='ok'>Presente</span>":"<span class='bad'>Ausente</span>")+
+      row("Contexto seguro (HTTPS)", window.isSecureContext?"<span class='ok'>Sim</span>":"<span class='bad'>Não</span> — WebGPU exige contexto seguro")+
+    "</dl>"+
+    "<h4>2 · Adaptador gráfico</h4><dl>"+row("requestAdapter()",adapterHtml)+"</dl>"+
+    "<h4>3 · Navegador</h4><dl>"+
+      row("Navegador", esc(d.browser))+
+      row("Compatibilidade", d.gpuPresent&&d.adapter
+        ? "<span class='ok'>Tem WebGPU e adaptador</span> — atende o requisito gráfico do WebLLM"
+        : "<span class='warn'>Não atendeu o requisito gráfico</span> nesta leitura (ver itens 1 e 2)")+
+      row("WebAssembly", typeof WebAssembly!=="undefined"?"<span class='ok'>Presente</span>":"<span class='bad'>Ausente</span>")+
+      row("Workers / SharedArrayBuffer",
+        (typeof Worker!=="undefined"?"Worker presente":"Worker ausente")+" · "+
+        (typeof SharedArrayBuffer!=="undefined"?"SharedArrayBuffer presente":"SharedArrayBuffer ausente")+
+        " · isolamento de origem: "+(window.crossOriginIsolated?"sim":"não"))+
+      row("Aberto como", standalone?"Aplicativo/atalho na tela inicial (standalone)":"Aba do navegador")+
+      row("Online agora", navigator.onLine?"Sim":"<span class='warn'>Não</span>")+
+    "</dl>"+
+    "<h4>4 · Download e cache do modelo (sem baixar nada)</h4><dl>"+
+      row("Estado", "<span class='"+cacheClass+"'>"+esc(cacheVerdict)+"</span>")+
+      row("Arquivos do modelo em cache", String(cache.matched))+
+      row("Caches deste site", cacheList)+
+      (cache.samples.length?row("Exemplos de arquivos", esc(cache.samples.join(", "))):"")+
+      row("IndexedDB", cache.idbNames===null
+        ? "não foi possível listar neste navegador"
+        : (cache.idbNames.length?esc(cache.idbNames.join(", ")):"nenhum banco encontrado")+
+          (idbModel.length?" — com registros do modelo":" — sem registros do modelo"))+
+      (cache.error?row("Erro ao inspecionar", "<span class='warn'>"+esc(cache.error)+"</span>"):"")+
+    "</dl>"+
+    "<h4>5 · Espaço estimado para este site</h4><dl>"+
+      (d.storage
+        ? row("Usado", diagBytes(d.storage.usage))+
+          row("Cota estimada", diagBytes(d.storage.quota))+
+          row("Livre estimado", free===null?"não informado":diagBytes(free))+
+          row("Armazenamento persistente", d.persisted===null?"não informado":(d.persisted?"Sim":"Não — o navegador pode limpar o cache sob pressão de espaço"))
+        : row("Estimativa", "<span class='warn'>Não foi possível estimar</span>: "+esc(d.storageError||"sem resposta")))+
+    "</dl>"+
+    "<h4>6 · Último erro técnico registrado</h4>"+
+      (lastErr
+        ? "<dl>"+row("Quando",esc(lastErr.when))+
+          (lastErr.title?row("Registro",esc(lastErr.title)):"")+"</dl>"+
+          "<p class='raw'>"+esc(lastErr.text)+"</p>"
+        : "<p class='note'><span class='warn'>Não há erro registrado</span> neste aparelho/navegador: nem nesta sessão, nem no histórico local da Sala 01. Se a falha aconteceu em outro navegador, atalho ou aparelho, o registro ficou lá.</p>")+
+    "<h4>7 · Aparelho e sistema</h4><dl>"+
+      row("Sistema", esc(d.os))+
+      row("Aparelho detectado", esc(d.device)+
+        (d.uaData&&d.uaData.model?" · modelo informado: "+esc(d.uaData.model):" · "+esc(d.modelExact)))+
+      row("Tela", screen.width+"×"+screen.height+" · densidade "+(window.devicePixelRatio||1)+
+        " · toques simultâneos: "+(navigator.maxTouchPoints||0))+
+      row("Processadores lógicos", navigator.hardwareConcurrency?String(navigator.hardwareConcurrency):"não informado")+
+      row("Memória do aparelho", navigator.deviceMemory?("≈ "+navigator.deviceMemory+" GB (estimativa do navegador)"):"não informada por este navegador")+
+      row("Modo de Pouca Energia", d.battery
+        ? "não exposto diretamente; bateria em "+Math.round(d.battery.level*100)+"%"+(d.battery.charging?", carregando":"")
+        : "<span class='warn'>Não detectável pela página</span> — "+esc(d.batteryNote)+
+          ". Confira em Ajustes &gt; Bateria no iPhone.")+
+      row("Idioma", esc(navigator.language||"não informado"))+
+    "</dl>"+
+    "<p class='raw'>Assinatura do navegador: "+esc(d.ua)+"</p>"+
+    "<h4>O que esta leitura indica</h4>"+
+    hints.map(function(h){return "<p class='note' style='margin-top:6px'>• "+esc(h)+"</p>";}).join("")+
+    "<p class='note' style='margin-top:10px'>Nenhuma correção foi aplicada nesta etapa: o modelo continua o Qwen2.5-0.5B, o modo simulado continua funcionando e os outros 29 agentes não foram alterados.</p>"+
+    "<div class='ai-actions'><button class='btn' id='ai-diag-copy-btn' type='button'>Copiar diagnóstico</button></div>";
+  box.innerHTML=html;
+  aiDiagText=box.innerText||box.textContent||"";
+  var copyBtn=document.getElementById("ai-diag-copy-btn");
+  if(copyBtn) copyBtn.addEventListener("click",function(){
+    function done(ok){ toast(ok?"Diagnóstico copiado. Cole onde quiser enviar."
+      :"Não consegui copiar automaticamente. Segure o texto do diagnóstico para selecionar e copiar."); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(aiDiagText).then(function(){done(true);},function(){done(false);});
+    } else done(false);
+  });
+}
+
+/* Contexto: memória individual do Diretor Geral (Etapa 2), resumida e
+   limitada para caber no modelo pequeno. Nada sai do aparelho. */
+function diretorMemoryContext(currentText){
+  var mem=agentMemory(1);
+  var lines=[];
+  var skippedCurrent=false;
+  mem.messages.slice(0,10).forEach(function(m){
+    if(!skippedCurrent && m.fromId===0 && m.text===currentText){ skippedCurrent=true; return; }
+    lines.push(personName(m.fromId)+" → "+personName(m.toId)+": "+String(m.text).slice(0,220));
+  });
+  var taskLines=mem.tasks.slice(0,8).map(function(t){
+    return "- "+t.title+" ("+colName(t.col)+", prioridade "+t.prio+")";
+  });
+  var logLines=mem.logs.filter(function(l){
+    return l.type==="decisao"||l.type==="anotacao"||l.type==="atividade";
+  }).slice(0,6).map(function(l){
+    return "- "+l.title+": "+String(l.detail||"").slice(0,200);
+  });
+  var ctx="";
+  if(lines.length) ctx+="Mensagens recentes da sua memória:\n"+lines.join("\n")+"\n";
+  if(taskLines.length) ctx+="Suas tarefas:\n"+taskLines.join("\n")+"\n";
+  if(logLines.length) ctx+="Decisões e atividades recentes:\n"+logLines.join("\n")+"\n";
+  if(ctx.length>2600) ctx=ctx.slice(0,2600)+"…";
+  return ctx || "Sua memória ainda não tem registros além desta conversa.\n";
+}
+function diretorGeralReply(userText){
+  if(aiState!=="active" || !aiEngine || aiGenerating) return;
+  aiGenerating=true;
+  renderAiPanel();
+  var system=
+    "Você é o Diretor Geral (Sala 01) do PV MEGA BRAIN, a central de 30 agentes do Paulo. "+
+    "Coordene e responda em português brasileiro, de forma curta, clara e prática. "+
+    "Regras fixas: orçamento R$ 0; nunca publicar, gastar, apagar registros nem alterar permissões; "+
+    "a trava geral de publicação está bloqueada; os outros 29 agentes ainda estão simulados. "+
+    "Use a memória abaixo quando ela ajudar e diga com honestidade quando não souber. "+
+    "Você é um modelo pequeno rodando no aparelho do Paulo (piloto WebLLM), então não invente dados, preços ou fatos.\n\n"+
+    diretorMemoryContext(userText);
+  var request=aiEngine.chat.completions.create({
+    messages:[
+      {role:"system",content:system},
+      {role:"user",content:userText}
+    ],
+    temperature:0.55,
+    max_tokens:300
+  });
+  var timeout=new Promise(function(resolve,reject){
+    setTimeout(function(){ reject(new Error("tempo esgotado gerando a resposta")); },180000);
+  });
+  Promise.race([request,timeout]).then(function(result){
+    var content="";
+    if(result && result.choices && result.choices[0] && result.choices[0].message){
+      content=String(result.choices[0].message.content||"").trim();
+    }
+    if(!content) throw new Error("o modelo devolveu uma resposta vazia");
+    aiGenerating=false;
+    aiLastReply=content;
+    addMessage(1,0,content,
+      "Resposta da IA local (WebLLM · Qwen2.5-0.5B) · salva na memória local",
+      "Diretor Geral respondeu com a IA local.");
+    renderAiPanel();
+    if(openAgentId===1) renderDrawerMemory();
+  }).catch(function(err){
+    aiGenerating=false;
+    var engine=aiEngine;
+    aiEngine=null;
+    if(engine && typeof engine.unload==="function"){
+      try{ var p=engine.unload(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    }
+    setAiState("unavailable",
+      "A geração da resposta falhou ("+String((err && err.message)||err||"erro desconhecido").slice(0,240)+"). "+
+      "Sua pergunta ficou salva e o Diretor Geral voltou ao modo simulado, sem quebrar o painel e sem apagar nada. Você pode tentar ativar a IA local de novo.");
+    logHistory("Falha ao gerar resposta — Sala 01",
+      "A IA local falhou ao responder e o Diretor Geral voltou ao modo simulado; a pergunta permaneceu salva na memória. Detalhe: "+
+        String((err && err.message) || err || "erro desconhecido").slice(0,300),
+      "atividade",[1]);
+    if(openAgentId===1) renderDrawerMemory();
+    toast("A IA local falhou ao responder. Modo simulado mantido.");
+  });
+}
+function askDiretorGeral(text){
+  addMessage(0,1,text);
+  if(openAgentId===1) renderDrawerMemory();
+  if(aiState==="active"){
+    diretorGeralReply(text);
+  } else {
+    aiLastReply="";
+    renderAiPanel();
+    toast(aiState==="loading"
+      ? "Pergunta salva. Aguarde a IA local terminar de carregar."
+      : "Modo simulado: pergunta salva na memória do Diretor Geral, sem resposta automática.");
+  }
+}
+document.getElementById("ai-activate-btn").addEventListener("click",activateAi);
+document.getElementById("ai-deactivate-btn").addEventListener("click",deactivateAi);
+document.getElementById("ai-diag-btn").addEventListener("click",runAiDiagnostic);
+document.getElementById("ai-ask-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var text=document.getElementById("ai-ask-text").value.trim();
+  if(!text || aiGenerating || aiState==="loading") return;
+  document.getElementById("ai-ask-text").value="";
+  askDiretorGeral(text);
+});
+
+/* ================= Tarefas ================= */
+function renderBoard(){
+  var open=tasks.filter(function(t){return t.col!=="feita";}).length;
+  document.getElementById("count-tasks").textContent=open;
+  document.getElementById("stat-tasks").textContent=open;
+  document.getElementById("board").innerHTML = COLS.map(function(col,ci){
+    var list=tasks.filter(function(t){return t.col===col[0];});
+    var cards=list.map(function(t){
+      var a=agentById(t.agent);
+      var prev=ci>0?COLS[ci-1]:null, next=ci<COLS.length-1?COLS[ci+1]:null;
+      return '<div class="task"><b>'+esc(t.title)+'</b>'+
+        '<div class="meta">Sala '+a.room+' · '+esc(a.name)+'<br>'+
+        '<span class="prio '+t.prio+'">Prioridade '+t.prio+'</span><br>'+
+        'Atualizada em '+fmtDate(t.updatedAt)+'</div>'+
+        '<div class="task-actions">'+
+        (prev?'<button class="btn small" data-move="'+t.id+'" data-to="'+prev[0]+'">← '+prev[1]+'</button>':"")+
+        (next?'<button class="btn small" data-move="'+t.id+'" data-to="'+next[0]+'">'+next[1]+' →</button>':"")+
+        '<button class="btn small danger" data-del="'+t.id+'">Excluir</button>'+
+        '</div></div>';
+    }).join("");
+    return '<div class="col"><h3>'+col[1]+' <span class="n">'+list.length+'</span></h3>'+
+      (cards||'<div class="none">Nada aqui.</div>')+'</div>';
+  }).join("");
+  document.querySelectorAll("[data-move]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=tasks.filter(function(x){return x.id===Number(b.dataset.move);})[0];
+      if(!t) return;
+      t.col=b.dataset.to; t.updatedAt=nowISO();
+      logHistory("Tarefa movida","“"+t.title+"” foi para “"+colName(t.col)+"” (Sala "+t.agent+").",
+        "tarefa",[t.agent]);
+      renderBoard(); renderRooms(); renderMemory();
+      if(openAgentId) renderDrawerMemory();
+      toast("Tarefa movida e estado salvo na memória.");
+    });
+  });
+  document.querySelectorAll("[data-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=tasks.filter(function(x){return x.id===Number(b.dataset.del);})[0];
+      if(!t) return;
+      openModal({
+        title:"Excluir esta tarefa?",
+        bodyHTML:"<p>“"+esc(t.title)+"” (Sala "+t.agent+" · "+esc(agentById(t.agent).name)+
+          ") será removida do quadro e da memória local. O registro da exclusão fica no histórico.</p>",
+        okLabel:"Excluir tarefa", danger:true,
+        extraLabel:"Exportar backup antes",
+        onExtra:function(){ exportBackup(); },
+        onOk:function(){
+          tasks=tasks.filter(function(x){return x.id!==t.id;});
+          logHistory("Tarefa excluída","“"+t.title+"” foi removida do quadro por você.",
+            "tarefa",[t.agent]);
+          renderBoard(); renderRooms(); renderMemory();
+          if(openAgentId) renderDrawerMemory();
+          toast("Tarefa excluída.");
+        }
+      });
+    });
+  });
+}
+document.getElementById("task-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var title=document.getElementById("task-title").value.trim();
+  if(!title) return;
+  var agentId=Number(document.getElementById("task-agent").value);
+  tasks.unshift({id:nextTaskId++,title:title,agent:agentId,
+    prio:document.getElementById("task-prio").value,col:"fazer",
+    createdAt:nowISO(),updatedAt:nowISO()});
+  logHistory("Tarefa criada","“"+title+"” atribuída a "+agentById(agentId).name+" (Sala "+agentId+").",
+    "tarefa",[agentId]);
+  toast("Tarefa adicionada e salva na memória.");
+  document.getElementById("task-title").value="";
+  renderBoard(); renderRooms(); renderMemory();
+});
+
+/* ================= Permissões ================= */
+function renderPermPanel(){
+  var id=Number(document.getElementById("perm-agent").value||1);
+  var box=document.getElementById("perm-list");
+  box.innerHTML=permRowsHTML(agentById(id));
+  bindPermSwitches(box);
+}
+document.getElementById("perm-agent").addEventListener("change",renderPermPanel);
+
+/* ================= Histórico ================= */
+function historyHTML(list){
+  return list.map(function(h){
+    var agents=(h.agentIds||[]).map(function(id){
+      return "Sala "+id+" · "+personName(id);
+    }).join(", ");
+    return '<li><time>'+fmtDate(h.date).replace(" às ","<br>")+'</time><span class="pt"></span><div>'+
+      '<b>'+esc(h.title)+'</b><span>'+esc(h.detail)+'</span>'+
+      '<span><span class="mem-kind">'+esc(LOG_TYPE_LABEL[h.type]||"Registro")+'</span>'+
+      (agents?' &nbsp;'+esc(agents):"")+'</span></div></li>';
+  }).join("");
+}
+function renderHistory(){
+  var agentFilter=document.getElementById("history-agent").value;
+  var typeFilter=document.getElementById("history-type").value;
+  var list=logEntries.filter(function(h){
+    if(typeFilter && h.type!==typeFilter) return false;
+    if(agentFilter==="geral") return !(h.agentIds||[]).length;
+    if(agentFilter!=="") return (h.agentIds||[]).indexOf(Number(agentFilter))!==-1;
+    return true;
+  });
+  document.getElementById("history").innerHTML=historyHTML(list);
+  document.getElementById("history-empty").hidden=list.length>0;
+  document.getElementById("recent-history").innerHTML=historyHTML(logEntries.slice(0,4));
+}
+document.getElementById("history-agent").addEventListener("change",renderHistory);
+document.getElementById("history-type").addEventListener("change",renderHistory);
+
+/* ================= Memória & backup ================= */
+function renderMemoryStats(){
+  var el;
+  el=document.getElementById("mem-msgs"); if(el) el.textContent=messages.length;
+  el=document.getElementById("mem-tasks"); if(el) el.textContent=tasks.length;
+  el=document.getElementById("mem-logs"); if(el) el.textContent=logEntries.length;
+  el=document.getElementById("mem-status");
+  if(el){
+    el.innerHTML = storageAvailable
+      ? "<b>Memória local ativa neste navegador e dispositivo.</b> Última gravação: "+
+        esc(lastSavedAt?fmtDate(lastSavedAt):"agora")+
+        ". Feche e reabra o painel aqui que mensagens, tarefas e históricos continuam salvos. "+
+        "Memória local não é nuvem: se trocar de aparelho ou de navegador, exporte o backup aqui e importe lá."
+      : "<b>Atenção:</b> este navegador bloqueou o armazenamento local, então os registros valem só enquanto o painel estiver aberto. Exporte um backup para não perder nada.";
+  }
+  el=document.getElementById("memory-pill");
+  if(el) el.textContent=storageAvailable
+    ? "Memória ativa neste dispositivo · salva "+(lastSavedAt?fmtDate(lastSavedAt):"agora")
+    : "Armazenamento local bloqueado neste navegador";
+  el=document.getElementById("memory-summary");
+  if(el) el.textContent=
+    "30 memórias individuais ativas: "+messages.length+(messages.length===1?" mensagem, ":" mensagens, ")+tasks.length+
+    (tasks.length===1?" tarefa e ":" tarefas e ")+logEntries.length+" decisões/atividades salvas neste navegador e dispositivo. "+
+    "Sem sincronização entre dispositivos nesta etapa — para trocar de aparelho, transfira o arquivo de backup.";
+  var pre=document.getElementById("prerestore-card");
+  if(pre){
+    var has=false;
+    if(storageAvailable){ try{ has=!!window.localStorage.getItem(STORAGE_PRERESTORE_KEY); }catch(e){} }
+    pre.hidden=!has;
+  }
+}
+function renderMemory(){
+  renderMemoryStats();
+  var sel=document.getElementById("mem-agent");
+  if(!sel || !sel.value) return;
+  var id=Number(sel.value);
+  document.getElementById("mem-agent-summary").innerHTML=
+    "<p style='margin-bottom:10px'><b>Sala "+("0"+id).slice(-2)+" · "+esc(agentById(id).name)+
+    "</b> — "+esc(agentById(id).desc)+"</p>"+memorySummaryHTML(id);
+  var list=document.getElementById("mem-agent-list");
+  list.innerHTML=memoryListHTML(id);
+  bindMemoryDeletes(list);
+}
+document.getElementById("mem-agent").addEventListener("change",renderMemory);
+document.getElementById("mem-open-room").addEventListener("click",function(){
+  openRoom(Number(document.getElementById("mem-agent").value||1));
+});
+
+function backupFilename(){
+  var d=new Date();
+  function p2(n){return ("0"+n).slice(-2);}
+  return "pv-mega-brain-backup-"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+
+    "-"+p2(d.getHours())+p2(d.getMinutes())+".json";
+}
+function exportBackup(){
+  if(exportBackup._busy) return;
+  var nome=backupFilename();
+  var data=serializeState(true);
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  /* Só registra e avisa "Backup exportado" quando o arquivo é entregue. */
+  function entregue(){
+    logHistory("Backup exportado",
+      "Você exportou o backup da memória: "+messages.length+" mensagens, "+tasks.length+
+      " tarefas e "+logEntries.length+" registros dos 30 agentes.",
+      "backup",[]);
+    renderMemory();
+    toast("Backup exportado: "+nome);
+  }
+  /* Reserva: abre o arquivo numa nova aba para salvar pelo Compartilhar.
+     A URL do blob fica viva enquanto a aba estiver aberta. */
+  function abrirReserva(){
+    var url=URL.createObjectURL(blob);
+    var win=window.open(url,"_blank");
+    if(win){
+      toast("Backup aberto em nova aba: toque em Compartilhar e escolha Salvar em Arquivos.");
+    }else{
+      URL.revokeObjectURL(url);
+      toast("Não foi possível entregar o arquivo de backup neste navegador. Tente de novo.");
+    }
+  }
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios){
+    /* No iPhone/iPad o download por âncora não chega ao app Arquivos:
+       usa o compartilhamento nativo, direto no toque, sem espera antes. */
+    var file=null;
+    try{ file=new File([blob],nome,{type:"application/json"}); }catch(e){}
+    var podeCompartilhar=false;
+    if(file&&navigator.share&&navigator.canShare){
+      try{ podeCompartilhar=navigator.canShare({files:[file]}); }catch(e){}
+    }
+    if(podeCompartilhar){
+      exportBackup._busy=true;
+      navigator.share({files:[file]}).then(function(){
+        exportBackup._busy=false;
+        entregue();
+      },function(err){
+        exportBackup._busy=false;
+        if(err&&err.name==="AbortError"){
+          toast("O arquivo não foi salvo. Toque em Exportar backup e escolha Salvar em Arquivos.");
+        }else{
+          abrirReserva();
+        }
+      });
+      return;
+    }
+    abrirReserva();
+    return;
+  }
+  /* Computador: download por âncora, como antes. A URL do blob só é
+     revogada depois que o download inicia, nunca por tempo fixo. */
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  requestAnimationFrame(function(){ URL.revokeObjectURL(url); });
+  entregue();
+}
+["export-btn","export-btn-home","export-btn-danger"].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el) el.addEventListener("click",exportBackup);
+});
+
+function summaryHTML(summary){
+  return '<div class="summary-box">'+
+    "<p><b>"+summary.agentes+" de 30</b> memórias de agentes no arquivo</p>"+
+    "<p><b>"+summary.mensagens+"</b> mensagens · <b>"+summary.tarefas+"</b> tarefas · <b>"+
+    summary.registros+"</b> decisões/atividades</p>"+
+    (summary.quando?"<p>Backup gerado em "+esc(fmtDate(summary.quando))+"</p>":"")+
+    "</div>";
+}
+function restoreFromData(data, origem){
+  /* Proteção contra sobrescrita: guarda a memória atual antes de restaurar. */
+  if(storageAvailable){
+    try{
+      window.localStorage.setItem(STORAGE_PRERESTORE_KEY, JSON.stringify(serializeState(false)));
+    }catch(e){}
+  }
+  applyState(data);
+  logHistory("Backup restaurado",
+    "Memória restaurada "+origem+": "+messages.length+" mensagens, "+tasks.length+
+    " tarefas e "+logEntries.length+" registros. A memória anterior ficou guardada como cópia de segurança neste navegador.",
+    "backup",[]);
+  refreshAll();
+  toast("Backup restaurado e salvo na memória local.");
+}
+document.getElementById("import-file").addEventListener("change",function(e){
+  var file=e.target.files && e.target.files[0];
+  e.target.value="";
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var data=null;
+    try{ data=JSON.parse(String(reader.result)); }
+    catch(err){
+      openModal({title:"Arquivo inválido",
+        bodyHTML:"<p>Não consegui ler este arquivo como backup do PV MEGA BRAIN. <b>Nada foi alterado</b> na memória atual.</p>",
+        okLabel:"Entendi"});
+      return;
+    }
+    var check=validateBackup(data);
+    if(!check.ok){
+      openModal({title:"Backup recusado",
+        bodyHTML:"<p>"+esc(check.error)+"</p>",
+        okLabel:"Entendi"});
+      return;
+    }
+    openModal({
+      title:"Restaurar este backup?",
+      bodyHTML:"<p>Arquivo: <b>"+esc(file.name)+"</b></p>"+summaryHTML(check.summary)+
+        "<p style='margin-top:12px'>Restaurar <b>substitui</b> a memória atual deste navegador ("+
+        messages.length+" mensagens, "+tasks.length+" tarefas, "+logEntries.length+
+        " registros). Antes de substituir, o painel guarda automaticamente uma cópia da memória atual, e você também pode exportar o backup atual agora.</p>"+
+        "<p>A trava geral de publicação continua bloqueada após a restauração, e nenhum agente ganha permissão administrativa.</p>",
+      okLabel:"Confirmar restauração",
+      extraLabel:"Exportar backup atual primeiro",
+      onExtra:function(){ exportBackup(); },
+      onOk:function(){ restoreFromData(data,"do arquivo "+file.name); }
+    });
+  };
+  reader.onerror=function(){
+    openModal({title:"Não foi possível ler o arquivo",
+      bodyHTML:"<p>Tente escolher o arquivo de backup novamente. <b>Nada foi alterado.</b></p>",
+      okLabel:"Entendi"});
+  };
+  reader.readAsText(file);
+});
+document.getElementById("restore-prev-btn").addEventListener("click",function(){
+  var raw=null;
+  try{ raw=window.localStorage.getItem(STORAGE_PRERESTORE_KEY); }catch(e){}
+  if(!raw){ toast("Nenhuma cópia anterior guardada neste navegador."); return; }
+  var data=null;
+  try{ data=JSON.parse(raw); }catch(e){}
+  var check=data?validateBackup(data):{ok:false};
+  if(!check.ok){ toast("A cópia anterior guardada está inválida. Nada foi alterado."); return; }
+  openModal({
+    title:"Voltar para a cópia anterior?",
+    bodyHTML:"<p>Esta é a memória que estava ativa antes da última restauração:</p>"+
+      summaryHTML(check.summary)+
+      "<p style='margin-top:12px'>Voltar substitui a memória atual — que também ficará guardada como cópia, para você poder desfazer de novo.</p>",
+    okLabel:"Confirmar volta",
+    extraLabel:"Exportar backup atual primeiro",
+    onExtra:function(){ exportBackup(); },
+    onOk:function(){ restoreFromData(data,"da cópia anterior à última restauração"); }
+  });
+});
+document.getElementById("clear-all-btn").addEventListener("click",function(){
+  openModal({
+    title:"Apagar todos os dados locais?",
+    bodyHTML:"<p>Serão apagados deste navegador: <b>"+messages.length+" mensagens</b>, <b>"+
+      tasks.length+" tarefas</b>, <b>"+logEntries.length+
+      " decisões/atividades</b>, permissões ajustadas e as cópias de segurança locais. "+
+      "O painel volta ao estado inicial da Etapa 2, com as 30 salas e funções preservadas.</p>"+
+      "<p>Sem um arquivo de backup exportado, não há como recuperar. Exporte antes se tiver qualquer dúvida.</p>",
+    okLabel:"Apagar tudo", danger:true, requireText:"APAGAR",
+    extraLabel:"Exportar backup antes",
+    onExtra:function(){ exportBackup(); },
+    onOk:function(){
+      if(storageAvailable){
+        try{
+          window.localStorage.removeItem(STORAGE_KEY);
+          window.localStorage.removeItem(STORAGE_PREV_KEY);
+          window.localStorage.removeItem(STORAGE_PRERESTORE_KEY);
+        }catch(e){}
+      }
+      seedState(); restoredFrom=null;
+      saveState(); refreshAll(); closeRoom();
+      toast("Dados locais apagados. Painel de volta ao estado inicial da Etapa 2.");
+    }
+  });
+});
+
+/* ================= Etapas ================= */
+var STEPS=[
+  ["Estrutura do painel","As 30 salas, comunicação, tarefas, permissões e histórico funcionando visualmente. Nenhuma IA conectada, nenhum custo."],
+  ["Sistema de memória","Memória individual dos 30 agentes salva neste navegador e dispositivo: mensagens, tarefas com seus estados, decisões, atividades, histórico após fechar e reabrir, e exportação/importação de backup com proteção contra sobrescrita."],
+  ["Conexões com as IAs","Incremento 3.2 autorizado: piloto de IA local gratuita (WebLLM) somente na Sala 01 — Diretor Geral, ativado manualmente por você, com retorno ao modo simulado em caso de falha. Os outros 29 agentes e o incremento 3.3 continuam bloqueados até nova autorização sua. APIs pagas de ChatGPT, Claude, Gemini e Muse seguem fora do orçamento R$ 0."],
+  ["Agentes trabalhando com aprovação","Os agentes passam a executar tarefas de verdade, sempre passando pela sua aprovação antes de publicar, gastar ou alterar qualquer coisa."],
+  ["Central completa","Os 30 agentes ativos, conversando entre si e reportando para você num resumo diário."]
+];
+function renderSteps(){
+  document.getElementById("steps").innerHTML=STEPS.map(function(s,i){
+    var cls="", state="";
+    if(i===0){ cls="done"; state="Aprovada por você"; }
+    else if(i===1){
+      cls=etapa2Aprovada?"done":"current";
+      state=etapa2Aprovada?"Aprovada por você":"Aguardando sua aprovação";
+    }
+    else if(i===2){
+      cls=etapa2Aprovada?"current":"";
+      state=etapa2Aprovada?"Piloto 3.2 na Sala 01 · resto bloqueado":"Bloqueada até aprovar a Etapa 2";
+    }
+    else { state="Bloqueada até a etapa anterior"; }
+    return '<div class="step '+cls+'"><div class="n">'+(i+1)+'</div>'+
+      '<div><h3>Etapa '+(i+1)+' — '+s[0]+'</h3><p>'+s[1]+'</p></div>'+
+      '<span class="state">'+state+'</span></div>';
+  }).join("");
+  var btn=document.getElementById("approve-btn");
+  btn.disabled=etapa2Aprovada;
+  btn.textContent=etapa2Aprovada?"Etapa 2 aprovada ✓":"Aprovar a Etapa 2";
+  if(etapa2Aprovada){
+    document.getElementById("approve-text").textContent=
+      "Etapa 2 aprovada e registrada na memória local. A Etapa 3 (conexões com as IAs) continua bloqueada até você autorizar — nada foi conectado automaticamente.";
+  }
+  var pill=document.getElementById("etapa-pill");
+  if(pill) pill.textContent=etapa2Aprovada?"Etapa 2 aprovada · Piloto 3.2 na Sala 01":"Etapa 2 · Memória local ativa";
+  var side=document.getElementById("side-etapa");
+  if(side) side.textContent=etapa2Aprovada?"Incremento 3.2 — Piloto IA local (Sala 01)":"Etapa 2 — Memória local";
+  var sideText=document.getElementById("side-etapa-text");
+  if(sideText) sideText.textContent=etapa2Aprovada
+    ? "Memória local ativa. IA local gratuita só na Sala 01, quando você ativar; os outros 29 agentes seguem simulados. APIs pagas, gastos e publicações automáticas continuam desligados."
+    : "Histórico salvo neste navegador e dispositivo. Nenhuma IA conectada; APIs, gastos e publicações automáticas continuam desligados.";
+}
+document.getElementById("approve-btn").addEventListener("click",function(){
+  if(etapa2Aprovada) return;
+  openModal({
+    title:"Aprovar a Etapa 2?",
+    bodyHTML:"<p>Você confirma que o sistema de memória local está aprovado: memória individual dos 30 agentes, mensagens e tarefas salvas após fechar e reabrir, decisões e atividades registradas e backup exportável/importável.</p>"+
+      "<p>Aprovar <b>não</b> inicia a Etapa 3, não conecta nenhuma IA, não usa Supabase e não gera custo.</p>",
+    okLabel:"Aprovar a Etapa 2",
+    onOk:function(){
+      etapa2Aprovada=true;
+      var t=tasks.filter(function(x){return x.id===5;})[0];
+      if(t && t.col!=="feita"){ t.col="feita"; t.updatedAt=nowISO(); }
+      logHistory("Etapa 2 aprovada",
+        "Você aprovou o sistema de memória local. A Etapa 3 continua bloqueada até sua autorização; nenhuma IA foi conectada e nenhum custo foi gerado.",
+        "sistema",[]);
+      renderSteps(); renderBoard(); renderRooms(); renderMemory();
+      toast("Etapa 2 aprovada e registrada na memória.");
+    }
+  });
+});
+
+/* ================= Inicialização ================= */
+function fillSelects(){
+  var agentOpts=AGENTS.map(function(a){
+    return '<option value="'+a.id+'">Sala '+("0"+a.room).slice(-2)+' · '+esc(a.name)+'</option>';
+  }).join("");
+  document.getElementById("msg-from").innerHTML=
+    '<option value="0">Você (Paulo)</option>'+agentOpts;
+  document.getElementById("msg-to").innerHTML=agentOpts;
+  document.getElementById("msg-filter").innerHTML=
+    '<option value="">Todos</option><option value="0">Você (Paulo)</option>'+agentOpts;
+  document.getElementById("task-agent").innerHTML=agentOpts;
+  document.getElementById("perm-agent").innerHTML=agentOpts;
+  document.getElementById("mem-agent").innerHTML=agentOpts;
+  document.getElementById("history-agent").innerHTML=
+    '<option value="">Todos os agentes</option><option value="geral">Registros gerais</option>'+agentOpts;
+  var depts=[];
+  AGENTS.forEach(function(a){ if(depts.indexOf(a.dept)===-1) depts.push(a.dept); });
+  document.getElementById("room-dept").innerHTML='<option value="">Todas as áreas</option>'+
+    depts.map(function(d){return '<option>'+esc(d)+'</option>';}).join("");
+}
+function refreshAll(){
+  renderRooms();
+  renderFeed();
+  renderBoard();
+  renderPermPanel();
+  renderHistory();
+  renderSteps();
+  renderMemory();
+  if(openAgentId){
+    var d=document.getElementById("d-perms");
+    d.innerHTML=permRowsHTML(agentById(openAgentId));
+    bindPermSwitches(d);
+    renderDrawerMemory();
+  }
+}
+fillSelects();
+loadState();
+renderIAs();
+document.getElementById("guards").innerHTML=guardsHTML();
+document.getElementById("guards-2").innerHTML=guardsHTML();
+refreshAll();
+if(restoredFrom==="principal" && storageAvailable){
+  setTimeout(function(){
+    toast("Memória local restaurada: "+messages.length+(messages.length===1?" mensagem, ":" mensagens, ")+tasks.length+
+      (tasks.length===1?" tarefa e ":" tarefas e ")+logEntries.length+" registros dos 30 agentes.");
+  },350);
+}
+</script>
+</body>
+</html>
