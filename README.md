@@ -25,8 +25,49 @@ nenhum servidor.
 ## Como usar
 
 Abra o `index.html` no navegador (ou sirva a pasta com qualquer servidor
-estático). Faça login no painel e use as 30 salas para conversar com cada
-agente, criar tarefas e exportar o backup.
+estático). Na primeira abertura, crie o código de acesso; nas próximas, o
+painel pede o código. Use as 30 salas para conversar com cada agente,
+criar tarefas e exportar o backup.
+
+## Etapa 2A — fundação isolada (branch `dev`)
+
+Trabalho em andamento na branch `dev`. A branch `main` continua sendo a
+versão publicada no GitHub Pages.
+
+### Portão de acesso (prévia)
+- Na primeira abertura, o proprietário cria um código de acesso.
+- O código fica guardado **só neste navegador**, como hash SHA-256 com sal
+  aleatório (chave `pv-mega-brain:acesso:v1` no localStorage). O código em
+  texto nunca é guardado e não existe nenhuma senha ou hash fixo neste
+  código.
+- Nas próximas aberturas, o painel pede o código. "Esqueci o código"
+  remove o código deste navegador (com confirmação) e pede a criação de
+  um novo — memórias, tarefas e histórico são preservados.
+- "Bloquear painel" e "Trocar código de acesso" ficam na vista
+  Memória & backup.
+- **Isto é um portão de prévia, não autenticação de servidor:** quem tem
+  o aparelho e limpa os dados do navegador remove o portão. A
+  autenticação real chega com o gateway na Etapa 2C.
+
+### Backup com hash (F11)
+- O backup JSON exportado inclui `integridade: { algoritmo: "SHA-256",
+  hash, calculadoEm }`, calculado sobre o conteúdo em JSON canônico
+  (chaves ordenadas).
+- Na importação, o hash é conferido antes da confirmação: hash divergente
+  recusa o arquivo e registra a recusa no histórico; backup antigo sem
+  hash restaura com aviso; hash conferido aparece no resumo da
+  restauração.
+- Cada restauração (e cada recusa) fica registrada no histórico do painel.
+
+### Como testar a prévia da branch `dev`
+A versão publicada (GitHub Pages) continua sendo a `main`. Para testar a
+`dev`:
+1. Abra a branch `dev` no GitHub e baixe o `index.html`.
+2. Abra o arquivo no navegador (ou sirva a pasta com um servidor estático
+   local).
+3. Na primeira abertura, crie o código de acesso; depois teste
+   fechar/reabrir (o painel pede o código), exportar/importar backup e
+   conferir o hash no histórico.
 
 ## Regras do projeto
 
