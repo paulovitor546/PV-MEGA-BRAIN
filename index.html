@@ -2132,6 +2132,17 @@ function brianLiveFetch(url, ms){
   return p.then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
     .catch(function(e){ if(timer) clearTimeout(timer); throw e; });
 }
+/* POST com JSON e timeout — usado para pedir os voos ao gateway. */
+function brianLiveFetchPost(url, body, ms){
+  var ctrl=null, timer=0;
+  try{ ctrl=new AbortController(); }catch(e){ ctrl=null; }
+  var init={method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+  if(ctrl) init.signal=ctrl.signal;
+  var p=fetch(url, init);
+  if(ctrl){ timer=setTimeout(function(){ try{ctrl.abort();}catch(e){} }, ms||10000); }
+  return p.then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .catch(function(e){ if(timer) clearTimeout(timer); throw e; });
+}
 function brianLiveUpdateQuakes(){
   return brianLiveFetch(brianLiveUrls.quakes, 10000).then(function(d){
     var items=[];
@@ -2179,10 +2190,14 @@ function brianLiveUpdateEonet(){
    CORS; os proxies codetabs/corsproxy.com/cors.eu.org não alcançam o
    OpenSky (521/522/redirecionamento). O que resta de pé: o proxy
    público allorigins (CORS liberado) na frente do OpenSky e do adsb.lol
-   — ele é instável (522 e limite de uso), então o painel tenta as
-   fontes em ordem e, se todas falharem, mantém o aviso honesto sem
-   inventar voo. A correção confiável, se o dono quiser, é um repasse
-   no gateway do Supabase (no servidor não há CORS). */
+   — ele é instável (522 e limite de uso; fora do ar em 15/12 ~12:42).
+   Por isso, desde 15/12/2026 (ordem do dono, "põe o desvio dos voos no
+   gateway"), o painel tenta PRIMEIRO o desvio no gateway do Supabase
+   (POST .../megabrain-gateway/voos com {voos:true} — no servidor não
+   há CORS; o gateway busca o OpenSky com cache de 10 min e o adsb.lol
+   de reserva, sem gastar o teto de 50 perguntas/dia). Se o gateway
+   falhar, cai na cadeia antiga do navegador; se todas falharem, mantém
+   o aviso honesto sem inventar voo. */
 var brianFlightPoints=[
   {lat:40.7, lon:-74.0},   /* Nova York */
   {lat:51.5, lon:-0.1},    /* Londres */
@@ -2228,6 +2243,17 @@ function brianLiveTryFlights(url, parse, ms){
   });
 }
 function brianLiveUpdateFlights(){
+  /* 0) Desvio no gateway (15/12/2026, ordem do dono): o servidor busca
+     o OpenSky/adsb.lol sem CORS — tenta primeiro; se falhar, cai na
+     cadeia antiga do navegador. A resposta já vem no formato do painel
+     (lat, lon, callsign, alt, speed) com a fonte e a hora. */
+  var viaGateway=brianLiveFetchPost(GW_FUNCTION_URL+"/voos", {voos:true}, 20000).then(function(d){
+    if(!d||d.status!=="ok"||!d.items||!d.items.length) throw new Error("sem voos");
+    brianLiveData.flights={status:"ok", items:d.items.slice(0,400),
+      updatedAt:(typeof d.atualizadoEm==="number"&&d.atualizadoEm>0)?d.atualizadoEm:Date.now(),
+      total:(typeof d.total==="number"?d.total:d.items.length), fonte:"gateway — "+(d.fonte||"")};
+  });
+  return viaGateway.catch(function(){
   /* 1) OpenSky direto (sonda 1°×1° primeiro): só funciona se o CORS
      dele um dia liberar o painel — a sonda é minúscula e falha rápido. */
   return brianLiveFetch(brianLiveUrls.flights+"?lamin=0&lomin=0&lamax=1&lomax=1", 8000).then(function(){
@@ -2261,6 +2287,7 @@ function brianLiveUpdateFlights(){
       if(!items.length) throw new Error("sem voos");
       brianLiveData.flights={status:"ok", items:items.slice(0,400), updatedAt:Date.now(), total:total, fonte:"adsb.lol via allorigins"};
     });
+  });
   }).catch(function(){
     brianLiveData.flights={status:"erro", items:[], updatedAt:0, total:0, fonte:""};
   }).then(function(){ brianLiveRenderLegend(); });
@@ -2289,7 +2316,7 @@ function brianLiveSummary(){
   parts.push(q.status==="ok" ? (q.items.length+" terremotos (24h)") : (q.status==="idle" ? "terremotos: carregando…" : "terremotos: sem dados ao vivo no momento"));
   parts.push(s.status==="ok" && s.item ? ("ISS "+s.item.lat.toFixed(1)+"°, "+s.item.lon.toFixed(1)+"°") : (s.status==="idle" ? "ISS: carregando…" : "ISS: sem dados ao vivo no momento"));
   parts.push(e.status==="ok" ? (e.items.length+" eventos EONET") : (e.status==="idle" ? "EONET: carregando…" : "EONET: sem dados ao vivo no momento"));
-  parts.push(f.status==="ok" ? (f.items.length+" voos no mapa ("+(f.fonte||"")+")") : "voos: indisponível neste navegador");
+  parts.push(f.status==="ok" ? (f.items.length+" voos no mapa ("+(f.fonte||"")+")") : "voos: sem dados ao vivo no momento");
   return "AO VIVO · "+parts.join(" · ");
 }
 function brianLiveRenderLegend(){
@@ -2303,7 +2330,7 @@ function brianLiveRenderLegend(){
   html+= q.status==="ok" ? line("#f97316","Terremotos (24h)", q.items.length+" — tamanho pela magnitude") : line("#f97316","Terremotos (24h)", q.status==="idle" ? "carregando…" : fail());
   html+= s.status==="ok" && s.item ? line("#f0b429","ISS", "sobre "+s.item.lat.toFixed(1)+"°, "+s.item.lon.toFixed(1)+"°") : line("#f0b429","ISS", s.status==="idle" ? "carregando…" : fail());
   html+= e.status==="ok" ? line("#ff6b35","Queimadas · tempestades · vulcões", e.items.length+" eventos abertos (NASA EONET)") : line("#ff6b35","Queimadas · tempestades · vulcões", e.status==="idle" ? "carregando…" : fail());
-  html+= f.status==="ok" ? line("#ffffff","Voos ao vivo", f.items.length+" no mapa ("+(f.fonte||"")+") · "+f.total+" no total") : line("#ffffff","Voos ao vivo", '<span class="lg-fail">indisponível neste navegador</span>');
+  html+= f.status==="ok" ? line("#ffffff","Voos ao vivo", f.items.length+" no mapa ("+(f.fonte||"")+") · "+f.total+" no total") : line("#ffffff","Voos ao vivo", '<span class="lg-fail">sem dados ao vivo no momento</span>');
   if(el) el.innerHTML=html;
   if(cap && brianGlobeState.mode==="globe-art") cap.textContent=brianLiveSummary();
   var anyOk=[q,e,s,f].some(function(x){ return x.status==="ok"; });

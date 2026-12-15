@@ -291,22 +291,28 @@ R$ 0, e funciona no iPhone Safari:
   (`eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100`) —
   marcador no lugar certo (última posição registrada): queimada laranja,
   tempestade ciano, vulcão vermelho.
-- **Voos ao vivo:** cadeia com 3 tentativas, atualizada a cada 60 s —
-  (1) OpenSky direto (`opensky-network.org/api/states/all`); (2) OpenSky
-  via o proxy CORS público gratuito `api.allorigins.win/raw?url=...`;
-  (3) `api.adsb.lol/v2/point/{lat}/{lon}/{raio}` (6 pontos: Nova York,
-  Londres, São Paulo, Dubai, Tóquio, Sydney, raio de 300 milhas)
-  também via allorigins — os resultados se juntam sem repetir avião.
-  Testado ao vivo em 15/12/2026: o OpenSky direto funciona no servidor
-  mas o navegador bloqueia (CORS só aceita o próprio domínio);
+- **Voos ao vivo:** o painel tenta PRIMEIRO o desvio no gateway do
+  Supabase (`POST .../megabrain-gateway/voos` com `{voos:true}` — no
+  servidor não há CORS; o gateway busca o OpenSky com cache de 10 min
+  e o adsb.lol de reserva, **sem gastar o teto de 50 perguntas/dia**).
+  Se o gateway falhar, cai na cadeia antiga do navegador, atualizada a
+  cada 60 s — (1) OpenSky direto (`opensky-network.org/api/states/all`);
+  (2) OpenSky via o proxy CORS público gratuito
+  `api.allorigins.win/raw?url=...`; (3) `api.adsb.lol/v2/point/{lat}/{lon}/{raio}`
+  (6 pontos: Nova York, Londres, São Paulo, Dubai, Tóquio, Sydney, raio
+  de 300 milhas) também via allorigins — os resultados se juntam sem
+  repetir avião. Testado ao vivo em 15/12/2026: o OpenSky direto funciona
+  no servidor mas o navegador bloqueia (CORS só aceita o próprio domínio);
   `airplanes.live` agora exige chave; o allorigins já devolveu 522 e
-  "Too many requests" em alguns testes, por isso a cadeia tenta tudo e
-  só desiste no fim. Cada voo mostra no globo a posição real, o
-  indicativo (callsign), a altitude e a velocidade, e a legenda conta
-  "Voos ao vivo: N no mapa (fonte) · total". **Se TODAS as fontes
-  falharem, fica o aviso honesto "indisponível neste navegador"** —
-  nunca se inventa voo. O painel sonda primeiro com um quadradinho
-  barato (1°×1°) e só busca a lista cheia se a sonda passar.
+  "Too many requests" em alguns testes — e ficou fora do ar em
+  15/12 ~12:42, por isso o desvio no gateway passou a ser a primeira
+  tentativa. Cada voo mostra no globo a posição real, o indicativo
+  (callsign), a altitude e a velocidade, e a legenda conta
+  "Voos ao vivo: N no mapa (fonte) · total" — com o gateway, a fonte
+  aparece como "gateway — OpenSky" ou "gateway — adsb.lol". **Se TODAS
+  as fontes falharem, fica o aviso honesto "sem dados ao vivo no
+  momento"** — nunca se inventa voo. O painel sonda primeiro com um
+  quadradinho barato (1°×1°) e só busca a lista cheia se a sonda passar.
 - **Dia e noite de verdade:** a sombra da noite é calculada na hora
   pela posição real do Sol (só matemática — data juliana, longitude
   média, anomalia, obliquidade, ascensão reta, GMST e ângulo horário —
@@ -391,15 +397,16 @@ R$ 0, e funciona no iPhone Safari:
   Execute uma tarefa autorizada e toque em "Ouvir" no resultado dela.
 
 ### Nível 3 — voos funcionando + tela cheia na horizontal (15/12/2026, pedido do dono: os voos TEM que funcionar; celular deitado mostra o painel inteiro)
-- **Voos:** a cadeia de 3 tentativas (OpenSky direto → OpenSky via
-  allorigins → adsb.lol via allorigins) está descrita acima, em "Olho
-  de Deus AO VIVO". A prova é um fetch real no navegador, não só
-  leitura de código — testado ao vivo em 15/12/2026. **O que ainda NÃO
-  dá para fazer sem o dono:** um desvio no servidor (um pedacinho no
-  gateway do Supabase, que já está no ar) para buscar os voos sem o
-  bloqueio do CORS — o navegador não deixa nenhuma fonte gratuita
-  funcionar com 100% de certeza, e o proxy público às vezes devolve
-  erro. Isso precisa da autorização dele e de republicar o gateway.
+- **Voos:** o desvio no gateway (autorizado pelo dono 15/12 ~12:44)
+  virou a primeira tentativa — o gateway busca o OpenSky no servidor
+  (cache de 10 min, backoff de 60 min após 429) e o adsb.lol de reserva,
+  sem gastar o teto de 50 perguntas/dia; se o gateway falhar, o painel
+  cai na cadeia antiga do navegador (OpenSky direto → OpenSky via
+  allorigins → adsb.lol via allorigins), descrita acima, em "Olho de
+  Deus AO VIVO". Testes: gateway 78/78 (10 novos de voos), painel
+  unitário 54/54, E2E 264/264, zero erros de JS. **Falta só o deploy do
+  gateway novo no Dashboard (colar o código e Deploy, Verify JWT
+  DESLIGADO) — sem ele, o painel continua caindo na cadeia antiga.**
 - **Tela cheia na horizontal:** quando o celular vira para o lado, o
   painel inteiro aparece na horizontal — menu lateral com as abas em
   coluna + conteúdo lado a lado, imagem e globo grandes, comandos
