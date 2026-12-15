@@ -2269,9 +2269,9 @@ function brianLiveUpdateFlights(){
         brianLiveData.flights={status:"ok", items:r.items, updatedAt:Date.now(), total:r.total, fonte:"OpenSky via allorigins"};
       });
   }).catch(function(){
-    /* 3) adsb.lol através do allorigins: 6 pontos no mundo, raio 300 mn. */
+    /* 3) adsb.lol através do allorigins: 6 pontos no mundo, raio 250 mn (máximo da API). */
     var jobs=brianFlightPoints.map(function(p){
-      var u="https://api.adsb.lol/v2/point/"+p.lat+"/"+p.lon+"/300";
+      var u="https://api.adsb.lol/v2/point/"+p.lat+"/"+p.lon+"/250";
       return brianLiveFetch("https://api.allorigins.win/raw?url="+encodeURIComponent(u), 12000).catch(function(){ return null; });
     });
     return Promise.all(jobs).then(function(res){
