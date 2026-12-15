@@ -354,7 +354,7 @@
       <button class="btn primary" id="gate-continue-btn" type="button" style="width:100%">Continuar sem código (só nesta sessão)</button>
     </div>
     <p class="gate-error" id="gate-error" role="alert" hidden></p>
-    <p class="note">Portão de prévia (Etapa 2A): protege este navegador. Não é autenticação de servidor — a autenticação real chega com o gateway (Etapa 2C).</p>
+    <p class="note">Portão de prévia (Etapa 2A): protege este navegador. Não é autenticação de servidor — o piloto direto também não usa login no servidor: qualquer pessoa com o link pode perguntar ao Diretor Geral até o teto diário de 50 perguntas.</p>
   </div>
 </div>
 <div class="layout">
@@ -605,7 +605,7 @@
           <button class="btn small" id="lock-btn" type="button">Bloquear painel</button>
           <button class="btn small" id="change-code-btn" type="button">Trocar código de acesso</button>
         </div>
-        <p class="note" style="margin-top:8px">Portão de prévia (Etapa 2A): o código fica guardado só neste navegador, como hash SHA-256, e é pedido ao abrir o painel. Não é autenticação de servidor — a autenticação real chega com o gateway (Etapa 2C).</p>
+        <p class="note" style="margin-top:8px">Portão de prévia (Etapa 2A): o código fica guardado só neste navegador, como hash SHA-256, e é pedido ao abrir o painel. Não é autenticação de servidor — o piloto direto também não usa login no servidor: qualquer pessoa com o link pode perguntar ao Diretor Geral até o teto diário de 50 perguntas.</p>
       </div>
 
       <div class="grid2 mt">
@@ -711,33 +711,20 @@
     <div class="ai-reply" id="ai-reply" aria-live="polite" hidden></div>
   </section>
 
-  <!-- Piloto gateway (Etapa 2C): aparece somente na Sala 01 -->
+  <!-- Piloto gateway direto (decisão do dono, 15/12/2026): aparece somente na Sala 01 -->
   <section class="ai-panel" id="d-gw-panel" hidden aria-label="IA pela internet (gateway) do Diretor Geral">
     <h3>IA pela internet — piloto (gateway)</h3>
     <div class="status-line" style="margin-top:0">
-      <span class="ai-status" id="gw-status" role="status">● Sem sessão</span>
+      <span class="ai-status active" id="gw-status" role="status">● Ligação direta — sem login</span>
       <span class="badge" id="gw-model-badge">Gemini 3.8 Flash · gateway</span>
     </div>
-    <p class="note" style="margin-top:12px">A pergunta vai ao gateway no Supabase e volta com a resposta do Gemini, sem a chave sair do servidor. Só a Sala 01 usa o gateway; as outras 29 salas continuam simuladas. A resposta fica salva na memória do Diretor Geral, com o uso de tokens visível.</p>
-    <form id="gw-login-form">
-      <div class="field"><label for="gw-email">E-mail da conta Supabase</label>
-        <input id="gw-email" type="email" autocomplete="username" placeholder="seu e-mail" required></div>
-      <div class="field"><label for="gw-pass">Senha</label>
-        <input id="gw-pass" type="password" autocomplete="current-password" placeholder="sua senha" required></div>
-      <button class="btn primary" id="gw-login-btn" type="submit" style="width:100%">Entrar</button>
-      <p class="note" style="margin-top:10px">A sessão fica guardada só neste navegador. A senha nunca é salva no painel nem enviada a nenhum lugar além do login do Supabase.</p>
-    </form>
-    <div id="gw-session" hidden>
-      <p class="note" id="gw-session-text"></p>
-      <div class="ai-actions"><button class="btn" id="gw-logout-btn" type="button">Sair da conta</button></div>
-    </div>
-    <form id="gw-ask-form" style="margin-top:18px" hidden>
+    <p class="note" style="margin-top:12px">Ligação direta, sem login (decisão do proprietário, 15/12/2026): a pergunta vai ao gateway no Supabase e volta com a resposta do Gemini, sem a chave sair do servidor. Só a Sala 01 usa o gateway; as outras 29 salas continuam simuladas. A resposta fica salva na memória do Diretor Geral, com o uso de tokens visível. O piloto tem teto de 50 perguntas por dia — sem login, qualquer pessoa com o link do painel pode perguntar até o teto.</p>
+    <form id="gw-ask-form" style="margin-top:18px">
       <div class="field"><label for="gw-ask-text">Perguntar ao Diretor Geral (IA pela internet)</label>
         <textarea id="gw-ask-text" placeholder="Ex.: Resuma minhas tarefas abertas e sugira a próxima ação." required></textarea></div>
       <button class="btn primary" id="gw-ask-btn" type="submit" style="width:100%">Perguntar ao Diretor Geral</button>
       <p class="note" style="margin-top:10px">A pergunta e a resposta ficam salvas na memória do Diretor Geral e na caixa de mensagens. Em qualquer erro, a sala volta ao modo simulado com aviso — nenhuma resposta é inventada.</p>
     </form>
-    <p class="note" id="gw-need-login" style="margin-top:12px">Para perguntar, entre com sua conta do Supabase acima.</p>
     <div class="ai-error" id="gw-error" role="alert" hidden></div>
     <div class="ai-reply" id="gw-reply" aria-live="polite" hidden></div>
   </section>
@@ -850,7 +837,7 @@ var GUARDS = [
   ["Publicação automática desligada","Nada é postado em rede social sem você ver e aprovar antes."],
   ["Site PV fora do alcance","Esta central é independente e não acessa nem altera o site PV Evolution Supplements."],
   ["Banco de dados atual intocado","Nenhuma conexão com o Supabase existente do site."],
-  ["Código de acesso neste navegador","O painel pede o código de acesso ao abrir (Etapa 2A, portão de prévia). A autenticação de servidor chega com o gateway."]
+  ["Código de acesso neste navegador","O painel pede o código de acesso ao abrir (Etapa 2A, portão de prévia). O piloto direto não usa login no servidor."]
 ];
 
 /* Trava geral de publicação: enquanto estiver bloqueada, ela prevalece
@@ -995,8 +982,9 @@ function agentMemory(id){
    guardado SÓ neste navegador, como hash SHA-256 com sal aleatório — o
    código em texto nunca é guardado e nunca aparece neste arquivo.
    Quem tem o aparelho e limpa os dados do navegador remove o portão;
-   por isso a autenticação real (servidor) só chega com o gateway na
-   Etapa 2C. Nenhuma senha ou hash fixo existe neste código. */
+   por isso não há autenticação de servidor neste painel — o piloto direto
+   também não usa login: qualquer pessoa com o link pode perguntar ao Diretor
+   Geral até o teto diário de 50 perguntas. Nenhuma senha ou hash fixo existe neste código. */
 var ACCESS_KEY = "pv-mega-brain:acesso:v1";
 var panelBooted = false;
 var gateMode = null;
@@ -2371,14 +2359,19 @@ document.getElementById("ai-ask-form").addEventListener("submit",function(e){
   askDiretorGeral(text);
 });
 
-/* ================= Piloto gateway (Sala 01) — Etapa 2C =================
-   A pergunta do dono vai ao gateway (Edge Function megabrain-gateway) e
-   a resposta volta para a Sala 01, com o uso de tokens visível. SOMENTE
-   a Sala 01 chama o gateway; as outras 29 salas continuam 100% simuladas
-   e nenhum outro código deste painel faz chamada ao gateway.
-   Login via Supabase Auth (e-mail + senha), sessão guardada só neste
-   navegador pela biblioteca do Supabase. A chave anônima (publishable)
-   abaixo é pública — é a mesma do site v100 — e serve só para o login.
+/* ================= Piloto gateway direto (Sala 01) — 15/12/2026 =================
+   LIGAÇÃO DIRETA, SEM LOGIN (decisão expressa do proprietário, 15/12/2026):
+   o login por senha travou (senha Auth desconhecida; e-mails de reset não
+   chegam pelo SMTP personalizado do projeto) e o dono escolheu o caminho
+   direto. A pergunta vai ao gateway (Edge Function megabrain-gateway) sem
+   header Authorization, e a resposta volta para a Sala 01, com o uso de
+   tokens visível. SOMENTE a Sala 01 chama o gateway; as outras 29 salas
+   continuam 100% simuladas e nenhum outro código deste painel faz chamada
+   ao gateway.
+   RESSALVA HONESTA: sem login, qualquer pessoa com o link do painel pode
+   perguntar ao Diretor Geral até o teto diário de 50 chamadas, aplicado
+   pelo gateway (tabela pv_megab.gateway_log). O gateway só aceita a
+   origem deste painel (allowlist) e só o agente 1.
    A chave da IA NÃO existe neste arquivo: vive só como segredo no
    servidor e nunca é escrita em código, comentário, teste ou relatório.
    Em qualquer erro do gateway, a sala volta ao modo simulado com aviso
@@ -2387,8 +2380,6 @@ document.getElementById("ai-ask-form").addEventListener("submit",function(e){
 /* __GW_PURE_START__ — funções puras do gateway (sem DOM), testáveis em Node. */
 var GW_URL = "https://hydfoukiyabvodgohteg.supabase.co";
 var GW_FUNCTION_URL = GW_URL + "/functions/v1/megabrain-gateway";
-var GW_ANON_KEY = "sb_publishable_zfEWPZ4OQ9_T8sA0KZ3lcg_TU225IcY";
-var GW_SUPABASE_JS_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
 var GW_MAX_MENSAGEM = 2000;
 var GW_MAX_HISTORICO = 10;
 var GW_MAX_HISTORICO_TEXT = 2000;
@@ -2426,8 +2417,8 @@ function gwBuildPayload(mensagem, historico){
 function gwErrorMessage(status, data){
   var detalhe = (data && typeof data.erro === "string" && data.erro) ? " ("+data.erro.slice(0,160)+")" : "";
   if(status===400) return "O gateway recusou a pergunta"+detalhe+". Nada foi enviado à IA.";
-  if(status===401) return "Sua sessão expirou ou não é válida. Entre de novo com sua conta e tente outra vez.";
-  if(status===403) return "O gateway recusou o acesso. Só a Sala 01 usa o piloto, e só a conta administradora pode perguntar.";
+  if(status===401) return "O gateway ainda exige login — o 'Verify JWT' precisa ser desligado no Dashboard antes do piloto direto funcionar.";
+  if(status===403) return "O gateway recusou o acesso. Só a Sala 01 usa o piloto.";
   if(status===429) return "O limite de perguntas do dia foi atingido. Tente de novo amanhã.";
   if(status===500) return "O gateway não está configurado no servidor (falta a chave da IA). O Diretor Geral continua no modo simulado.";
   if(status===502) return "O provedor de IA não respondeu. Tente de novo em alguns instantes.";
@@ -2452,13 +2443,13 @@ function gwParseReply(data){
   };
 }
 
-function gwDoAsk(jwt, payload, fetchImpl, timeoutMs){
+function gwDoAsk(payload, fetchImpl, timeoutMs){
   var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
   var timer = null;
   if(controller) timer = setTimeout(function(){ controller.abort(); }, timeoutMs || GW_TIMEOUT_MS);
   var options = {
     method: "POST",
-    headers: {"Content-Type":"application/json", "apikey": GW_ANON_KEY, "Authorization": "Bearer "+jwt},
+    headers: {"Content-Type":"application/json"},
     body: JSON.stringify(payload)
   };
   if(controller) options.signal = controller.signal;
@@ -2477,57 +2468,12 @@ function gwDoAsk(jwt, payload, fetchImpl, timeoutMs){
 }
 /* __GW_PURE_END__ */
 
-var gwClient = null;
-var gwClientPromise = null;
-var gwClientError = "";
-var gwSession = null;
-var gwSessionChecked = false;
 var gwGenerating = false;
 var gwLastReply = "";
 var gwLastUso = null;
 var gwLastModelo = "";
 var gwLastAviso = "";
 var gwInitStarted = false;
-
-function gwEnsureClient(){
-  if(gwClient) return Promise.resolve(gwClient);
-  if(gwClientPromise) return gwClientPromise;
-  gwClientPromise = new Promise(function(resolve, reject){
-    function create(){
-      try{
-        gwClient = window.supabase.createClient(GW_URL, GW_ANON_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:"pv-mega-brain:supabase-auth:v1"}});
-        gwClient.auth.onAuthStateChange(function(_event, session){ gwSession = session || null; gwSessionChecked = true; gwRenderPanel(); });
-        resolve(gwClient);
-      }catch(e){
-        gwClientPromise = null;
-        reject(e);
-      }
-    }
-    if(window.supabase && window.supabase.createClient){ create(); return; }
-    var sc = document.createElement("script");
-    sc.src = GW_SUPABASE_JS_URL;
-    sc.onload = function(){
-      if(window.supabase && window.supabase.createClient) create();
-      else { gwClientPromise = null; reject(new Error("a biblioteca do Supabase não carregou")); }
-    };
-    sc.onerror = function(){ gwClientPromise = null; reject(new Error("não consegui baixar a biblioteca do Supabase (CDN)")); };
-    document.head.appendChild(sc);
-  });
-  return gwClientPromise;
-}
-
-function gwRefreshSession(){
-  if(!gwClient) return Promise.resolve();
-  return gwClient.auth.getSession().then(function(r){
-    gwSession = (r && r.data && r.data.session) || null;
-    gwSessionChecked = true;
-    gwRenderPanel();
-  })["catch"](function(){
-    gwSession = null;
-    gwSessionChecked = true;
-    gwRenderPanel();
-  });
-}
 
 function gwUsageHtml(){
   if(!gwLastUso) return "";
@@ -2550,18 +2496,9 @@ function gwRenderPanel(){
   var isDiretor = openAgentId === 1;
   panel.hidden = !isDiretor;
   if(!isDiretor) return;
-  var email = (gwSession && gwSession.user && gwSession.user.email) || "";
   var pill = document.getElementById("gw-status");
-  pill.textContent = "● " + (gwClientError ? "Falha ao carregar o login"
-    : !gwSessionChecked ? "Verificando sessão…"
-    : email ? "Conectado: " + email : "Sem sessão");
-  pill.className = "ai-status" + (email ? " active" : gwClientError ? " unavailable" : "");
-  document.getElementById("gw-login-form").hidden = !!email;
-  var sess = document.getElementById("gw-session");
-  sess.hidden = !email;
-  if(email) document.getElementById("gw-session-text").textContent = "Conectado como " + email + ". A sessão fica guardada só neste navegador.";
-  document.getElementById("gw-ask-form").hidden = !email;
-  document.getElementById("gw-need-login").hidden = !!email;
+  pill.textContent = "● Ligação direta — sem login";
+  pill.className = "ai-status active";
   var askBtn = document.getElementById("gw-ask-btn");
   askBtn.disabled = gwGenerating;
   askBtn.textContent = gwGenerating ? "Perguntando ao Diretor Geral…" : "Perguntar ao Diretor Geral";
@@ -2580,17 +2517,13 @@ function gwRenderPanel(){
 
 function gwInitGateway(){
   if(openAgentId !== 1) return;
-  gwRenderPanel();
   if(!gwInitStarted){
     gwInitStarted = true;
-    gwEnsureClient().then(function(){ return gwRefreshSession(); })["catch"](function(err){
-      gwInitStarted = false;
-      gwClientError = String((err && err.message) || err || "erro desconhecido").slice(0,200);
-      gwRenderPanel();
-    });
-  } else if(gwClient){
-    gwRefreshSession();
+    /* Ligação direta não usa mais login: remove a sessão antiga do
+       Supabase Auth que ficou guardada neste navegador, se houver. */
+    try{ localStorage.removeItem("pv-mega-brain:supabase-auth:v1"); }catch(e){}
   }
+  gwRenderPanel();
 }
 
 function gwFail(msg){
@@ -2605,12 +2538,6 @@ function gwFail(msg){
 function gwAsk(text){
   var valid = gwValidateMensagem(text);
   if(!valid.ok){ gwShowError(valid.erro); return; }
-  if(!gwSession || !gwSession.access_token){
-    gwShowError("Entre com sua conta do Supabase para perguntar.");
-    if(gwClient) gwRefreshSession();
-    gwRenderPanel();
-    return;
-  }
   if(gwGenerating) return;
   addMessage(0, 1, valid.value);
   if(openAgentId === 1) renderDrawerMemory();
@@ -2619,7 +2546,7 @@ function gwAsk(text){
   gwGenerating = true;
   gwShowError("");
   gwRenderPanel();
-  gwDoAsk(gwSession.access_token, payload, window.fetch.bind(window)).then(function(res){
+  gwDoAsk(payload, window.fetch.bind(window)).then(function(res){
     gwGenerating = false;
     if(res.ok){
       var parsed = gwParseReply(res.data);
@@ -2640,52 +2567,11 @@ function gwAsk(text){
       gwRenderPanel();
       if(openAgentId === 1) renderDrawerMemory();
     } else {
-      if(res.status === 401){ gwSession = null; if(gwClient) gwRefreshSession(); }
       gwFail(gwErrorMessage(res.status, res.data));
     }
   });
 }
 
-document.getElementById("gw-login-form").addEventListener("submit", function(e){
-  e.preventDefault();
-  var email = document.getElementById("gw-email").value.trim();
-  var pass = document.getElementById("gw-pass").value;
-  if(!email || !pass){ gwShowError("Informe o e-mail e a senha da sua conta do Supabase."); return; }
-  gwShowError("");
-  var btn = document.getElementById("gw-login-btn");
-  btn.disabled = true; btn.textContent = "Entrando…";
-  gwEnsureClient().then(function(client){
-    return client.auth.signInWithPassword({email: email, password: pass});
-  }).then(function(r){
-    btn.disabled = false; btn.textContent = "Entrar";
-    if(r.error){
-      gwShowError("Não consegui entrar. Confira o e-mail e a senha e tente de novo.");
-      return;
-    }
-    document.getElementById("gw-pass").value = "";
-    gwSession = (r.data && r.data.session) || null;
-    gwSessionChecked = true;
-    logHistory("Login do gateway — Sala 01",
-      "Você entrou com sua conta do Supabase para usar a IA pela internet na Sala 01. A sessão fica só neste navegador.",
-      "atividade", [1]);
-    toast("Conectado. Agora você pode perguntar ao Diretor Geral pela internet.");
-    gwRenderPanel();
-  })["catch"](function(err){
-    btn.disabled = false; btn.textContent = "Entrar";
-    gwShowError("Não consegui falar com o Supabase (" + String((err && err.message) || err || "erro desconhecido").slice(0,160) + "). Verifique a conexão e tente de novo.");
-  });
-});
-document.getElementById("gw-logout-btn").addEventListener("click", function(){
-  if(!gwClient){ gwSession = null; gwLastReply = ""; gwLastUso = null; gwLastModelo = ""; gwLastAviso = ""; gwRenderPanel(); return; }
-  gwClient.auth.signOut().then(function(){
-    gwSession = null; gwLastReply = ""; gwLastUso = null; gwLastModelo = ""; gwLastAviso = "";
-    logHistory("Saída do gateway — Sala 01",
-      "Você saiu da conta do Supabase. A Sala 01 voltou ao modo simulado.",
-      "atividade", [1]);
-    toast("Você saiu da conta. A Sala 01 voltou ao modo simulado.");
-    gwRenderPanel();
-  });
-});
 document.getElementById("gw-ask-form").addEventListener("submit", function(e){
   e.preventDefault();
   var text = document.getElementById("gw-ask-text").value.trim();
