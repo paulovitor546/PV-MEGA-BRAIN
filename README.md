@@ -30,10 +30,22 @@ passar pela `dev`).
   "Quero ela funcionando no meu painel"):** a arte gerada do PV BRIAN
   (cérebro holográfico, coroa, personagem de PV, salas de agentes e
   painéis inferiores) aparece como banner de largura total na Visão
-  geral, logo abaixo do banner PV BRIAN, com a legenda "Imagem oficial
-  do PV BRIAN". Vai embutida no HTML como data URI (é só arte visual,
-  sem ligação com nenhuma função ou dado do painel; nada do que já
-  existia foi removido ou substituído).
+  geral, logo abaixo do banner PV BRIAN. Vai embutida no HTML como data
+  URI. Desde 15/12/2026 a imagem **responde ao toque**: 7 zonas
+  invisíveis sobre ela, em porcentagem (certas em qualquer largura),
+  cada uma executando o comando real do painel — e o toque destaca a
+  zona em verde neon na hora. Os nomes desenhados na imagem (ChatGPT
+  Room, Claude Room...) são só desenho: o toque abre as salas reais,
+  nunca salas falsas. Zonas (x, y, largura, altura, em % da imagem):
+  Salas de Agentes 12/16/19/56 → aba Salas dos agentes; Cérebro
+  34/15/37/56 → Sala 01 com o campo de pergunta em foco; Total de
+  Agentes 71/16/25/56 → aba Salas dos agentes; Desempenho 1/73/24/19 →
+  rola até o painel Desempenho e destaca ele; Atividades 26/73/26/19 →
+  aba Histórico; Recursos 52/73/23/19 → aba Memória & backup; Controle
+  rápido 76/73/23/19 → rola até o painel Controle rápido e destaca ele.
+  Legenda: "Toque na imagem — cada parte abre o comando de verdade:
+  salas, cérebro, agentes e painéis." Selo "Toque aqui" no canto da
+  imagem.
 - **Tema escuro neon fixo** (verde neon + preto + detalhes metálicos e
   dourados) — é a identidade da referência e não segue o modo claro do
   sistema.
