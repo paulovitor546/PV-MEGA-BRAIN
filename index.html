@@ -116,6 +116,16 @@
   .badge.ia-ChatGPT{color:var(--chatgpt)} .badge.ia-Claude{color:var(--claude)}
   .badge.ia-Gemini{color:var(--gemini)} .badge.ia-Muse{color:var(--muse)}
   .badge.dept{color:var(--muted);font-weight:600}
+  /* ---------- Etapa 2B: selos de prioridade e estado do agente (F2/F3) ---------- */
+  .badge.prio-p{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+  .badge.prio-r{color:var(--muted)}
+  .badge.standby{color:var(--muted)}
+  .badge.trabalhando{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+  /* ---------- Etapa 2B: estado de aprovação da tarefa (F1) ---------- */
+  .aprovacao{display:inline-block;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .aprovacao.aprov-wait{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+  .aprovacao.aprov-ok{background:var(--accent-soft);color:var(--accent);border-color:transparent}
   .status{font-size:12px;font-weight:700;color:var(--amber)}
   .empty{border:1.5px dashed var(--line);border-radius:18px;padding:34px;text-align:center;color:var(--muted)}
   /* ---------- Forms / buttons ---------- */
@@ -229,7 +239,7 @@
   .mem-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:5px}
   .icon-btn{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
     background:var(--panel);color:var(--red);font-size:15px;line-height:1}
-  .modal-overlay{position:fixed;inset:0;background:rgba(4,10,6,.6);z-index:70;display:grid;place-items:center;padding:18px}
+  .modal-overlay{position:fixed;inset:0;background:rgba(4,10,6,.6);z-index:90;display:grid;place-items:center;padding:18px}
   .modal-overlay[hidden]{display:none}
   .modal{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;
     width:min(540px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;padding:24px;box-shadow:var(--shadow)}
@@ -237,6 +247,23 @@
   .modal ul{margin:10px 0;padding-left:20px}
   .modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
   .modal-actions .btn{flex:1 1 auto}
+  /* ---------- Portão de acesso (Etapa 2A, prévia) ---------- */
+  .gate-overlay{position:fixed;inset:0;background:var(--bg);z-index:80;display:grid;place-items:center;padding:18px;overflow-y:auto}
+  .gate-overlay[hidden]{display:none}
+  .gate-card{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;
+    width:min(480px,100%);padding:26px;box-shadow:var(--shadow);margin:auto}
+  .gate-card h2{margin:14px 0 8px;font-size:22px}
+  .gate-card p{color:var(--muted);line-height:1.55;font-size:14.5px}
+  .gate-brand{display:flex;gap:12px;align-items:center}
+  .gate-brand b{display:block;font-size:16px;letter-spacing:.04em;line-height:1.1}
+  .gate-brand span{font-size:12px;color:var(--muted)}
+  .gate-show{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin:2px 0 14px;cursor:pointer}
+  .gate-show input{width:auto}
+  .gate-error{border:1px solid var(--red);background:var(--red-soft);color:var(--red);
+    border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5;margin-top:14px}
+  .gate-error[hidden]{display:none}
+  .gate-forgot{text-align:center;margin:14px 0 0}
+  .linklike{background:none;border:0;padding:0;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:underline;cursor:pointer}
   .summary-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
   .summary-box p{margin:4px 0}
   .room .mem-line{font-size:12px;font-weight:700;color:var(--accent)}
@@ -297,6 +324,39 @@
 </style>
 </head>
 <body>
+<!-- Etapa 2A — Portão de acesso (prévia): cobre o painel até o código ser conferido.
+     Visível desde a primeira pintura; só some depois do desbloqueio. -->
+<div class="gate-overlay" id="gate-overlay">
+  <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate-brand"><div class="brand-mark" aria-hidden="true">PV</div>
+      <div><b>PV MEGA BRAIN</b><span>Central de agentes de IA</span></div></div>
+    <h2 id="gate-title">Acesso ao painel</h2>
+    <p id="gate-loading">Verificando o acesso neste navegador…</p>
+    <div id="gate-setup" hidden>
+      <p>Na primeira abertura, crie um código de acesso. Ele fica guardado <b>só neste navegador</b>, como hash, e será pedido nas próximas aberturas.</p>
+      <div class="field"><label for="gate-new-code">Crie o código de acesso</label>
+        <input id="gate-new-code" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres"></div>
+      <div class="field"><label for="gate-new-code2">Repita o código de acesso</label>
+        <input id="gate-new-code2" type="password" autocomplete="new-password" placeholder="Digite o mesmo código"></div>
+      <label class="gate-show"><input type="checkbox" id="gate-show-setup"> Mostrar código</label>
+      <button class="btn primary" id="gate-create-btn" type="button" style="width:100%">Criar código e entrar</button>
+    </div>
+    <div id="gate-unlock" hidden>
+      <p>Digite o código de acesso criado neste navegador.</p>
+      <div class="field"><label for="gate-code">Código de acesso</label>
+        <input id="gate-code" type="password" autocomplete="current-password" placeholder="Digite o código"></div>
+      <label class="gate-show"><input type="checkbox" id="gate-show-unlock"> Mostrar código</label>
+      <button class="btn primary" id="gate-enter-btn" type="button" style="width:100%">Entrar no painel</button>
+      <p class="gate-forgot"><button class="linklike" id="gate-forgot-btn" type="button">Esqueci o código</button></p>
+    </div>
+    <div id="gate-nostorage" hidden>
+      <p>Este navegador bloqueou o armazenamento local, então não há onde guardar o código de acesso. Você pode entrar só nesta sessão — nada ficará salvo ao fechar.</p>
+      <button class="btn primary" id="gate-continue-btn" type="button" style="width:100%">Continuar sem código (só nesta sessão)</button>
+    </div>
+    <p class="gate-error" id="gate-error" role="alert" hidden></p>
+    <p class="note">Portão de prévia (Etapa 2A): protege este navegador. Não é autenticação de servidor — a autenticação real chega com o gateway (Etapa 2C).</p>
+  </div>
+</div>
 <div class="layout">
   <aside class="side">
     <div class="brand">
@@ -344,6 +404,7 @@
           <p class="lead">O PV MEGA BRAIN é um projeto novo e independente: 30 salas, uma para cada agente especializado, com comunicação entre eles, tarefas, permissões e histórico — agora com memória salva neste navegador, tudo sob o seu controle, etapa por etapa.</p>
           <div class="pills">
             <span class="pill warn" id="etapa-pill">Etapa 2 · Memória local ativa</span>
+            <span class="pill">10 prioritários · 20 em reserva · 10 trabalhando · 20 em standby</span>
             <span class="pill">Piloto IA local só na Sala 01 · opcional</span>
             <span class="pill ok">APIs desligadas · R$ 0 de custo</span>
           </div>
@@ -412,7 +473,7 @@
     <section class="view" id="view-salas">
       <div class="section-head">
         <h1>As 30 salas</h1>
-        <p class="lead">Cada sala é o posto de trabalho de um agente: função, IA planejada, permissões, tarefas e mensagens. Toque numa sala para abrir e ajustar. Os nomes e funções são a proposta da Etapa 1 — você aprova ou pede mudanças.</p>
+        <p class="lead">Cada sala é o posto de trabalho de um agente: função, IA planejada, permissões, tarefas e mensagens. Toque numa sala para abrir e ajustar. Os nomes e funções são a proposta da Etapa 1 — você aprova ou pede mudanças. <b>10 agentes prioritários e 20 em reserva</b>, 10 em <b>trabalhando</b> e 20 em <b>standby</b>, ativados por ordem sua em 14/12/2026, em modo simulado — sem IA real e sem ligação com a loja.</p>
       </div>
       <div class="filters">
         <input type="search" id="room-search" placeholder="Buscar agente, função ou sala…" aria-label="Buscar nas salas">
@@ -469,6 +530,10 @@
           <div class="field"><label>&nbsp;</label><button class="btn primary" type="submit">Adicionar ao quadro</button></div>
         </div>
       </form>
+      <div class="card" style="margin-bottom:18px">
+        <h2>Fluxo de aprovação — Etapa 2B</h2>
+        <p>Cada tarefa percorre os 6 estados, um por vez, sem pular: <b>Consulta → Sugestão → Simulação → Aguardando aprovação → Autorizada → Executada e comprovada</b>. O botão “Avançar” aparece no cartão da tarefa; as duas últimas passagens pedem a sua confirmação. Nada é executado sem passar por “Autorizada”, e “Executada e comprovada” só depois de a ação ter sido executada e comprovada por você. Em modo simulado, os avanços são manuais e cada um fica registrado no histórico.</p>
+      </div>
       <div class="board" id="board"></div>
     </section>
 
@@ -535,6 +600,12 @@
         </div>
         <p id="mem-status">Verificando o armazenamento local…</p>
         <p class="note" style="margin-top:8px">Proteção contra perda: antes de cada gravação, a versão anterior válida fica guardada como cópia de segurança neste navegador. Se os dados principais forem danificados, o painel recupera essa cópia. Para levar a memória a outro aparelho, use o backup abaixo.</p>
+        <div class="status-line" style="margin-top:14px">
+          <span class="pill ok" id="access-pill">Código de acesso ativo neste navegador</span>
+          <button class="btn small" id="lock-btn" type="button">Bloquear painel</button>
+          <button class="btn small" id="change-code-btn" type="button">Trocar código de acesso</button>
+        </div>
+        <p class="note" style="margin-top:8px">Portão de prévia (Etapa 2A): o código fica guardado só neste navegador, como hash SHA-256, e é pedido ao abrir o painel. Não é autenticação de servidor — a autenticação real chega com o gateway (Etapa 2C).</p>
       </div>
 
       <div class="grid2 mt">
@@ -542,6 +613,7 @@
           <h2>Exportar backup</h2>
           <p style="margin-bottom:16px">Baixa um arquivo com a memória completa dos 30 agentes: mensagens, tarefas, decisões, atividades, histórico e permissões. Guarde esse arquivo num lugar seguro.</p>
           <button class="btn primary" id="export-btn" style="width:100%">Exportar backup (.json)</button>
+          <p class="note" style="margin-top:12px">O arquivo inclui o hash SHA-256 do conteúdo (Etapa 2A): na importação, o painel confere a integridade antes de restaurar.</p>
         </div>
         <div class="card">
           <h2>Importar / restaurar backup</h2>
@@ -689,6 +761,12 @@
 <script>
 "use strict";
 /* ================= Dados da Etapa 1 (aprovada e preservada) ================= */
+/* ================= Etapa 2B — Divisão 10/20 e estado do agente (F2/F3) =================
+   Prioritários definidos pelo proprietário em 14/12/2026 (~01:26).
+   Ativação dos 10 prioritários por ordem expressa do proprietário em 14/12/2026
+   (~22:26): os 10 prioritários ficam em "trabalhando" e os 20 em reserva em
+   "standby". Estado visual em modo simulado — sem IA real e sem ligação com a loja. */
+var PRIORITARIOS_2B = [1,2,4,6,7,13,15,16,18,21];
 var AGENTS = [
   ["Diretor Geral","Comando","Muse","Coordena os outros 29 agentes, distribui ordens e resume o dia para você."],
   ["Estrategista","Comando","ChatGPT","Planeja metas, campanhas e os próximos passos do negócio."],
@@ -722,6 +800,8 @@ var AGENTS = [
   ["Auditor de Qualidade","Gestão","Muse","Revisa o trabalho dos outros agentes antes de chegar em você."]
 ].map(function(a,i){
   return { id:i+1, room:i+1, name:a[0], dept:a[1], ia:a[2], desc:a[3],
+    prioridade: PRIORITARIOS_2B.indexOf(i+1)!==-1 ? "prioritario" : "reserva",
+    estado: PRIORITARIOS_2B.indexOf(i+1)!==-1 ? "trabalhando" : "standby",
     perms:{ ler:true, criar:true, publicar:false, gastar:false, api:false, apagar:false } };
 });
 
@@ -737,7 +817,8 @@ var GUARDS = [
   ["Gastos bloqueados","Nenhum agente pode gastar dinheiro, assinar plano ou fazer compra."],
   ["Publicação automática desligada","Nada é postado em rede social sem você ver e aprovar antes."],
   ["Site PV fora do alcance","Esta central é independente e não acessa nem altera o site PV Evolution Supplements."],
-  ["Banco de dados atual intocado","Nenhuma conexão com o Supabase existente do site."]
+  ["Banco de dados atual intocado","Nenhuma conexão com o Supabase existente do site."],
+  ["Código de acesso neste navegador","O painel pede o código de acesso ao abrir (Etapa 2A, portão de prévia). A autenticação de servidor chega com o gateway."]
 ];
 
 /* Trava geral de publicação: enquanto estiver bloqueada, ela prevalece
@@ -761,6 +842,31 @@ var COLS = [
   ["fazer","A fazer"],["andando","Em andamento"],
   ["aprovacao","Aguardando sua aprovação"],["feita","Concluída"]
 ];
+
+/* 2B-STATE-MACHINE-START */
+/* ================= Etapa 2B — Máquina de 6 estados de aprovação (F1) =================
+   Fluxo fixo, só avança um estado por vez, sem pular:
+   Consulta → Sugestão → Simulação → Aguardando aprovação → Autorizada → Executada e comprovada.
+   Em modo simulado as transições são manuais (o proprietário avança pelo
+   botão no cartão da tarefa) e registradas no histórico — nada é executado
+   de verdade. O campo "aprovacao" guarda o índice do estado (0 a 5);
+   tarefas antigas, sem o campo, começam em "Consulta" (0). */
+var APROVACAO_ESTADOS = ["Consulta","Sugestão","Simulação","Aguardando aprovação","Autorizada","Executada e comprovada"];
+function aprovacaoValida(idx){
+  return typeof idx==="number" && isFinite(idx) && Math.floor(idx)===idx &&
+    idx>=0 && idx<APROVACAO_ESTADOS.length;
+}
+function aprovacaoNome(idx){ return aprovacaoValida(idx) ? APROVACAO_ESTADOS[idx] : "Consulta"; }
+function aprovacaoProximo(idx){
+  return aprovacaoValida(idx) && idx<APROVACAO_ESTADOS.length-1 ? idx+1 : null;
+}
+function aprovacaoPodeAvancar(idx){ return aprovacaoProximo(idx)!==null; }
+function aprovacaoClasse(idx){
+  if(idx===3) return "aprov-wait";
+  if(idx===4 || idx===5) return "aprov-ok";
+  return "";
+}
+/* 2B-STATE-MACHINE-END */
 
 /* ================= Etapa 2 — Sistema de memória local =================
    Armazenamento local do próprio aplicativo (neste navegador e neste
@@ -815,11 +921,11 @@ function seedState(){
   var t=Date.now();
   function iso(offsetSec){ return new Date(t-offsetSec*1000).toISOString(); }
   tasks=[
-    {id:1,title:"Aprovar os nomes e funções dos 30 agentes",agent:1,prio:"alta",col:"feita",createdAt:iso(400),updatedAt:iso(300)},
-    {id:2,title:"Testar a exportação e a importação do backup da memória",agent:27,prio:"alta",col:"fazer",createdAt:iso(240),updatedAt:iso(240)},
-    {id:3,title:"Conferir o histórico individual dos 30 agentes",agent:30,prio:"media",col:"andando",createdAt:iso(180),updatedAt:iso(120)},
-    {id:4,title:"Montar a estrutura visual do painel (Etapa 1)",agent:26,prio:"alta",col:"feita",createdAt:iso(500),updatedAt:iso(420)},
-    {id:5,title:"Aprovar a Etapa 2 — sistema de memória local",agent:1,prio:"alta",col:"aprovacao",createdAt:iso(60),updatedAt:iso(60)}
+    {id:1,title:"Aprovar os nomes e funções dos 30 agentes",agent:1,prio:"alta",col:"feita",aprovacao:0,createdAt:iso(400),updatedAt:iso(300)},
+    {id:2,title:"Testar a exportação e a importação do backup da memória",agent:27,prio:"alta",col:"fazer",aprovacao:0,createdAt:iso(240),updatedAt:iso(240)},
+    {id:3,title:"Conferir o histórico individual dos 30 agentes",agent:30,prio:"media",col:"andando",aprovacao:0,createdAt:iso(180),updatedAt:iso(120)},
+    {id:4,title:"Montar a estrutura visual do painel (Etapa 1)",agent:26,prio:"alta",col:"feita",aprovacao:0,createdAt:iso(500),updatedAt:iso(420)},
+    {id:5,title:"Aprovar a Etapa 2 — sistema de memória local",agent:1,prio:"alta",col:"aprovacao",aprovacao:0,createdAt:iso(60),updatedAt:iso(60)}
   ];
   messages=[
     {id:1,fromId:0,toId:1,from:"Você (Paulo)",to:"Diretor Geral",
@@ -851,10 +957,273 @@ function agentMemory(id){
     logs: logEntries.filter(function(l){return (l.agentIds||[]).indexOf(id)!==-1;})
   };
 }
+/* ================= Etapa 2A — Portão de acesso + hash de backup =================
+   PORTÃO DE PRÉVIA, NÃO AUTENTICAÇÃO DE SERVIDOR.
+   O código de acesso é criado pelo proprietário na primeira abertura e
+   guardado SÓ neste navegador, como hash SHA-256 com sal aleatório — o
+   código em texto nunca é guardado e nunca aparece neste arquivo.
+   Quem tem o aparelho e limpa os dados do navegador remove o portão;
+   por isso a autenticação real (servidor) só chega com o gateway na
+   Etapa 2C. Nenhuma senha ou hash fixo existe neste código. */
+var ACCESS_KEY = "pv-mega-brain:acesso:v1";
+var panelBooted = false;
+var gateMode = null;
+
+/* SHA-256 puro e síncrono (sem crypto.subtle), para funcionar em
+   file://, http e https. Recebe texto ASCII; o chamador converte
+   UTF-8 antes com utf8Bytes(). */
+function sha256Hex(str){
+  function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+  var maxWord=Math.pow(2,32), result="";
+  var words=[], asciiBitLength=str.length*8;
+  var hash=sha256Hex.h=sha256Hex.h||[], k=sha256Hex.k=sha256Hex.k||[];
+  var primeCounter=k.length, isComposite={};
+  for(var candidate=2; primeCounter<64; candidate++){
+    if(!isComposite[candidate]){
+      for(var i=0;i<313;i+=candidate){ isComposite[i]=candidate; }
+      hash[primeCounter]=(Math.pow(candidate,.5)*maxWord)|0;
+      k[primeCounter++]=(Math.pow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  str+="\x80";
+  while(str.length%64-56) str+="\x00";
+  for(var i=0;i<str.length;i++){
+    var j=str.charCodeAt(i);
+    if(j>>8) return "";
+    words[i>>2]|=j<<((3-i)%4)*8;
+  }
+  words[words.length]=(asciiBitLength/maxWord)|0;
+  words[words.length]=asciiBitLength;
+  for(var j=0;j<words.length;){
+    var w=words.slice(j,j+=16), oldHash=hash;
+    hash=hash.slice(0,8);
+    for(var i=0;i<64;i++){
+      var w15=w[i-15], w2=w[i-2], a=hash[0], e=hash[4];
+      var temp1=hash[7]
+        +(rr(e,6)^rr(e,11)^rr(e,25))
+        +((e&hash[5])^((~e)&hash[6]))
+        +k[i]
+        +(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(var i=0;i<8;i++){ hash[i]=(hash[i]+oldHash[i])|0; }
+  }
+  for(var i=0;i<8;i++){
+    for(var j=3;j+1;j--){
+      var b=(hash[i]>>(j*8))&255;
+      result+=((b<16)?0:"")+b.toString(16);
+    }
+  }
+  return result;
+}
+function utf8Bytes(s){ return unescape(encodeURIComponent(s)); }
+function hashText(s){ return sha256Hex(utf8Bytes(s)); }
+
+/* JSON canônico: chaves ordenadas em todos os níveis, para o hash do
+   backup não depender da ordem das chaves no arquivo. */
+function canonicalJSON(v){
+  if(v===null || typeof v!=="object") return JSON.stringify(v);
+  if(Array.isArray(v)) return "["+v.map(canonicalJSON).join(",")+"]";
+  var keys=Object.keys(v).sort();
+  return "{"+keys.map(function(k){ return JSON.stringify(k)+":"+canonicalJSON(v[k]); }).join(",")+"}";
+}
+function backupHash(data){
+  var copy={};
+  Object.keys(data).forEach(function(k){ if(k!=="integridade") copy[k]=data[k]; });
+  return hashText(canonicalJSON(copy));
+}
+function verifyBackupHash(data){
+  /* {presente, ok, hash}. Sem "integridade": backup antigo, sem hash. */
+  var it=data && data.integridade;
+  if(!it || typeof it.hash!=="string") return {presente:false, ok:false, hash:null};
+  var h=backupHash(data);
+  return {presente:true, ok:(h===String(it.hash).toLowerCase()), hash:it.hash};
+}
+
+/* ---------- Código de acesso (só hash + sal, só neste navegador) ---------- */
+function readAccessRecord(){
+  if(!storageAvailable) return null;
+  try{
+    var raw=window.localStorage.getItem(ACCESS_KEY);
+    if(!raw) return null;
+    var rec=JSON.parse(raw);
+    if(rec && typeof rec.salt==="string" && typeof rec.hash==="string" && /^[0-9a-f]{64}$/.test(rec.hash)) return rec;
+    return null;
+  }catch(e){ return null; }
+}
+function randomSalt(){
+  var s="";
+  try{
+    if(window.crypto && window.crypto.getRandomValues){
+      var buf=new Uint32Array(4);
+      window.crypto.getRandomValues(buf);
+      for(var i=0;i<buf.length;i++) s+=("00000000"+buf[i].toString(16)).slice(-8);
+    }
+  }catch(e){}
+  if(s.length<32){
+    s="";
+    for(var i=0;i<32;i++) s+="0123456789abcdef"[Math.floor(Math.random()*16)];
+  }
+  return s;
+}
+function accessHash(salt, code){ return hashText(salt+":"+code); }
+function createAccessCode(code){
+  var salt=randomSalt();
+  var rec={salt:salt, hash:accessHash(salt, code), criadoEm:nowISO()};
+  try{ window.localStorage.setItem(ACCESS_KEY, JSON.stringify(rec)); return true; }
+  catch(e){ return false; }
+}
+function checkAccessCode(code){
+  var rec=readAccessRecord();
+  if(!rec) return false;
+  return accessHash(rec.salt, code)===rec.hash;
+}
+function clearAccessCode(){
+  try{ window.localStorage.removeItem(ACCESS_KEY); }catch(e){}
+}
+
+/* ---------- Portão de acesso: telas, bloqueio e início do painel ---------- */
+function showGateError(msg){
+  var el=document.getElementById("gate-error");
+  el.textContent=msg; el.hidden=false;
+}
+function hideGateError(){ document.getElementById("gate-error").hidden=true; }
+function setGateMode(mode){
+  gateMode=mode;
+  document.getElementById("gate-loading").hidden=true;
+  document.getElementById("gate-setup").hidden=(mode!=="setup");
+  document.getElementById("gate-unlock").hidden=(mode!=="unlock");
+  document.getElementById("gate-nostorage").hidden=(mode!=="nostorage");
+  hideGateError();
+  var focusId=mode==="setup"?"gate-new-code":mode==="unlock"?"gate-code":"gate-continue-btn";
+  setTimeout(function(){ var f=document.getElementById(focusId); if(f) f.focus(); },60);
+}
+function showGate(){ document.getElementById("gate-overlay").hidden=false; }
+function hideGate(){ document.getElementById("gate-overlay").hidden=true; }
+function lockPanel(){
+  if(!panelBooted) return;
+  closeRoom();
+  setGateMode("unlock");
+  showGate();
+}
+function tryUnlock(){
+  hideGateError();
+  var c=document.getElementById("gate-code").value;
+  if(!c){ showGateError("Digite o código de acesso."); return; }
+  if(!checkAccessCode(c)){
+    document.getElementById("gate-code").value="";
+    document.getElementById("gate-code").focus();
+    showGateError("Código incorreto. Tente de novo.");
+    return;
+  }
+  document.getElementById("gate-code").value="";
+  hideGate();
+  bootPanel();
+}
+function bootPanel(){
+  if(panelBooted) return;
+  panelBooted=true;
+  fillSelects();
+  loadState();
+  renderIAs();
+  document.getElementById("guards").innerHTML=guardsHTML();
+  document.getElementById("guards-2").innerHTML=guardsHTML();
+  refreshAll();
+  if(restoredFrom==="principal" && storageAvailable){
+    setTimeout(function(){
+      toast("Memória local restaurada: "+messages.length+(messages.length===1?" mensagem, ":" mensagens, ")+tasks.length+
+        (tasks.length===1?" tarefa e ":" tarefas e ")+logEntries.length+" registros dos 30 agentes.");
+    },350);
+  }
+}
+function initGate(){
+  storageAvailable=testStorage();
+  document.getElementById("gate-overlay").hidden=false;
+  if(!storageAvailable){ setGateMode("nostorage"); return; }
+  if(readAccessRecord()){ setGateMode("unlock"); }
+  else { setGateMode("setup"); }
+}
+document.getElementById("gate-create-btn").addEventListener("click",function(){
+  hideGateError();
+  var c1=document.getElementById("gate-new-code").value;
+  var c2=document.getElementById("gate-new-code2").value;
+  if(!c1 || c1.length<4){ showGateError("O código precisa ter no mínimo 4 caracteres."); return; }
+  if(c1!==c2){ showGateError("Os dois campos não conferem. Digite o mesmo código nos dois."); return; }
+  if(!createAccessCode(c1)){ showGateError("Não consegui guardar o código neste navegador. Verifique o armazenamento local."); return; }
+  document.getElementById("gate-new-code").value="";
+  document.getElementById("gate-new-code2").value="";
+  hideGate();
+  bootPanel();
+  logHistory("Código de acesso criado",
+    "Você criou o código de acesso deste navegador (Etapa 2A, portão de prévia). O código fica guardado só aqui, como hash.",
+    "atividade",[]);
+  toast("Código de acesso criado. Bem-vindo ao painel.");
+});
+document.getElementById("gate-enter-btn").addEventListener("click",tryUnlock);
+document.getElementById("gate-code").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); tryUnlock(); }
+});
+document.getElementById("gate-new-code2").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); document.getElementById("gate-create-btn").click(); }
+});
+document.getElementById("gate-show-setup").addEventListener("change",function(){
+  var t=this.checked?"text":"password";
+  document.getElementById("gate-new-code").type=t;
+  document.getElementById("gate-new-code2").type=t;
+});
+document.getElementById("gate-show-unlock").addEventListener("change",function(){
+  document.getElementById("gate-code").type=this.checked?"text":"password";
+});
+document.getElementById("gate-continue-btn").addEventListener("click",function(){
+  hideGate();
+  bootPanel();
+  toast("Entrando sem código de acesso: nada ficará salvo ao fechar, porque este navegador bloqueou o armazenamento local.");
+});
+document.getElementById("gate-forgot-btn").addEventListener("click",function(){
+  openModal({
+    title:"Esquecer o código de acesso?",
+    bodyHTML:"<p>Isso <b>remove o código deste navegador</b>. Na próxima abertura, o painel vai pedir para criar um código novo. Suas memórias, tarefas e histórico <b>não</b> são apagados — eles ficam guardados e voltam quando você criar o novo código.</p>"+
+      "<p>Use só se você esqueceu o código. Quem tem acesso a este aparelho consegue fazer o mesmo — este é um portão de prévia, não uma autenticação de servidor.</p>",
+    okLabel:"Remover o código", danger:true, requireText:"REMOVER",
+    onOk:function(){
+      clearAccessCode();
+      setGateMode("setup");
+      toast("Código removido. Crie um código novo para entrar.");
+    }
+  });
+});
+document.getElementById("lock-btn").addEventListener("click",lockPanel);
+document.getElementById("change-code-btn").addEventListener("click",function(){
+  openModal({
+    title:"Trocar o código de acesso",
+    bodyHTML:"<p>Para trocar, digite o código atual e depois o código novo duas vezes. O código novo fica guardado só neste navegador, como hash.</p>"+
+      '<div class="field"><label for="chg-current">Código atual</label><input id="chg-current" type="password" autocomplete="current-password"></div>'+
+      '<div class="field"><label for="chg-new">Código novo (mínimo 4 caracteres)</label><input id="chg-new" type="password" autocomplete="new-password"></div>'+
+      '<div class="field"><label for="chg-new2">Repita o código novo</label><input id="chg-new2" type="password" autocomplete="new-password"></div>',
+    okLabel:"Trocar código",
+    onOk:function(){
+      var cur=document.getElementById("chg-current").value;
+      var n1=document.getElementById("chg-new").value;
+      var n2=document.getElementById("chg-new2").value;
+      if(!checkAccessCode(cur)){ toast("Código atual incorreto. Nada foi alterado."); return; }
+      if(!n1 || n1.length<4){ toast("O código novo precisa ter no mínimo 4 caracteres."); return; }
+      if(n1!==n2){ toast("O código novo e a repetição não conferem."); return; }
+      if(!createAccessCode(n1)){ toast("Não consegui guardar o código novo neste navegador."); return; }
+      logHistory("Código de acesso trocado",
+        "Você trocou o código de acesso deste navegador (Etapa 2A, portão de prévia).",
+        "atividade",[]);
+      toast("Código de acesso trocado.");
+    }
+  });
+});
+
 function serializeState(forExport){
   var agents={};
   AGENTS.forEach(function(a){
     var entry={ sala:a.room, nome:a.name, area:a.dept, iaPlanejada:a.ia,
+      prioridade:a.prioridade, estado:a.estado,
       permissoes:{ ler:!!a.perms.ler, criar:!!a.perms.criar,
         publicar: podePublicar(a), gastar:!!a.perms.gastar,
         api:!!a.perms.api, apagar:!!a.perms.apagar } };
@@ -919,6 +1288,8 @@ function applyState(data){
       agent:Number(t.agent),
       prio:["alta","media","baixa"].indexOf(t.prio)!==-1?t.prio:"media",
       col:COLS.some(function(c){return c[0]===t.col;})?t.col:"fazer",
+      /* Etapa 2B (F1): backups antigos não têm o campo — começam em "Consulta" (0). */
+      aprovacao:aprovacaoValida(Number(t.aprovacao))?Number(t.aprovacao):0,
       createdAt:validDate(t.createdAt)?t.createdAt:nowISO(),
       updatedAt:validDate(t.updatedAt)?t.updatedAt:nowISO() };
   });
@@ -1007,6 +1378,7 @@ function loadState(){
 }
 /* Outra aba do mesmo navegador gravou: recarrega em vez de sobrescrever. */
 window.addEventListener("storage",function(e){
+  if(!panelBooted) return;
   if(e.key!==STORAGE_KEY || !e.newValue) return;
   try{
     var data=JSON.parse(e.newValue);
@@ -1122,7 +1494,11 @@ function roomCard(a){
     '<div class="mem-line">Memória: '+total+' '+(total===1?"registro":"registros")+
       ' · '+mem.messages.length+' msg · '+mem.tasks.length+' tarefas</div>'+
     '<div class="room-meta"><span class="badge ia-'+a.ia+'">'+a.ia+'</span>'+
-    '<span class="badge dept">'+esc(a.dept)+'</span></div></button>';
+    '<span class="badge dept">'+esc(a.dept)+'</span>'+
+    '<span class="badge '+(a.prioridade==="prioritario"?"prio-p":"prio-r")+'">'+
+      (a.prioridade==="prioritario"?"Prioritário":"Reserva")+'</span>'+
+    '<span class="badge '+(a.estado==="trabalhando"?"trabalhando":"standby")+'">'+
+      (a.estado==="trabalhando"?"Trabalhando":"Standby")+'</span></div></button>';
 }
 function renderRooms(){
   var q=document.getElementById("room-search").value.trim().toLowerCase();
@@ -1206,7 +1582,7 @@ function memoryListHTML(id){
   });
   mem.tasks.forEach(function(t){
     items.push({date:t.updatedAt,kind:"Tarefa · "+colName(t.col),title:t.title,
-      detail:"Prioridade "+t.prio+" · estado atual: "+colName(t.col),logId:null});
+      detail:"Prioridade "+t.prio+" · coluna: "+colName(t.col)+" · aprovação: "+aprovacaoNome(t.aprovacao),logId:null});
   });
   items.sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
   if(!items.length) return '<p class="note">Nenhum registro na memória deste agente ainda.</p>';
@@ -1249,7 +1625,8 @@ function renderDrawerMemory(){
   document.getElementById("d-tasks").innerHTML = mine.length
     ? mine.map(function(t){
         return '<div class="task"><b>'+esc(t.title)+'</b><div class="meta">'+colName(t.col)+
-          ' · Prioridade '+t.prio+'</div></div>';
+          ' · Prioridade '+t.prio+'<br><span class="aprovacao '+aprovacaoClasse(t.aprovacao)+'">'+
+          'Aprovação: '+esc(aprovacaoNome(t.aprovacao))+'</span></div></div>';
       }).join("")
     : '<p class="note">Nenhuma tarefa nesta sala ainda. Crie uma na área de Tarefas.</p>';
 }
@@ -1259,7 +1636,11 @@ function openRoom(id){
   document.getElementById("d-name").textContent=a.name;
   document.getElementById("d-badges").innerHTML=
     '<span class="badge ia-'+a.ia+'">IA planejada: '+a.ia+'</span>'+
-    '<span class="badge dept">Área: '+esc(a.dept)+'</span>';
+    '<span class="badge dept">Área: '+esc(a.dept)+'</span>'+
+    '<span class="badge '+(a.prioridade==="prioritario"?"prio-p":"prio-r")+'">'+
+      (a.prioridade==="prioritario"?"Prioritário":"Reserva")+'</span>'+
+    '<span class="badge '+(a.estado==="trabalhando"?"trabalhando":"standby")+'">'+
+      (a.estado==="trabalhando"?"Trabalhando":"Standby")+'</span>';
   document.getElementById("d-desc").textContent=a.desc;
   var d=document.getElementById("d-perms");
   d.innerHTML=permRowsHTML(a); bindPermSwitches(d);
@@ -1957,6 +2338,49 @@ document.getElementById("ai-ask-form").addEventListener("submit",function(e){
   askDiretorGeral(text);
 });
 
+/* ================= Etapa 2B — Avanço do fluxo de aprovação (F1) =================
+   Só avança um estado por vez, na ordem; pular estado não é permitido.
+   "Autorizada" e "Executada e comprovada" pedem confirmação do proprietário.
+   Em modo simulado nada é executado de verdade: o avanço é manual e fica
+   registrado no histórico. */
+function avancarAprovacao(t){
+  var atual=aprovacaoValida(t.aprovacao)?t.aprovacao:0;
+  var prox=aprovacaoProximo(atual);
+  if(prox===null){
+    toast("Esta tarefa já está no último estado do fluxo de aprovação.");
+    return;
+  }
+  var de=APROVACAO_ESTADOS[atual], para=APROVACAO_ESTADOS[prox];
+  function confirmar(){
+    t.aprovacao=prox; t.updatedAt=nowISO();
+    logHistory("Aprovação avançada",
+      "“"+t.title+"” avançou de “"+de+"” para “"+para+"” no fluxo de aprovação (Etapa 2B, modo simulado — avanço manual, registrado).",
+      "tarefa",[t.agent]);
+    renderBoard(); renderRooms(); renderMemory();
+    if(openAgentId) renderDrawerMemory();
+    toast("Tarefa avançou para “"+para+"”.");
+  }
+  if(para==="Autorizada"){
+    openModal({
+      title:"Autorizar esta ação?",
+      bodyHTML:"<p>“"+esc(t.title)+"” vai de “Aguardando aprovação” para <b>Autorizada</b>. Autorizar significa que você aprovou a ação — em modo simulado, nada é executado automaticamente; a execução continua dependendo de você.</p>",
+      okLabel:"Autorizar",
+      onOk:confirmar
+    });
+    return;
+  }
+  if(para==="Executada e comprovada"){
+    openModal({
+      title:"Confirmar execução e comprovação?",
+      bodyHTML:"<p>“"+esc(t.title)+"” vai de “Autorizada” para <b>Executada e comprovada</b>. Confirme só se a ação foi executada e comprovada por você — em modo simulado, esta confirmação é o seu registro manual de que foi feito e conferido.</p>",
+      okLabel:"Confirmar executada e comprovada",
+      onOk:confirmar
+    });
+    return;
+  }
+  confirmar();
+}
+
 /* ================= Tarefas ================= */
 function renderBoard(){
   var open=tasks.filter(function(t){return t.col!=="feita";}).length;
@@ -1967,11 +2391,14 @@ function renderBoard(){
     var cards=list.map(function(t){
       var a=agentById(t.agent);
       var prev=ci>0?COLS[ci-1]:null, next=ci<COLS.length-1?COLS[ci+1]:null;
+      var prox=aprovacaoProximo(t.aprovacao);
       return '<div class="task"><b>'+esc(t.title)+'</b>'+
         '<div class="meta">Sala '+a.room+' · '+esc(a.name)+'<br>'+
-        '<span class="prio '+t.prio+'">Prioridade '+t.prio+'</span><br>'+
+        '<span class="prio '+t.prio+'">Prioridade '+t.prio+'</span> '+
+        '<span class="aprovacao '+aprovacaoClasse(t.aprovacao)+'">Aprovação: '+esc(aprovacaoNome(t.aprovacao))+'</span><br>'+
         'Atualizada em '+fmtDate(t.updatedAt)+'</div>'+
         '<div class="task-actions">'+
+        (prox!==null?'<button class="btn small" data-aprov="'+t.id+'">Avançar: '+esc(APROVACAO_ESTADOS[prox])+' →</button>':"")+
         (prev?'<button class="btn small" data-move="'+t.id+'" data-to="'+prev[0]+'">← '+prev[1]+'</button>':"")+
         (next?'<button class="btn small" data-move="'+t.id+'" data-to="'+next[0]+'">'+next[1]+' →</button>':"")+
         '<button class="btn small danger" data-del="'+t.id+'">Excluir</button>'+
@@ -1980,6 +2407,12 @@ function renderBoard(){
     return '<div class="col"><h3>'+col[1]+' <span class="n">'+list.length+'</span></h3>'+
       (cards||'<div class="none">Nada aqui.</div>')+'</div>';
   }).join("");
+  document.querySelectorAll("[data-aprov]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=tasks.filter(function(x){return x.id===Number(b.dataset.aprov);})[0];
+      if(t) avancarAprovacao(t);
+    });
+  });
   document.querySelectorAll("[data-move]").forEach(function(b){
     b.addEventListener("click",function(){
       var t=tasks.filter(function(x){return x.id===Number(b.dataset.move);})[0];
@@ -2022,7 +2455,7 @@ document.getElementById("task-form").addEventListener("submit",function(e){
   var agentId=Number(document.getElementById("task-agent").value);
   tasks.unshift({id:nextTaskId++,title:title,agent:agentId,
     prio:document.getElementById("task-prio").value,col:"fazer",
-    createdAt:nowISO(),updatedAt:nowISO()});
+    aprovacao:0,createdAt:nowISO(),updatedAt:nowISO()});
   logHistory("Tarefa criada","“"+title+"” atribuída a "+agentById(agentId).name+" (Sala "+agentId+").",
     "tarefa",[agentId]);
   toast("Tarefa adicionada e salva na memória.");
@@ -2086,6 +2519,14 @@ function renderMemoryStats(){
   if(el) el.textContent=storageAvailable
     ? "Memória ativa neste dispositivo · salva "+(lastSavedAt?fmtDate(lastSavedAt):"agora")
     : "Armazenamento local bloqueado neste navegador";
+  el=document.getElementById("access-pill");
+  if(el){
+    el.textContent=!storageAvailable
+      ? "Código de acesso indisponível (armazenamento bloqueado)"
+      : readAccessRecord()
+        ? "Código de acesso ativo neste navegador"
+        : "Código de acesso não criado neste navegador";
+  }
   el=document.getElementById("memory-summary");
   if(el) el.textContent=
     "30 memórias individuais ativas: "+messages.length+(messages.length===1?" mensagem, ":" mensagens, ")+tasks.length+
@@ -2125,6 +2566,9 @@ function exportBackup(){
   if(exportBackup._busy) return;
   var nome=backupFilename();
   var data=serializeState(true);
+  /* Etapa 2A (F11): o backup carrega o hash SHA-256 do conteúdo, para
+     a restauração conferir a integridade antes de importar. */
+  data.integridade={algoritmo:"SHA-256", hash:backupHash(data), calculadoEm:nowISO()};
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   /* Só registra e avisa "Backup exportado" quando o arquivo é entregue. */
   function entregue(){
@@ -2198,7 +2642,7 @@ function summaryHTML(summary){
     (summary.quando?"<p>Backup gerado em "+esc(fmtDate(summary.quando))+"</p>":"")+
     "</div>";
 }
-function restoreFromData(data, origem){
+function restoreFromData(data, origem, integLabel){
   /* Proteção contra sobrescrita: guarda a memória atual antes de restaurar. */
   if(storageAvailable){
     try{
@@ -2208,7 +2652,7 @@ function restoreFromData(data, origem){
   applyState(data);
   logHistory("Backup restaurado",
     "Memória restaurada "+origem+": "+messages.length+" mensagens, "+tasks.length+
-    " tarefas e "+logEntries.length+" registros. A memória anterior ficou guardada como cópia de segurança neste navegador.",
+    " tarefas e "+logEntries.length+" registros. A memória anterior ficou guardada como cópia de segurança neste navegador."+(integLabel?" Integridade: "+integLabel+".":""),
     "backup",[]);
   refreshAll();
   toast("Backup restaurado e salvo na memória local.");
@@ -2234,9 +2678,24 @@ document.getElementById("import-file").addEventListener("change",function(e){
         okLabel:"Entendi"});
       return;
     }
+    /* Etapa 2A (F11): confere o hash SHA-256 antes de mostrar a
+       confirmação. Hash presente e divergente recusa o arquivo. */
+    var integ=verifyBackupHash(data);
+    if(integ.presente && !integ.ok){
+      logHistory("Restauração recusada — hash não confere",
+        "O arquivo "+file.name+" foi recusado: o hash SHA-256 do conteúdo não confere com o hash guardado no backup. Nada foi alterado.",
+        "backup",[]);
+      openModal({title:"Backup recusado — integridade",
+        bodyHTML:"<p>O hash SHA-256 deste arquivo <b>não confere</b> com o conteúdo. O arquivo pode estar corrompido ou alterado. <b>Nada foi alterado</b> na memória atual.</p>",
+        okLabel:"Entendi"});
+      return;
+    }
+    var hashLine=integ.presente
+      ? "<p>Integridade: <b>SHA-256 conferido ✓</b> — o conteúdo do arquivo confere com o hash guardado nele.</p>"
+      : "<p>Integridade: este é um <b>backup antigo, sem hash</b>. A restauração continua, e o resultado fica registrado no histórico.</p>";
     openModal({
       title:"Restaurar este backup?",
-      bodyHTML:"<p>Arquivo: <b>"+esc(file.name)+"</b></p>"+summaryHTML(check.summary)+
+      bodyHTML:"<p>Arquivo: <b>"+esc(file.name)+"</b></p>"+summaryHTML(check.summary)+hashLine+
         "<p style='margin-top:12px'>Restaurar <b>substitui</b> a memória atual deste navegador ("+
         messages.length+" mensagens, "+tasks.length+" tarefas, "+logEntries.length+
         " registros). Antes de substituir, o painel guarda automaticamente uma cópia da memória atual, e você também pode exportar o backup atual agora.</p>"+
@@ -2244,7 +2703,7 @@ document.getElementById("import-file").addEventListener("change",function(e){
       okLabel:"Confirmar restauração",
       extraLabel:"Exportar backup atual primeiro",
       onExtra:function(){ exportBackup(); },
-      onOk:function(){ restoreFromData(data,"do arquivo "+file.name); }
+      onOk:function(){ restoreFromData(data,"do arquivo "+file.name, integ.presente?"SHA-256 conferido":"backup antigo, sem hash"); }
     });
   };
   reader.onerror=function(){
@@ -2270,7 +2729,7 @@ document.getElementById("restore-prev-btn").addEventListener("click",function(){
     okLabel:"Confirmar volta",
     extraLabel:"Exportar backup atual primeiro",
     onExtra:function(){ exportBackup(); },
-    onOk:function(){ restoreFromData(data,"da cópia anterior à última restauração"); }
+    onOk:function(){ restoreFromData(data,"da cópia anterior à última restauração","cópia local, sem hash"); }
   });
 });
 document.getElementById("clear-all-btn").addEventListener("click",function(){
@@ -2278,7 +2737,7 @@ document.getElementById("clear-all-btn").addEventListener("click",function(){
     title:"Apagar todos os dados locais?",
     bodyHTML:"<p>Serão apagados deste navegador: <b>"+messages.length+" mensagens</b>, <b>"+
       tasks.length+" tarefas</b>, <b>"+logEntries.length+
-      " decisões/atividades</b>, permissões ajustadas e as cópias de segurança locais. "+
+      " decisões/atividades</b>, permissões ajustadas, o código de acesso deste navegador e as cópias de segurança locais. "+
       "O painel volta ao estado inicial da Etapa 2, com as 30 salas e funções preservadas.</p>"+
       "<p>Sem um arquivo de backup exportado, não há como recuperar. Exporte antes se tiver qualquer dúvida.</p>",
     okLabel:"Apagar tudo", danger:true, requireText:"APAGAR",
@@ -2290,6 +2749,7 @@ document.getElementById("clear-all-btn").addEventListener("click",function(){
           window.localStorage.removeItem(STORAGE_KEY);
           window.localStorage.removeItem(STORAGE_PREV_KEY);
           window.localStorage.removeItem(STORAGE_PRERESTORE_KEY);
+          window.localStorage.removeItem(ACCESS_KEY);
         }catch(e){}
       }
       seedState(); restoredFrom=null;
@@ -2395,18 +2855,8 @@ function refreshAll(){
     renderDrawerMemory();
   }
 }
-fillSelects();
-loadState();
-renderIAs();
-document.getElementById("guards").innerHTML=guardsHTML();
-document.getElementById("guards-2").innerHTML=guardsHTML();
-refreshAll();
-if(restoredFrom==="principal" && storageAvailable){
-  setTimeout(function(){
-    toast("Memória local restaurada: "+messages.length+(messages.length===1?" mensagem, ":" mensagens, ")+tasks.length+
-      (tasks.length===1?" tarefa e ":" tarefas e ")+logEntries.length+" registros dos 30 agentes.");
-  },350);
-}
+/* Etapa 2A: o painel só inicia depois do portão de acesso. */
+initGate();
 </script>
 </body>
 </html>
