@@ -26,37 +26,36 @@ passar pela `dev`).
   começa aqui!" e selo "PV EVOLUTIONS SUPPLEMENTS". O selo "Academia Gym
   Online" da referência foi removido (é elemento da loja; o painel é
   independente).
-- **Imagem oficial do PV BRIAN (15/12/2026, a pedido do proprietário —
-  "Quero ela funcionando no meu painel"):** a arte gerada do PV BRIAN
-  (cérebro holográfico, coroa, personagem de PV, salas de agentes e
-  painéis inferiores) aparece como banner de largura total na Visão
-  geral, logo abaixo do banner PV BRIAN. Vai embutida no HTML como data
-  URI. Desde 15/12/2026 a imagem **responde ao toque**: 7 zonas
-  invisíveis sobre ela, em porcentagem (certas em qualquer largura),
-  cada uma executando o comando real do painel — e o toque destaca a
-  zona em verde neon na hora. Os nomes desenhados na imagem (ChatGPT
-  Room, Claude Room...) são só desenho: o toque abre as salas reais,
-  nunca salas falsas. Zonas (x, y, largura, altura, em % da imagem):
-  Salas de Agentes 12/16/19/56 → aba Salas dos agentes; Cérebro
-  34/15/37/56 → Sala 01 com o campo de pergunta em foco; Total de
-  Agentes 71/16/25/56 → aba Salas dos agentes; Desempenho 1/73/24/19 →
-  rola até o painel Desempenho e destaca ele; Atividades 26/73/26/19 →
-  aba Histórico; Recursos 52/73/23/19 → aba Memória & backup; Controle
-  rápido 76/73/23/19 → rola até o painel Controle rápido e destaca ele.
-  Legenda: "Toque na imagem — cada parte abre o comando de verdade:
-  salas, cérebro, agentes e painéis." Selo "Toque aqui" no canto da
-  imagem.
+- **Réplica viva no lugar da imagem oficial (Nível 2, 15/12/2026 — ver
+  seção própria abaixo):** a imagem oficial do PV BRIAN (a arte gerada,
+  que antes aparecia como banner de largura total com 7 zonas de toque)
+  **saiu do HTML exibido** e virou HTML vivo: os mesmos provedores à
+  esquerda, o cérebro no centro, os agentes à direita e os 4 painéis
+  embaixo — tudo clicável, com os dados reais do painel, sem recarregar
+  a página. A imagem gerada continua guardada no workspace
+  (`workspace/imagine_media/media-generation-pv-brian-imagem-0-0004745a-f92c-4f1b-9402-9d1139918ba4.webp`,
+  837.130 bytes) e só deixou de ser exibida. O mascote PNG continua
+  visível à esquerda, embutido no HTML como antes.
 - **Tema escuro neon fixo** (verde neon + preto + detalhes metálicos e
   dourados) — é a identidade da referência e não segue o modo claro do
   sistema.
 - **Cérebro holográfico gigante em SVG** no centro (sem imagens externas),
   com órbitas animadas e o núcleo "PV".
-- **Painéis laterais:** à esquerda, "Provedores de IA" com os 10 nomes da
-  referência e o status real de cada um (Gemini e Groq conectados; ChatGPT
-  sem crédito; Claude, Meta, Muse, Perplexity, DeepSeek, Midjourney e
-  YouTube "Não conectado" com o motivo — **sem sala fictícia para nenhum
-  deles**) e o mascote PV aprovado; à direita, "Total de Agentes: 30" com
-  os 10 agentes da referência, cada um abrindo a sala dele.
+- **Painéis laterais:** à esquerda, "Provedores de IA" com os 11
+  provedores e o status real de cada um (Gemini e Groq conectados;
+  ChatGPT sem crédito; Claude, Meta, Muse, Grok, Perplexity, DeepSeek,
+  Midjourney e YouTube "Não conectado" com o motivo — **sem sala
+  fictícia para nenhum deles**). Tocar numa linha mostra o detalhe real;
+  se o provedor está conectado, o detalhe oferece abrir a Sala 01 para
+  perguntar (é por ela que o gateway responde). O mascote PV aprovado
+  continua à esquerda; à direita, "Total de Agentes: 30" com os 10
+  agentes por função, cada um abrindo DIRETO a sala dele: Vendas → 15
+  Vendedor Consultivo; Marketing → 12 Gestor de Tráfego; Conteúdo → 8
+  Roteirista de Vídeo; Design → 10 Designer; Suporte → 16 Atendimento
+  ao Cliente; Estratégia → 2 Estrategista; Análises → 23 Analista de
+  Dados; SEO → 13 Especialista em SEO; Redes Sociais → 7 Social Media;
+  Compras → 18 Gestor de Catálogo. "... e muito mais!" abre a aba
+  Salas dos agentes.
 - **Painel inferior com 4 quadros — só dados reais:** Desempenho (agentes
   trabalhando, tarefas abertas, mensagens, última resposta do gateway com
   modelo e tokens), Atividades recentes (o histórico do painel),
@@ -78,10 +77,11 @@ passar pela `dev`).
   intactos. Nenhuma chamada de rede nova, nenhuma chave no código.
 
 ### Arquivos que vão para o `main`
-- `index.html` — 2.124.674 bytes, SHA-256
-  `89ae74f126aaaa8c23c1142d7047b36b2a1cc370147b586ffbd58ddc4740b316`
-  (arquivo único: o mascote PV aprovado e a imagem oficial do PV BRIAN
-  vão embutidos como data URI).
+- `index.html` — 1.021.717 bytes, SHA-256
+  `1a5f3beb3b47d9731d191b9a88dea8496ffe515525eb84f78e8c57c2fc21ec09`
+  (arquivo único: só o mascote PV aprovado vai embutido como data URI —
+  a imagem oficial saiu do HTML exibido no Nível 2 e continua guardada
+  em `workspace/imagine_media/`).
   O `mascote-pv.png` desta pasta é só a cópia local de origem do mascote
   (cópia exata do aprovado, `pv-evolution/mascote-referencia-limpo.png`:
   verde, redondo e 3D, faixa preta na cabeça, PV preto no peito) e
@@ -98,22 +98,93 @@ passar pela `dev`).
    precisa de mais nada ao lado).
 2. Na primeira abertura, crie o código de acesso; depois teste
    fechar/reabrir (o painel pede o código).
-3. Confira o banner PV BRIAN, a imagem oficial do PV BRIAN logo abaixo
-   dele, o cérebro, os 10 provedores, o mascote, os
-   10 agentes do painel lateral e os 4 quadros inferiores.
+3. Confira o banner PV BRIAN, a réplica viva logo abaixo dele (o
+   cérebro pulsando no centro, os 11 provedores, o mascote, os
+   10 agentes do painel lateral e os 4 quadros inferiores) — a imagem
+   oficial não aparece mais.
 4. Pergunte numa sala qualquer pelo gateway e confira que o Desempenho
    passa a mostrar a última resposta com o modelo e os tokens, e que o
    cartão da sala passa a dizer "Respondeu pela internet".
 5. Em 390 px (celular), confira que não há rolagem horizontal e que os
    painéis empilham em 1 coluna.
 6. Testes automatizados (Chromium headless, gateway mockado, nunca o
-   real): `node tests/panel-direto-unit.js` — **22/22**;
-   `node tests/panel-direto-e2e.js` — **102/102, zero erros de JS no
+   real): `node tests/panel-direto-unit.js` — **33/33**;
+   `node tests/panel-direto-e2e.js` — **141/141, zero erros de JS no
    console** (42 do piloto direto + 37 do redesign PV BRIAN + 23 da
-   execução real de tarefas, incluindo o foco do botão Executar IA).
+   execução real de tarefas + 39 da réplica viva / Nível 2).
 7. Teste a execução real: crie uma tarefa em Tarefas (com detalhes, se
    quiser), avance até "Autorizada" e toque em "▶ Executar" — o resultado
    da IA aparece salvo no cartão, com modelo e tokens.
+
+## Réplica viva — Nível 2 (15/12/2026, só local, NÃO publicado)
+
+A imagem oficial com as 7 zonas de toque foi substituída por uma
+réplica VIVA em HTML/CSS, com o mesmo visual (neon verde + preto +
+dourado; lista à esquerda, cérebro no centro, lista à direita, 4
+painéis embaixo, mascote à esquerda). Nada foi publicado: o trabalho é
+só nesta cópia (`~/workspace/pv-mega-brain-redesign/index.html`); o
+`pv-mega-brain-repo/`, o site da loja, o gateway e o Supabase não foram
+tocados.
+
+### Por que parecia que a página recarregava (bug diagnosticado)
+Não existia nenhum `location.reload()` no arquivo — nada recarregava de
+verdade. O que o dono sentia no iPhone era a soma disto, tudo eliminado
+nesta versão:
+1. `goto()` trocava a seção inteira visível e zerava a rolagem
+   (`scrollTo({top:0})`) — a tela mudava de uma vez, igual a um reload.
+   Agora a réplica troca de aba com `goto(aba, true)` (sem zerar a
+   rolagem); as abas da lateral continuam como antes.
+2. A Visão geral tinha DUAS imagens gigantes embutidas (~2 MB): trocar
+   de seção forçava o Safari a redecodificar/repintar tudo ao voltar
+   (flash branco). A imagem oficial saiu do HTML exibido — o arquivo
+   `.webp` continua guardado em `workspace/imagine_media/` — e só o
+   mascote PNG (800 KB) continua embutido.
+3. O toque esperava 220 ms antes de agir e piscava 600 ms: parecia
+   morto, depois tudo mudava de uma vez. Agora a ação é imediata, sem
+   atraso.
+4. O toque no cérebro dava `.focus()` no campo de pergunta e o iOS
+   abria o teclado e rolava a viewport. Agora o foco só acontece no
+   desktop; no toque a sala abre e quem toca no campo é o dono.
+5. `scrollIntoView` na página longa deslizava a página para longe da
+   imagem. Removido — não existe mais no arquivo.
+6. O drawer não travava a rolagem do corpo: a página de baixo continuava
+   rolando. Agora `openRoom()` trava (`body.overflow = hidden`) e
+   `closeRoom()` destrava; em 390 px o drawer cobre toda a viewport.
+
+### O gesto cérebro → Olho de Deus (confirmado pelo dono)
+- **Toque simples no cérebro** (sem arrastar): abre a Sala 01, como
+  antes. No desktop o campo de pergunta fica em foco; no celular, não
+  (para não abrir o teclado sozinho).
+- **Arrastar o cérebro para o lado** (qualquer lado, ≥ 60 px horizontal,
+  movimento predominantemente horizontal): transição animada e o centro
+  vira o **Olho de Deus** — o globo — bem no meio. Dica discreta:
+  "Arraste o cérebro para o lado →".
+- **No globo:** arrastar gira ele (o "passeio"); gira devagar sozinho
+  quando parado. Um **passe rápido para o lado** (≥ 60 px em menos de
+  meio segundo) ou o botão **"← Voltar ao cérebro"** volta para o
+  cérebro.
+- O globo é desenhado em Canvas, autocontido, sem bibliotecas externas
+  e sem chamadas de rede — só a Terra em verde neon com o anel dourado
+  PV. **Nada inventado:** sem cidades, sem pontos de venda, sem
+  métricas falsas; a legenda diz só que é o Olho de Deus, a vista do
+  globo.
+- Em 390 px a réplica empilha verticalmente (cérebro primeiro, depois
+  as listas, depois os painéis), sem rolagem horizontal.
+
+### Como testar no celular
+1. Abra esta cópia do `index.html` no Safari do iPhone (é um arquivo
+   único; o portão de acesso pede o código criado neste navegador).
+2. Toque num provedor (ex.: Gemini) e veja o detalhe real; toque em
+   "Perguntar na Sala 01".
+3. Toque numa linha da direita (ex.: Gestor de Tráfego) e confira que
+   abre DIRETO a Sala 12.
+4. Toque no cérebro: abre a Sala 01 sem abrir o teclado. Arraste o
+   cérebro para o lado: vira o globo. Arraste o globo: ele gira. Passe
+   rápido para o lado ou toque em "← Voltar ao cérebro": volta o cérebro.
+5. Com uma sala aberta, confira que a página de baixo não rola e que só
+   a sala aparece em tela cheia; feche e confira que a rolagem volta.
+6. Role a página e toque em "... e muito mais!", "Ver Relatórios" ou
+   "Configurações": a aba muda mas a rolagem NÃO volta para o topo.
 
 ## Execução real de tarefas (15/12/2026, autorizado pelo proprietário — "Sim, constrói a execução real")
 
