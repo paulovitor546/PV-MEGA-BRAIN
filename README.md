@@ -111,15 +111,16 @@ passar pela `dev`).
 5. Em 390 px (celular), confira que não há rolagem horizontal e que os
    painéis empilham em 1 coluna.
 6. Testes automatizados (Chromium headless, gateway mockado, nunca o
-   real): `node tests/panel-direto-unit.js` — **37/37**;
-   `node tests/panel-direto-e2e.js` — **179/179, zero erros de JS no
+   real): `node tests/panel-direto-unit.js` — **42/42**;
+   `node tests/panel-direto-e2e.js` — **189/189, zero erros de JS no
    console** (42 do piloto direto + 37 do redesign PV BRIAN + 23 da
    execução real de tarefas + 39 da réplica viva / Nível 2 + 22 da
    imagem com toques: 7 zonas com os comandos reais, cérebro da imagem
    para o Olho de Deus e volta, 390 px + 16 do cérebro girando e do fim
    do "volta ao começo": giro do cérebro, vida na imagem, aba lateral e
    envio sem zerar a rolagem, fechar a sala voltando para o mesmo lugar,
-   390 px).
+   390 px + 10 do painel maior e do globo dentro do painel: main 1440px,
+   palco maior, globo contido no quadro, imagem borda a borda em 390 px).
 7. Teste a execução real: crie uma tarefa em Tarefas (com detalhes, se
    quiser), avance até "Autorizada" e toque em "▶ Executar" — o resultado
    da IA aparece salvo no cartão, com modelo e tokens.
@@ -210,6 +211,26 @@ nesta versão:
   numa sala não zera mais a rolagem; fechar uma sala volta para onde o
   dono estava.
 
+### Painel maior e Olho de Deus dentro do painel (15/12/2026, pedido do dono: "o painel tem que ficar maior" e o globo "dentro do painel, só gira pro lado")
+- **Painel maior:** no computador o `main` passou de 1240 px para
+  **1440 px** de largura máxima — o herói ocupa mais da largura. No
+  celular a Visão geral sai das margens do `main` e a **imagem vai de
+  borda a borda** (sem margem lateral, sem borda nas laterais, sem
+  rolagem horizontal em 390 px); o **Painel vivo fica mais largo**
+  (margem de só 10 px de cada lado) e o **palco central ficou maior**
+  (coluna central 1.5fr, cérebro com 520 px, globo com 560 px).
+- **Olho de Deus DENTRO do painel:** o globo mora **dentro do
+  `figure` da imagem** — ele não tem moldura própria, a moldura é o
+  próprio quadro da imagem. Ao arrastar o cérebro para o lado, só o
+  palco central troca (imagem ↔ globo), no mesmo lugar: a moldura, o
+  título e o resto do painel continuam visíveis ao redor. Antes o
+  globo trocava a imagem inteira por um cartão solto e parecia que
+  tinha saído do painel. Voltar (passe rápido ou botão "← Voltar")
+  traz a imagem de volta no mesmo lugar, dentro do mesmo quadro.
+- O gesto não mudou: só girar para o lado (qualquer lado, ≥ 60 px
+  horizontal). O globo continua igual (Terra verde neon com anel
+  dourado, Canvas, gira sozinho, arrastar gira).
+
 ### O gesto cérebro → Olho de Deus (confirmado pelo dono, agora no cérebro da imagem)
 - **Toque simples no cérebro da imagem** (sem arrastar): abre a Sala
   01, como antes. No desktop o campo de pergunta fica em foco; no
@@ -217,8 +238,10 @@ nesta versão:
 - **Arrastar o cérebro da imagem para o lado** (qualquer lado, ≥ 60 px
   horizontal, movimento predominantemente horizontal): transição
   animada e o centro vira o **Olho de Deus** — o globo — bem no meio,
-  no lugar da imagem. Dica discreta: "Arraste o cérebro para o lado →"
-  (no desktop, sobre a imagem; no celular, na legenda).
+  DENTRO do quadro da imagem: a moldura, o selo "Toque aqui" e o resto
+  do painel continuam lá; só o palco central troca. Dica discreta:
+  "Arraste o cérebro para o lado →" (no desktop, sobre a imagem; no
+  celular, na legenda).
 - **No globo:** arrastar gira ele (o "passeio"); gira devagar sozinho
   quando parado. Um **passe rápido para o lado** (≥ 60 px em menos de
   meio segundo) ou os botões **"← Voltar ao cérebro"** e **"← Voltar à
@@ -242,17 +265,18 @@ nesta versão:
    real; toque em "Perguntar na Sala 01".
 4. Toque numa linha da direita do Painel vivo (ex.: Gestor de Tráfego)
    e confira que abre DIRETO a Sala 12.
-5. Arraste o cérebro da imagem para o lado: vira o globo. Arraste o
-   globo: ele gira. Passe rápido para o lado ou toque em "← Voltar à
-   imagem": volta a imagem.
+5. Arraste o cérebro da imagem para o lado: vira o globo — DENTRO do
+   quadro da imagem, grande e centralizado, sem sair do painel. Arraste
+   o globo: ele gira. Passe rápido para o lado ou toque em "← Voltar à
+   imagem": volta a imagem, no mesmo lugar.
 6. Com uma sala aberta, confira que a página de baixo não rola e que só
    a sala aparece em tela cheia; feche e confira que a rolagem volta.
 7. Role a página e toque numa aba lateral, em "... e muito mais!",
    "Ver Relatórios" ou "Configurações": a aba muda mas a rolagem NÃO
    volta para o topo. Envie uma mensagem dentro de uma sala: ao fechar,
    a rolagem continua onde estava.
-8. Em 390 px, confira que a imagem ocupa a largura total, sem rolagem
-   horizontal.
+8. Em 390 px, confira que a imagem ocupa a largura total de borda a
+   borda, o Painel vivo está mais largo, sem rolagem horizontal.
 9. Olhe o cérebro do Painel vivo: ele gira sem parar (além de pulsar).
    Olhe o cérebro da imagem: dois anéis giram e um brilho verde pulsa
    sobre ele.
