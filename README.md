@@ -66,8 +66,8 @@ passar pela `dev`).
   intactos. Nenhuma chamada de rede nova, nenhuma chave no código.
 
 ### Arquivos que vão para o `main`
-- `index.html` — 2.113.289 bytes, SHA-256
-  `c59562606841ebfeb3c1f06087b77c415334d728e6eca65826f670d98b94abc9`
+- `index.html` — 2.124.674 bytes, SHA-256
+  `89ae74f126aaaa8c23c1142d7047b36b2a1cc370147b586ffbd58ddc4740b316`
   (arquivo único: o mascote PV aprovado e a imagem oficial do PV BRIAN
   vão embutidos como data URI).
   O `mascote-pv.png` desta pasta é só a cópia local de origem do mascote
@@ -95,9 +95,87 @@ passar pela `dev`).
 5. Em 390 px (celular), confira que não há rolagem horizontal e que os
    painéis empilham em 1 coluna.
 6. Testes automatizados (Chromium headless, gateway mockado, nunca o
-   real): `node tests/panel-direto-unit.js` — **16/16**;
-   `node tests/panel-direto-e2e.js` — **79/79, zero erros de JS no
-   console** (42 do piloto direto + 37 do redesign PV BRIAN).
+   real): `node tests/panel-direto-unit.js` — **22/22**;
+   `node tests/panel-direto-e2e.js` — **102/102, zero erros de JS no
+   console** (42 do piloto direto + 37 do redesign PV BRIAN + 23 da
+   execução real de tarefas, incluindo o foco do botão Executar IA).
+7. Teste a execução real: crie uma tarefa em Tarefas (com detalhes, se
+   quiser), avance até "Autorizada" e toque em "▶ Executar" — o resultado
+   da IA aparece salvo no cartão, com modelo e tokens.
+
+## Execução real de tarefas (15/12/2026, autorizado pelo proprietário — "Sim, constrói a execução real")
+
+Antes, os agentes só respondiam perguntas nas salas: avançar uma tarefa
+para "Executada e comprovada" era um registro manual, sem execução de
+verdade. Agora a tarefa executa de verdade pelo gateway.
+
+### Como funciona
+1. Crie a tarefa em **Tarefas** (título + detalhes opcionais + agente
+   responsável). Ela começa em "Consulta", sem botão de executar.
+2. Avance pelos 6 estados com o botão "Avançar" (Consulta → Sugestão →
+   Simulação → Aguardando aprovação → Autorizada). A passagem para
+   "Autorizada" pede a confirmação dele, como antes.
+3. Em **"Autorizada"** aparece o botão **"▶ Executar"** no cartão da
+   tarefa — no quadro e dentro da sala do agente. Só o dono toca; nunca
+   é automático, nunca ao abrir a sala ou o painel, e só existe nessa
+   tarefa e nesse estado.
+4. Ao tocar, o painel chama o **mesmo gateway das salas** (mesma URL,
+   sem login, `gwDoAsk`): agente N da tarefa, mensagem = título +
+   detalhes + nome/função do agente, histórico = os últimos 10 turnos da
+   memória daquele agente. Enquanto executa, o botão mostra
+   "Executando…" e fica travado.
+5. A resposta **real** da IA é salva **dentro da tarefa**
+   (`t.execucao`: resposta, modelo, tokens de entrada/saída/total, aviso
+   e data) e a tarefa avança para **"Executada e comprovada"** exibindo
+   o resultado no cartão — nunca um avanço vazio. O resultado também
+   entra na memória do agente (mensagem) e no histórico ("Tarefa
+   executada pelo gateway"). Tudo é salvo no armazenamento local e viaja
+   no backup (resultado inválido no backup volta sem prova e a tarefa
+   precisa executar de novo).
+6. **Se o gateway falhar** (teto do dia, provedor fora, timeout), a
+   tarefa **não avança**: fica em "Autorizada", o erro aparece no cartão
+   em linguagem simples ("A execução falhou e a tarefa não avançou…") e
+   o botão continua lá para tentar de novo. Nada é inventado.
+
+### O que a execução faz — e o que ela NÃO faz
+- **Faz:** só entregáveis de conteúdo — texto, plano, análise, legenda,
+  ideia, roteiro — o que a IA produzir e ficar salvo no painel como
+  prova, com modelo e tokens visíveis.
+- **Não faz:** nenhuma ação externa. Não posta, não muda a loja, não
+  manda mensagem, não mexe em banco, não conecta nada novo. Nenhum
+  provedor novo, nenhuma chave nova, nenhuma mudança no Supabase ou no
+  gateway, R$ 0.
+- **A máquina de 6 estados e o fluxo de aprovação continuam intactos:**
+  nada executa sem passar por "Autorizada" e sem o dono tocar em
+  "Executar". O avanço manual para "Executada e comprovada" continua
+  existindo só como registro de algo que ele executou fora do painel.
+- **Limites honestos:** a execução consome o teto diário do gateway
+  (50 chamadas/dia, compartilhado com as perguntas nas salas); se o
+  Gemini estiver lento, o Groq responde como reserva (mesma ordem das
+  salas); a resposta é só texto — a IA não abre, não edita e não publica
+  nada fora do painel; e o resultado depende da IA responder naquele
+  momento (se o gateway falhar, é só tentar de novo).
+
+### Controle rápido — conferido (15/12/2026)
+- **Executar IA** abre a Sala 01 com o campo de pergunta em foco.
+- **Ver Relatórios** abre o Histórico.
+- **Configurações** abre Memória & backup.
+Os três foram verificados nos testes E2E (o foco do campo de pergunta
+também é checado).
+
+### Testes da execução (locais, 15/12/2026)
+- `node tests/panel-direto-unit.js` — **22/22** (16 do piloto + 6 novos:
+  só "Autorizada" executa; prompt com título/descrição/agente dentro de
+  2.000 caracteres mesmo com descrição gigante; prova com modelo/tokens;
+  validação do resultado salvo).
+- `node tests/panel-direto-e2e.js` — **102/102, zero erros de JS**
+  (79 anteriores + 23 novos: tarefa sem botão antes de autorizar;
+  avanço pela interface até "Autorizada"; execução com 1 chamada ao
+  gateway com o agente e a mensagem certos; resultado salvo com modelo
+  e tokens; falha 429 sem avançar, sem inventar resposta e com o botão
+  para tentar de novo; resultado e erro visíveis dentro da sala; quadro
+  em 390 px sem rolagem horizontal).
+- `node --check` no bloco `<script>` extraído do `index.html` — SYNTAX OK.
 
 ## Agentes
 
@@ -263,15 +341,18 @@ o mesmo padrão.
   publicar o painel novo — só com ordem expressa do proprietário.
 
 ### Testes (locais, 15/12/2026)
-- `node tests/panel-direto-unit.js` — **16/16 passaram**.
+- `node tests/panel-direto-unit.js` — **22/22 passaram** (16 do piloto +
+  6 da execução real de tarefas).
 - `node tests/panel-direto-e2e.js` (Chromium headless, gateway mockado,
-  nunca o real) — **79/79 passaram, zero erros de JS no console**.
+  nunca o real) — **102/102 passaram, zero erros de JS no console**.
   Cobertura: Sala 01 idêntica; salas 2, 15 e 30 com o agente certo no
   payload e o histórico da memória daquele agente; abrir sala sem
   perguntar = zero chamadas; erros 429/500 sem inventar resposta; mais
   37 checagens do redesign PV BRIAN (banner, provedores, mascote,
   cérebro, painéis inferiores, textos corrigidos, botões de controle,
-  status real da sala e responsivo em 390 px).
+  status real da sala e responsivo em 390 px); mais 23 da execução real
+  (criar → avançar até Autorizada → Executar → resultado salvo com
+  modelo e tokens; falha sem avançar; 390 px no quadro de tarefas).
 - `node --check` no bloco `<script>` extraído do `index.html` — SYNTAX OK.
 
 ## Regras do projeto

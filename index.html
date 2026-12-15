@@ -121,6 +121,14 @@
     background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
   .aprovacao.aprov-wait{background:var(--amber-soft);color:var(--amber);border-color:transparent}
   .aprovacao.aprov-ok{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+  /* ---------- Execução real de tarefa (15/12/2026) ---------- */
+  .exec-result{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap;
+    max-height:260px;overflow:auto}
+  .exec-result .exec-meta{display:block;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px}
+  .exec-error{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--amber);
+    border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.5;overflow-wrap:anywhere;color:var(--amber)}
+  .btn[disabled]{opacity:.55;cursor:wait}
   .status{font-size:12px;font-weight:700;color:var(--amber)}
   .empty{border:1.5px dashed var(--line);border-radius:18px;padding:34px;text-align:center;color:var(--muted)}
   /* ---------- Forms / buttons ---------- */
@@ -665,6 +673,8 @@
         <div class="form-grid" style="margin-top:14px">
           <div class="field"><label for="task-title">O que precisa ser feito</label>
             <input id="task-title" placeholder="Ex.: Levantar os 10 produtos mais vendidos do mês" required></div>
+          <div class="field"><label for="task-descricao">Detalhes (opcional)</label>
+            <textarea id="task-descricao" rows="2" placeholder="Ex.: o que a entrega precisa conter, para quem é, em que formato"></textarea></div>
           <div class="field"><label for="task-agent">Agente responsável</label><select id="task-agent"></select></div>
           <div class="field"><label for="task-prio">Prioridade</label>
             <select id="task-prio"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
@@ -673,7 +683,7 @@
       </form>
       <div class="card" style="margin-bottom:18px">
         <h2>Fluxo de aprovação — Etapa 2B</h2>
-        <p>Cada tarefa percorre os 6 estados, um por vez, sem pular: <b>Consulta → Sugestão → Simulação → Aguardando aprovação → Autorizada → Executada e comprovada</b>. O botão “Avançar” aparece no cartão da tarefa; as duas últimas passagens pedem a sua confirmação. Nada é executado sem passar por “Autorizada”, e “Executada e comprovada” só depois de a ação ter sido executada e comprovada por você. Em modo simulado, os avanços são manuais e cada um fica registrado no histórico.</p>
+        <p>Cada tarefa percorre os 6 estados, um por vez, sem pular: <b>Consulta → Sugestão → Simulação → Aguardando aprovação → Autorizada → Executada e comprovada</b>. O botão “Avançar” aparece no cartão da tarefa; as duas últimas passagens pedem a sua confirmação. Nada é executado sem passar por “Autorizada”. Quando a tarefa está “Autorizada”, aparece o botão “▶ Executar”: só você toca, nunca é automático, e o agente executa de verdade pelo gateway — a resposta real da IA fica salva dentro da tarefa como prova, com modelo e tokens, e a tarefa avança para “Executada e comprovada”. Se o gateway falhar, a tarefa não avança e o erro aparece no cartão, sem inventar resultado. A execução só entrega conteúdo (texto, plano, análise, legenda, ideia, roteiro): nunca posta, muda a loja, manda mensagem ou mexe em banco. O avanço manual para “Executada e comprovada” continua existindo só como registro de algo que você executou fora do painel.</p>
       </div>
       <div class="board" id="board"></div>
     </section>
@@ -1450,6 +1460,13 @@ function applyState(data){
       col:COLS.some(function(c){return c[0]===t.col;})?t.col:"fazer",
       /* Etapa 2B (F1): backups antigos não têm o campo — começam em "Consulta" (0). */
       aprovacao:aprovacaoValida(Number(t.aprovacao))?Number(t.aprovacao):0,
+      /* Execução real (15/12/2026): a descrição e o resultado salvo viajam
+         no backup; resultado inválido volta nulo e a tarefa precisa
+         executar de novo — nunca se inventa prova. */
+      descricao:cleanStr(t.descricao,1000),
+      execucao:execLimpaExecucao(t.execucao),
+      execucaoErro:(t.execucaoErro && typeof t.execucaoErro==="object" && typeof t.execucaoErro.erro==="string")
+        ? { erro:t.execucaoErro.erro.slice(0,500), em:typeof t.execucaoErro.em==="string"?t.execucaoErro.em.slice(0,40):"" } : null,
       createdAt:validDate(t.createdAt)?t.createdAt:nowISO(),
       updatedAt:validDate(t.updatedAt)?t.updatedAt:nowISO() };
   });
@@ -1867,9 +1884,15 @@ function renderDrawerMemory(){
     ? mine.map(function(t){
         return '<div class="task"><b>'+esc(t.title)+'</b><div class="meta">'+colName(t.col)+
           ' · Prioridade '+t.prio+'<br><span class="aprovacao '+aprovacaoClasse(t.aprovacao)+'">'+
-          'Aprovação: '+esc(aprovacaoNome(t.aprovacao))+'</span></div></div>';
+          'Aprovação: '+esc(aprovacaoNome(t.aprovacao))+'</span></div>'+
+          (t.descricao?'<div class="meta">'+esc(t.descricao)+'</div>':'')+
+          execResultHTML(t)+
+          '<div class="task-actions">'+
+          (execPodeExecutar(t)?'<button class="btn small primary" data-exec="'+t.id+'"'+(execRunningTaskId===t.id?' disabled':'')+'>'+(execRunningTaskId===t.id?'Executando…':'▶ Executar')+'</button>':"")+
+          '</div></div>';
       }).join("")
     : '<p class="note">Nenhuma tarefa nesta sala ainda. Crie uma na área de Tarefas.</p>';
+  bindExecButtons(document.getElementById("d-tasks"));
 }
 function openRoom(id){
   var a=agentById(id); openAgentId=id;
@@ -2698,6 +2721,54 @@ function gwDoAsk(payload, fetchImpl, timeoutMs){
     return {ok:false, status:0, data:null};
   });
 }
+/* ================= Execução real de tarefa — funções puras =================
+   Só entregáveis de conteúdo: a tarefa autorizada vira uma pergunta ao
+   gateway (o mesmo gwDoAsk das salas) e a resposta real da IA é salva
+   DENTRO da tarefa como prova, com modelo e tokens. Nenhuma ação externa.
+   execPodeExecutar: só tarefa em "Autorizada" (índice 4 de
+   APROVACAO_ESTADOS) pode executar — nada automático, nada sem o dono
+   tocar em "Executar". execBuildPrompt: título + descrição + agente,
+   sempre dentro do limite de 2.000 caracteres do gateway (corta a
+   descrição primeiro; se ainda passar, corta o título). */
+function execPodeExecutar(t){
+  return !!t && (typeof t.aprovacao==="number" ? t.aprovacao : 0) === 4;
+}
+function execBuildPrompt(t, agent){
+  var title = String((t && t.title) || "").trim();
+  var desc = String((t && t.descricao) || "").trim();
+  var name = agent && agent.name ? String(agent.name) : "o agente responsável";
+  var role = agent && agent.desc ? String(agent.desc) : "";
+  var head = "Execute esta tarefa e entregue o resultado completo como texto, pronto para usar.\nTarefa: ";
+  var tail = "\nAgente responsável: " + name + (role ? " — " + role : "") + ".";
+  var msg = head + title + (desc ? "\nDetalhes: " + desc : "") + tail;
+  if(msg.length <= GW_MAX_MENSAGEM) return msg;
+  /* Corta a descrição primeiro; se ainda passar, corta o título. */
+  var room = GW_MAX_MENSAGEM - head.length - tail.length;
+  if(room < 0) room = 0;
+  var body = title + (desc ? "\nDetalhes: " + desc : "");
+  if(body.length > room) body = body.slice(0, room);
+  return head + body + tail;
+}
+function execBuildExecucao(parsed, iso){
+  if(!parsed) return null;
+  return { resposta: parsed.resposta, modelo: parsed.modelo,
+    uso: { entrada: parsed.uso.entrada, saida: parsed.uso.saida, total: parsed.uso.total },
+    aviso: parsed.aviso || "", executadoEm: iso || "" };
+}
+function execLimpaExecucao(v){
+  /* Valida o resultado salvo numa tarefa (backup/restauração): sem ele,
+     a tarefa volta sem prova e precisa executar de novo. */
+  if(!v || typeof v !== "object") return null;
+  var r = typeof v.resposta === "string" ? v.resposta.slice(0, 20000) : "";
+  if(!r.trim()) return null;
+  var u = (v.uso && typeof v.uso === "object") ? v.uso : {};
+  function num(x){ return typeof x === "number" && isFinite(x) ? x : 0; }
+  return { resposta: r,
+    modelo: typeof v.modelo === "string" ? v.modelo.slice(0, 100) : "gateway",
+    uso: { entrada: num(u.entrada), saida: num(u.saida), total: num(u.total) || (num(u.entrada) + num(u.saida)) },
+    aviso: typeof v.aviso === "string" ? v.aviso.slice(0, 500) : "",
+    executadoEm: typeof v.executadoEm === "string" ? v.executadoEm.slice(0, 40) : "" };
+}
 /* __GW_PURE_END__ */
 
 var gwGenerating = false;
@@ -2883,7 +2954,7 @@ function avancarAprovacao(t){
   if(para==="Autorizada"){
     openModal({
       title:"Autorizar esta ação?",
-      bodyHTML:"<p>“"+esc(t.title)+"” vai de “Aguardando aprovação” para <b>Autorizada</b>. Autorizar significa que você aprovou a ação — em modo simulado, nada é executado automaticamente; a execução continua dependendo de você.</p>",
+      bodyHTML:"<p>“"+esc(t.title)+"” vai de “Aguardando aprovação” para <b>Autorizada</b>. Autorizar significa que você aprovou a ação — nada é executado sozinho: depois de autorizar, toque em “▶ Executar” no cartão da tarefa para o agente executar de verdade pelo gateway.</p>",
       okLabel:"Autorizar",
       onOk:confirmar
     });
@@ -2892,13 +2963,126 @@ function avancarAprovacao(t){
   if(para==="Executada e comprovada"){
     openModal({
       title:"Confirmar execução e comprovação?",
-      bodyHTML:"<p>“"+esc(t.title)+"” vai de “Autorizada” para <b>Executada e comprovada</b>. Confirme só se a ação foi executada e comprovada por você — em modo simulado, esta confirmação é o seu registro manual de que foi feito e conferido.</p>",
+      bodyHTML:"<p>“"+esc(t.title)+"” vai de “Autorizada” para <b>Executada e comprovada</b>. Confirme só se a ação foi executada e comprovada por você fora do painel. Para executar pela IA aqui dentro, use o botão “▶ Executar” da tarefa autorizada — o resultado real fica salvo no cartão. Esta confirmação é só o seu registro manual.</p>",
       okLabel:"Confirmar executada e comprovada",
       onOk:confirmar
     });
     return;
   }
   confirmar();
+}
+
+/* ================= Execução real de tarefa (15/12/2026) =================
+   Autorização do proprietário ("Sim, constrói a execução real"): quando
+   uma tarefa está "Autorizada" (índice 4), o botão "▶ Executar" aparece
+   no cartão dela — no quadro e dentro da sala. Só o dono toca, nunca
+   automático, nunca ao abrir a sala ou o painel. Ao tocar, o painel
+   chama o MESMO gateway das salas (gwDoAsk, mesma URL, sem login, agente
+   da tarefa, mensagem = título + descrição + agente, histórico = memória
+   daquele agente) e salva a resposta REAL da IA dentro da tarefa
+   (t.execucao: resposta, modelo, tokens, aviso, data). Só então a tarefa
+   avança para "Executada e comprovada" (índice 5), exibindo o resultado
+   real — nunca um avanço vazio. Se o gateway falhar, a tarefa NÃO avança:
+   o erro fica salvo em t.execucaoErro e aparece no cartão, sem inventar
+   resultado. ESCOPO: só entregáveis de conteúdo (texto, plano, análise,
+   legenda, ideia, roteiro) que a IA produzir e que ficam salvos no painel
+   como prova. NENHUMA ação externa: nada de postar, mudar a loja, mandar
+   mensagem, mexer em banco ou conectar nada novo. Nenhum provedor novo,
+   nenhuma chave nova, nenhuma mudança no Supabase ou no gateway, R$ 0.
+   A máquina de 6 estados continua intacta: nada executa sem passar por
+   "Autorizada" e sem o dono tocar em "Executar". O avanço manual para
+   "Executada e comprovada" continua existindo só como registro de algo
+   que o dono executou fora do painel. */
+var execRunningTaskId = 0; /* tarefa em execução no momento (0 = nenhuma) */
+
+function execResultHTML(t){
+  if(!t) return "";
+  var html = "";
+  if(t.execucao){
+    var u = t.execucao.uso || {entrada:0, saida:0, total:0};
+    html += '<div class="exec-result"><span class="exec-meta">Resultado da execução · '+
+      esc(t.execucao.modelo || "gateway")+' · tokens: entrada '+u.entrada+' · saída '+u.saida+
+      ' · total '+u.total+(t.execucao.executadoEm ? ' · '+esc(fmtDate(t.execucao.executadoEm)) : '')+
+      '</span>'+esc(t.execucao.resposta)+
+      (t.execucao.aviso ? '\n\nAviso: '+esc(t.execucao.aviso) : '')+'</div>';
+  }
+  if(t.execucaoErro && aprovacaoValida(t.aprovacao) && t.aprovacao===4){
+    html += '<div class="exec-error"><b>A execução falhou e a tarefa não avançou.</b> '+
+      esc(t.execucaoErro.erro)+' Tente de novo quando quiser — nada foi inventado.</div>';
+  }
+  return html;
+}
+
+function bindExecButtons(scope){
+  (scope||document).querySelectorAll("[data-exec]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=tasks.filter(function(x){return x.id===Number(b.dataset.exec);})[0];
+      if(t) executarTarefa(t);
+    });
+  });
+}
+
+function execFalha(t, msg){
+  t.execucaoErro = {erro: msg, em: nowISO()};
+  t.updatedAt = nowISO();
+  logHistory("Execução falhou — tarefa continua Autorizada",
+    "“"+t.title+"” não avançou: "+String(msg).slice(0,300),
+    "tarefa", [t.agent]);
+  renderBoard(); renderRooms(); renderMemory();
+  if(openAgentId) renderDrawerMemory();
+  toast("A execução falhou e a tarefa não avançou. "+msg);
+}
+
+function executarTarefa(t, fetchImpl){
+  if(!t) return;
+  if(!execPodeExecutar(t)){
+    toast("Só tarefas “Autorizadas” podem ser executadas. Avance a tarefa até “Autorizada” primeiro.");
+    return;
+  }
+  if(execRunningTaskId){
+    toast("Já há uma execução em andamento. Aguarde terminar.");
+    return;
+  }
+  if(typeof gwGenerating!=="undefined" && gwGenerating){
+    toast("Há uma pergunta ao gateway em andamento. Aguarde terminar e toque em Executar de novo.");
+    return;
+  }
+  var agent = agentById(t.agent);
+  var prompt = execBuildPrompt(t, agent);
+  var valid = gwValidateMensagem(prompt);
+  if(!valid.ok){
+    execFalha(t, valid.erro);
+    return;
+  }
+  execRunningTaskId = t.id;
+  t.execucaoErro = null;
+  renderBoard(); renderRooms(); renderMemory();
+  if(openAgentId) renderDrawerMemory();
+  var historico = gwBuildHistory(agentMemory(t.agent).messages, valid.value, t.agent);
+  var payload = gwBuildPayload(valid.value, historico, t.agent);
+  gwDoAsk(payload, fetchImpl || window.fetch.bind(window)).then(function(res){
+    execRunningTaskId = 0;
+    if(res.ok){
+      var parsed = gwParseReply(res.data);
+      if(!parsed){
+        execFalha(t, "A resposta do gateway veio incompleta. Nada foi inventado: a tarefa continua “Autorizada” e você pode tocar em Executar de novo.");
+        return;
+      }
+      t.execucao = execBuildExecucao(parsed, nowISO());
+      t.execucaoErro = null;
+      t.aprovacao = 5; /* Executada e comprovada — com o resultado real salvo */
+      t.updatedAt = nowISO();
+      var state = "Resultado da execução da tarefa “"+t.title+"” ("+parsed.modelo+") · entrada "+parsed.uso.entrada+" · saída "+parsed.uso.saida+" · total "+parsed.uso.total+" tokens · salvo na tarefa";
+      addMessage(t.agent, 0, parsed.resposta, state, "Tarefa executada: “"+t.title+"”. Resultado salvo no cartão.");
+      logHistory("Tarefa executada pelo gateway",
+        "“"+t.title+"” ("+(agent?agent.name:"Agente "+t.agent)+") foi executada de verdade pelo gateway ("+parsed.modelo+" · "+parsed.uso.total+" tokens) e avançou para “Executada e comprovada”, com o resultado salvo na tarefa.",
+        "tarefa", [t.agent]);
+      renderBoard(); renderRooms(); renderMemory();
+      if(openAgentId) renderDrawerMemory();
+    } else {
+      execFalha(t, gwErrorMessage(res.status, res.data, agent ? {id: agent.id, nome: agent.name} : null));
+    }
+  });
 }
 
 /* ================= Tarefas ================= */
@@ -2917,7 +3101,10 @@ function renderBoard(){
         '<span class="prio '+t.prio+'">Prioridade '+t.prio+'</span> '+
         '<span class="aprovacao '+aprovacaoClasse(t.aprovacao)+'">Aprovação: '+esc(aprovacaoNome(t.aprovacao))+'</span><br>'+
         'Atualizada em '+fmtDate(t.updatedAt)+'</div>'+
+        (t.descricao?'<div class="meta">'+esc(t.descricao)+'</div>':'')+
+        execResultHTML(t)+
         '<div class="task-actions">'+
+        (execPodeExecutar(t)?'<button class="btn small primary" data-exec="'+t.id+'"'+(execRunningTaskId===t.id?' disabled':'')+'>'+(execRunningTaskId===t.id?'Executando…':'▶ Executar')+'</button>':"")+
         (prox!==null?'<button class="btn small" data-aprov="'+t.id+'">Avançar: '+esc(APROVACAO_ESTADOS[prox])+' →</button>':"")+
         (prev?'<button class="btn small" data-move="'+t.id+'" data-to="'+prev[0]+'">← '+prev[1]+'</button>':"")+
         (next?'<button class="btn small" data-move="'+t.id+'" data-to="'+next[0]+'">'+next[1]+' →</button>':"")+
@@ -2933,6 +3120,7 @@ function renderBoard(){
       if(t) avancarAprovacao(t);
     });
   });
+  bindExecButtons(document.getElementById("board"));
   document.querySelectorAll("[data-move]").forEach(function(b){
     b.addEventListener("click",function(){
       var t=tasks.filter(function(x){return x.id===Number(b.dataset.move);})[0];
@@ -2975,11 +3163,13 @@ document.getElementById("task-form").addEventListener("submit",function(e){
   var agentId=Number(document.getElementById("task-agent").value);
   tasks.unshift({id:nextTaskId++,title:title,agent:agentId,
     prio:document.getElementById("task-prio").value,col:"fazer",
+    descricao:document.getElementById("task-descricao").value.trim(),
     aprovacao:0,createdAt:nowISO(),updatedAt:nowISO()});
   logHistory("Tarefa criada","“"+title+"” atribuída a "+agentById(agentId).name+" (Sala "+agentId+").",
     "tarefa",[agentId]);
   toast("Tarefa adicionada e salva na memória.");
   document.getElementById("task-title").value="";
+  document.getElementById("task-descricao").value="";
   renderBoard(); renderRooms(); renderMemory();
 });
 
