@@ -711,6 +711,37 @@
     <div class="ai-reply" id="ai-reply" aria-live="polite" hidden></div>
   </section>
 
+  <!-- Piloto gateway (Etapa 2C): aparece somente na Sala 01 -->
+  <section class="ai-panel" id="d-gw-panel" hidden aria-label="IA pela internet (gateway) do Diretor Geral">
+    <h3>IA pela internet — piloto (gateway)</h3>
+    <div class="status-line" style="margin-top:0">
+      <span class="ai-status" id="gw-status" role="status">● Sem sessão</span>
+      <span class="badge" id="gw-model-badge">Gemini 3.8 Flash · gateway</span>
+    </div>
+    <p class="note" style="margin-top:12px">A pergunta vai ao gateway no Supabase e volta com a resposta do Gemini, sem a chave sair do servidor. Só a Sala 01 usa o gateway; as outras 29 salas continuam simuladas. A resposta fica salva na memória do Diretor Geral, com o uso de tokens visível.</p>
+    <form id="gw-login-form">
+      <div class="field"><label for="gw-email">E-mail da conta Supabase</label>
+        <input id="gw-email" type="email" autocomplete="username" placeholder="seu e-mail" required></div>
+      <div class="field"><label for="gw-pass">Senha</label>
+        <input id="gw-pass" type="password" autocomplete="current-password" placeholder="sua senha" required></div>
+      <button class="btn primary" id="gw-login-btn" type="submit" style="width:100%">Entrar</button>
+      <p class="note" style="margin-top:10px">A sessão fica guardada só neste navegador. A senha nunca é salva no painel nem enviada a nenhum lugar além do login do Supabase.</p>
+    </form>
+    <div id="gw-session" hidden>
+      <p class="note" id="gw-session-text"></p>
+      <div class="ai-actions"><button class="btn" id="gw-logout-btn" type="button">Sair da conta</button></div>
+    </div>
+    <form id="gw-ask-form" style="margin-top:18px" hidden>
+      <div class="field"><label for="gw-ask-text">Perguntar ao Diretor Geral (IA pela internet)</label>
+        <textarea id="gw-ask-text" placeholder="Ex.: Resuma minhas tarefas abertas e sugira a próxima ação." required></textarea></div>
+      <button class="btn primary" id="gw-ask-btn" type="submit" style="width:100%">Perguntar ao Diretor Geral</button>
+      <p class="note" style="margin-top:10px">A pergunta e a resposta ficam salvas na memória do Diretor Geral e na caixa de mensagens. Em qualquer erro, a sala volta ao modo simulado com aviso — nenhuma resposta é inventada.</p>
+    </form>
+    <p class="note" id="gw-need-login" style="margin-top:12px">Para perguntar, entre com sua conta do Supabase acima.</p>
+    <div class="ai-error" id="gw-error" role="alert" hidden></div>
+    <div class="ai-reply" id="gw-reply" aria-live="polite" hidden></div>
+  </section>
+
   <h3>Permissões deste agente</h3>
   <div id="d-perms"></div>
 
@@ -1646,6 +1677,7 @@ function openRoom(id){
   var d=document.getElementById("d-perms");
   d.innerHTML=permRowsHTML(a); bindPermSwitches(d);
   renderAiPanel();
+  gwRenderPanel(); gwInitGateway();
   renderDrawerMemory();
   document.getElementById("drawer").classList.add("open");
   document.getElementById("drawer").setAttribute("aria-hidden","false");
@@ -2337,6 +2369,329 @@ document.getElementById("ai-ask-form").addEventListener("submit",function(e){
   if(!text || aiGenerating || aiState==="loading") return;
   document.getElementById("ai-ask-text").value="";
   askDiretorGeral(text);
+});
+
+/* ================= Piloto gateway (Sala 01) — Etapa 2C =================
+   A pergunta do dono vai ao gateway (Edge Function megabrain-gateway) e
+   a resposta volta para a Sala 01, com o uso de tokens visível. SOMENTE
+   a Sala 01 chama o gateway; as outras 29 salas continuam 100% simuladas
+   e nenhum outro código deste painel faz chamada ao gateway.
+   Login via Supabase Auth (e-mail + senha), sessão guardada só neste
+   navegador pela biblioteca do Supabase. A chave anônima (publishable)
+   abaixo é pública — é a mesma do site v100 — e serve só para o login.
+   A chave da IA NÃO existe neste arquivo: vive só como segredo no
+   servidor e nunca é escrita em código, comentário, teste ou relatório.
+   Em qualquer erro do gateway, a sala volta ao modo simulado com aviso
+   honesto — nenhuma resposta é inventada. */
+
+/* __GW_PURE_START__ — funções puras do gateway (sem DOM), testáveis em Node. */
+var GW_URL = "https://hydfoukiyabvodgohteg.supabase.co";
+var GW_FUNCTION_URL = GW_URL + "/functions/v1/megabrain-gateway";
+var GW_ANON_KEY = "sb_publishable_zfEWPZ4OQ9_T8sA0KZ3lcg_TU225IcY";
+var GW_SUPABASE_JS_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+var GW_MAX_MENSAGEM = 2000;
+var GW_MAX_HISTORICO = 10;
+var GW_MAX_HISTORICO_TEXT = 2000;
+var GW_TIMEOUT_MS = 45000;
+
+function gwValidateMensagem(text){
+  var t = String(text == null ? "" : text).trim();
+  if(!t) return {ok:false, erro:"Escreva uma pergunta antes de enviar."};
+  if(t.length > GW_MAX_MENSAGEM) return {ok:false, erro:"A pergunta tem "+t.length+" caracteres e o limite é 2.000. Encurte a pergunta e tente de novo."};
+  return {ok:true, value:t};
+}
+
+function gwBuildHistory(messages, currentText){
+  var list = (messages||[]).filter(function(m){
+    return m && ((m.fromId===0 && m.toId===1) || (m.fromId===1 && m.toId===0));
+  });
+  list.reverse(); /* as mensagens chegam da mais recente para a mais antiga */
+  var out = [];
+  var skipped = false;
+  for(var i=0;i<list.length;i++){
+    var m = list[i];
+    var texto = String(m.text == null ? "" : m.text).slice(0, GW_MAX_HISTORICO_TEXT);
+    if(!texto.trim()) continue;
+    if(!skipped && m.fromId===0 && String(m.text)===currentText){ skipped = true; continue; }
+    out.push({papel: m.fromId===0 ? "usuario" : "agente", texto: texto});
+  }
+  if(out.length > GW_MAX_HISTORICO) out = out.slice(out.length - GW_MAX_HISTORICO);
+  return out;
+}
+
+function gwBuildPayload(mensagem, historico){
+  return {agente: 1, mensagem: mensagem, historico: historico || []};
+}
+
+function gwErrorMessage(status, data){
+  var detalhe = (data && typeof data.erro === "string" && data.erro) ? " ("+data.erro.slice(0,160)+")" : "";
+  if(status===400) return "O gateway recusou a pergunta"+detalhe+". Nada foi enviado à IA.";
+  if(status===401) return "Sua sessão expirou ou não é válida. Entre de novo com sua conta e tente outra vez.";
+  if(status===403) return "O gateway recusou o acesso. Só a Sala 01 usa o piloto, e só a conta administradora pode perguntar.";
+  if(status===429) return "O limite de perguntas do dia foi atingido. Tente de novo amanhã.";
+  if(status===500) return "O gateway não está configurado no servidor (falta a chave da IA). O Diretor Geral continua no modo simulado.";
+  if(status===502) return "O provedor de IA não respondeu. Tente de novo em alguns instantes.";
+  if(status===504) return "A IA demorou demais para responder. Tente de novo.";
+  if(!status) return "Sem conexão com o gateway. Verifique a internet e tente de novo.";
+  return "O gateway respondeu com um erro (HTTP "+status+"). Tente de novo.";
+}
+
+function gwParseReply(data){
+  if(!data || typeof data !== "object") return null;
+  var texto = typeof data.resposta === "string" ? data.resposta.trim() : "";
+  if(!texto) return null;
+  var uso = (data.uso && typeof data.uso === "object") ? data.uso : {};
+  function num(v){ return typeof v === "number" && isFinite(v) ? v : 0; }
+  var entrada = num(uso.entrada), saida = num(uso.saida);
+  var total = num(uso.total) || (entrada + saida);
+  return {
+    resposta: texto,
+    modelo: typeof data.modelo === "string" && data.modelo ? data.modelo : "gemini-3.8-flash",
+    uso: {entrada: entrada, saida: saida, total: total},
+    aviso: typeof data.aviso === "string" ? data.aviso : ""
+  };
+}
+
+function gwDoAsk(jwt, payload, fetchImpl, timeoutMs){
+  var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = null;
+  if(controller) timer = setTimeout(function(){ controller.abort(); }, timeoutMs || GW_TIMEOUT_MS);
+  var options = {
+    method: "POST",
+    headers: {"Content-Type":"application/json", "apikey": GW_ANON_KEY, "Authorization": "Bearer "+jwt},
+    body: JSON.stringify(payload)
+  };
+  if(controller) options.signal = controller.signal;
+  return Promise.resolve().then(function(){
+    return fetchImpl(GW_FUNCTION_URL, options);
+  }).then(function(r){
+    if(timer) clearTimeout(timer);
+    return r.json()["catch"](function(){ return null; }).then(function(data){
+      return {ok: r.ok, status: r.status, data: data};
+    });
+  })["catch"](function(err){
+    if(timer) clearTimeout(timer);
+    if(err && err.name === "AbortError") return {ok:false, status:0, timeout:true, data:null};
+    return {ok:false, status:0, data:null};
+  });
+}
+/* __GW_PURE_END__ */
+
+var gwClient = null;
+var gwClientPromise = null;
+var gwClientError = "";
+var gwSession = null;
+var gwSessionChecked = false;
+var gwGenerating = false;
+var gwLastReply = "";
+var gwLastUso = null;
+var gwLastModelo = "";
+var gwLastAviso = "";
+var gwInitStarted = false;
+
+function gwEnsureClient(){
+  if(gwClient) return Promise.resolve(gwClient);
+  if(gwClientPromise) return gwClientPromise;
+  gwClientPromise = new Promise(function(resolve, reject){
+    function create(){
+      try{
+        gwClient = window.supabase.createClient(GW_URL, GW_ANON_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:"pv-mega-brain:supabase-auth:v1"}});
+        gwClient.auth.onAuthStateChange(function(_event, session){ gwSession = session || null; gwSessionChecked = true; gwRenderPanel(); });
+        resolve(gwClient);
+      }catch(e){
+        gwClientPromise = null;
+        reject(e);
+      }
+    }
+    if(window.supabase && window.supabase.createClient){ create(); return; }
+    var sc = document.createElement("script");
+    sc.src = GW_SUPABASE_JS_URL;
+    sc.onload = function(){
+      if(window.supabase && window.supabase.createClient) create();
+      else { gwClientPromise = null; reject(new Error("a biblioteca do Supabase não carregou")); }
+    };
+    sc.onerror = function(){ gwClientPromise = null; reject(new Error("não consegui baixar a biblioteca do Supabase (CDN)")); };
+    document.head.appendChild(sc);
+  });
+  return gwClientPromise;
+}
+
+function gwRefreshSession(){
+  if(!gwClient) return Promise.resolve();
+  return gwClient.auth.getSession().then(function(r){
+    gwSession = (r && r.data && r.data.session) || null;
+    gwSessionChecked = true;
+    gwRenderPanel();
+  })["catch"](function(){
+    gwSession = null;
+    gwSessionChecked = true;
+    gwRenderPanel();
+  });
+}
+
+function gwUsageHtml(){
+  if(!gwLastUso) return "";
+  var html = '<div class="note mono" style="margin-top:10px">Modelo: '+esc(gwLastModelo || "gemini-3.8-flash")+
+    ' · Tokens — entrada '+gwLastUso.entrada+' · saída '+gwLastUso.saida+' · total '+gwLastUso.total+'</div>';
+  if(gwLastAviso) html += '<div class="note" style="margin-top:6px"><b>Aviso:</b> '+esc(gwLastAviso)+'</div>';
+  return html;
+}
+
+function gwShowError(msg){
+  var el = document.getElementById("gw-error");
+  if(!el) return;
+  el.hidden = !msg;
+  el.textContent = msg || "";
+}
+
+function gwRenderPanel(){
+  var panel = document.getElementById("d-gw-panel");
+  if(!panel) return;
+  var isDiretor = openAgentId === 1;
+  panel.hidden = !isDiretor;
+  if(!isDiretor) return;
+  var email = (gwSession && gwSession.user && gwSession.user.email) || "";
+  var pill = document.getElementById("gw-status");
+  pill.textContent = "● " + (gwClientError ? "Falha ao carregar o login"
+    : !gwSessionChecked ? "Verificando sessão…"
+    : email ? "Conectado: " + email : "Sem sessão");
+  pill.className = "ai-status" + (email ? " active" : gwClientError ? " unavailable" : "");
+  document.getElementById("gw-login-form").hidden = !!email;
+  var sess = document.getElementById("gw-session");
+  sess.hidden = !email;
+  if(email) document.getElementById("gw-session-text").textContent = "Conectado como " + email + ". A sessão fica guardada só neste navegador.";
+  document.getElementById("gw-ask-form").hidden = !email;
+  document.getElementById("gw-need-login").hidden = !!email;
+  var askBtn = document.getElementById("gw-ask-btn");
+  askBtn.disabled = gwGenerating;
+  askBtn.textContent = gwGenerating ? "Perguntando ao Diretor Geral…" : "Perguntar ao Diretor Geral";
+  var reply = document.getElementById("gw-reply");
+  if(gwGenerating){
+    reply.hidden = false;
+    reply.innerHTML = "<b>Diretor Geral · IA pela internet</b>Perguntando ao Diretor Geral pela internet… pode levar alguns segundos.";
+  } else if(gwLastReply){
+    reply.hidden = false;
+    reply.innerHTML = "<b>Diretor Geral · IA pela internet</b>" + esc(gwLastReply) + gwUsageHtml();
+  } else {
+    reply.hidden = true;
+    reply.innerHTML = "";
+  }
+}
+
+function gwInitGateway(){
+  if(openAgentId !== 1) return;
+  gwRenderPanel();
+  if(!gwInitStarted){
+    gwInitStarted = true;
+    gwEnsureClient().then(function(){ return gwRefreshSession(); })["catch"](function(err){
+      gwInitStarted = false;
+      gwClientError = String((err && err.message) || err || "erro desconhecido").slice(0,200);
+      gwRenderPanel();
+    });
+  } else if(gwClient){
+    gwRefreshSession();
+  }
+}
+
+function gwFail(msg){
+  gwShowError(msg);
+  logHistory("Falha do gateway — Sala 01",
+    "A pergunta ao Diretor Geral pela internet falhou e ele permaneceu no modo simulado, sem inventar resposta. Detalhe: " + String(msg).slice(0,300),
+    "atividade", [1]);
+  toast("O gateway não respondeu. Modo simulado mantido.");
+  gwRenderPanel();
+}
+
+function gwAsk(text){
+  var valid = gwValidateMensagem(text);
+  if(!valid.ok){ gwShowError(valid.erro); return; }
+  if(!gwSession || !gwSession.access_token){
+    gwShowError("Entre com sua conta do Supabase para perguntar.");
+    if(gwClient) gwRefreshSession();
+    gwRenderPanel();
+    return;
+  }
+  if(gwGenerating) return;
+  addMessage(0, 1, valid.value);
+  if(openAgentId === 1) renderDrawerMemory();
+  var historico = gwBuildHistory(agentMemory(1).messages, valid.value);
+  var payload = gwBuildPayload(valid.value, historico);
+  gwGenerating = true;
+  gwShowError("");
+  gwRenderPanel();
+  gwDoAsk(gwSession.access_token, payload, window.fetch.bind(window)).then(function(res){
+    gwGenerating = false;
+    if(res.ok){
+      var parsed = gwParseReply(res.data);
+      if(!parsed){
+        gwFail("A resposta do gateway veio incompleta. Nada foi inventado: a pergunta ficou salva e o Diretor Geral continua no modo simulado.");
+        return;
+      }
+      gwLastReply = parsed.resposta;
+      gwLastUso = parsed.uso;
+      gwLastModelo = parsed.modelo;
+      gwLastAviso = parsed.aviso;
+      var state = "Resposta do gateway (Gemini 3.8 Flash) · entrada " + parsed.uso.entrada +
+        " · saída " + parsed.uso.saida + " · total " + parsed.uso.total + " tokens · salva na memória local";
+      addMessage(1, 0, parsed.resposta, state, "Diretor Geral respondeu pela IA da internet.");
+      logHistory("Resposta do gateway — Sala 01",
+        "O Diretor Geral respondeu pela IA da internet (Gemini 3.8 Flash · " + parsed.uso.total + " tokens no total).",
+        "atividade", [1]);
+      gwRenderPanel();
+      if(openAgentId === 1) renderDrawerMemory();
+    } else {
+      if(res.status === 401){ gwSession = null; if(gwClient) gwRefreshSession(); }
+      gwFail(gwErrorMessage(res.status, res.data));
+    }
+  });
+}
+
+document.getElementById("gw-login-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var email = document.getElementById("gw-email").value.trim();
+  var pass = document.getElementById("gw-pass").value;
+  if(!email || !pass){ gwShowError("Informe o e-mail e a senha da sua conta do Supabase."); return; }
+  gwShowError("");
+  var btn = document.getElementById("gw-login-btn");
+  btn.disabled = true; btn.textContent = "Entrando…";
+  gwEnsureClient().then(function(client){
+    return client.auth.signInWithPassword({email: email, password: pass});
+  }).then(function(r){
+    btn.disabled = false; btn.textContent = "Entrar";
+    if(r.error){
+      gwShowError("Não consegui entrar. Confira o e-mail e a senha e tente de novo.");
+      return;
+    }
+    document.getElementById("gw-pass").value = "";
+    gwSession = (r.data && r.data.session) || null;
+    gwSessionChecked = true;
+    logHistory("Login do gateway — Sala 01",
+      "Você entrou com sua conta do Supabase para usar a IA pela internet na Sala 01. A sessão fica só neste navegador.",
+      "atividade", [1]);
+    toast("Conectado. Agora você pode perguntar ao Diretor Geral pela internet.");
+    gwRenderPanel();
+  })["catch"](function(err){
+    btn.disabled = false; btn.textContent = "Entrar";
+    gwShowError("Não consegui falar com o Supabase (" + String((err && err.message) || err || "erro desconhecido").slice(0,160) + "). Verifique a conexão e tente de novo.");
+  });
+});
+document.getElementById("gw-logout-btn").addEventListener("click", function(){
+  if(!gwClient){ gwSession = null; gwLastReply = ""; gwLastUso = null; gwLastModelo = ""; gwLastAviso = ""; gwRenderPanel(); return; }
+  gwClient.auth.signOut().then(function(){
+    gwSession = null; gwLastReply = ""; gwLastUso = null; gwLastModelo = ""; gwLastAviso = "";
+    logHistory("Saída do gateway — Sala 01",
+      "Você saiu da conta do Supabase. A Sala 01 voltou ao modo simulado.",
+      "atividade", [1]);
+    toast("Você saiu da conta. A Sala 01 voltou ao modo simulado.");
+    gwRenderPanel();
+  });
+});
+document.getElementById("gw-ask-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var text = document.getElementById("gw-ask-text").value.trim();
+  if(!text || gwGenerating) return;
+  document.getElementById("gw-ask-text").value = "";
+  gwAsk(text);
 });
 
 /* ================= Etapa 2B — Avanço do fluxo de aprovação (F1) =================
