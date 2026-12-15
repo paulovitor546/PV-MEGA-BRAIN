@@ -358,6 +358,30 @@
   .brian-art-banner.globe-art-on .brian-art-life{display:none}
   .brian-art-banner.globe-art-on .brian-art-hint{display:none}
   .brian-art-banner.globe-art-on .brian-hotspot{pointer-events:none}
+  /* ---------- Ampliar imagem (zoom ~2.5x, 15/12/2026, ordem do dono:
+     os botões NA imagem são pequenos demais no celular — as listas
+     grandes abaixo não bastam). O overlay mostra A MESMA imagem
+     ampliada, com os 31 hotspots clonados e uma etiqueta grande com o
+     nome em cada um. A imagem do zoom recebe o mesmo src via JS (o
+     webp continua embutido 1× no HTML). ---------- */
+  .brian-zoom-open-row{display:flex;justify-content:center;margin-top:10px}
+  .brian-zoom-overlay{position:fixed;inset:0;z-index:120;background:rgba(2,8,4,.96);display:flex;flex-direction:column}
+  .brian-zoom-overlay[hidden]{display:none}
+  .brian-zoom-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .brian-zoom-bar b{font-size:16px}
+  .brian-zoom-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px}
+  .brian-zoom-wrap{position:relative;width:clamp(975px,250%,1600px);margin:0 auto}
+  .brian-zoom-img{display:block;width:100%;height:auto;border-radius:14px}
+  .brian-zoom-tag{position:absolute;left:0;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:20px;font-weight:800;line-height:1.15;color:#fff;background:rgba(4,20,10,.88);border:1px solid rgba(46,224,111,.65);border-radius:10px;padding:6px 10px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+  /* Zonas grandes: a etiqueta vai no topo da zona (no meio ela ficaria
+     por cima das etiquetas das linhas, que vêm depois no DOM). */
+  #brian-zoom-wrap [data-brian-zone="salas"] .brian-zoom-tag,
+  #brian-zoom-wrap [data-brian-zone="cerebro"] .brian-zoom-tag,
+  #brian-zoom-wrap [data-brian-zone="agentes"] .brian-zoom-tag,
+  #brian-zoom-wrap [data-brian-zone="desempenho"] .brian-zoom-tag,
+  #brian-zoom-wrap [data-brian-zone="atividades"] .brian-zoom-tag,
+  #brian-zoom-wrap [data-brian-zone="recursos"] .brian-zoom-tag{top:8px;transform:none}
+  #brian-zoom-wrap [data-brian-zone="controle"] .brian-zoom-tag{top:auto;bottom:8px;transform:none}
   @keyframes brianGlobeIn{from{opacity:0;transform:translateX(calc(var(--brian-dir,1)*30px))}to{opacity:1;transform:none}}
   .brian-live-globe{margin:0;text-align:center;touch-action:pan-y;-webkit-user-select:none;user-select:none}
   .brian-live-globe.off{display:none}
@@ -428,6 +452,22 @@
   .prov-st.ok{color:var(--accent)}
   .prov-st.warn{color:var(--amber)}
   .prov-st.off{color:var(--muted)}
+  /* ---------- Nomes grandes (15/12/2026, ordem do dono: os nomes
+     desenhados na imagem ficam com ~9 px no celular, impossíveis de ler
+     e de tocar). Listas de botões grandes logo abaixo da imagem, com os
+     MESMOS comandos dos hotspots (brianZoneAction, sem lógica duplicada).
+     Escondidas no computador; só aparecem no celular (≤900 px). */
+  .brian-big{display:none}
+  .brian-big-card{margin:0 0 18px}
+  .brian-big-card h3{margin:0 0 4px;font-size:19px}
+  .brian-big-sub{margin:0 0 12px;font-size:14px;color:var(--muted)}
+  .brian-big-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .brian-big-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--ink);font-size:17px;font-weight:700;line-height:1.3;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .brian-big-row:active{background:var(--accent-soft)}
+  .brian-big-row .brian-big-name{min-width:0;overflow-wrap:anywhere}
+  .brian-big-row .prov-st{font-size:14px}
+  .brian-big-row .brian-big-meta{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .brian-big-row .brian-big-meta.ok{color:var(--accent)}
   .brian-mascot{width:100%;max-width:250px;height:auto;display:block;margin:0 auto;border-radius:18px;border:1px solid var(--line);box-shadow:var(--glow)}
   .brain-art{width:100%;max-width:520px;height:auto;display:block;margin:18px auto 0}
   .orbit{transform-origin:160px 125px;animation:spin 32s linear infinite}
@@ -489,6 +529,9 @@
     #view-visao .brian-art-banner .brian-art-img{border-radius:0}
     #view-visao .brian-art-banner figcaption{padding-left:16px;padding-right:16px}
     #view-visao .brian-live{margin-left:10px;margin-right:10px}
+    #view-visao .brian-big{margin-left:10px;margin-right:10px}
+    .brian-big{display:block}
+    #view-visao .brian-art-banner figcaption::after{content:" · Nomes grandes abaixo — toque num nome"}
     #view-visao .brian-foot{margin-left:16px;margin-right:16px}
     .drawer{width:100vw;padding:18px;
       padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -526,6 +569,7 @@
     #view-visao .brian-art-banner{border-radius:22px;border-left:1px solid var(--line);border-right:1px solid var(--line);padding-left:clamp(16px,3vw,32px);padding-right:clamp(16px,3vw,32px)}
     #view-visao .brian-art-banner .brian-art-img{border-radius:14px}
     #view-visao .brian-live{margin-left:0;margin-right:0}
+    #view-visao .brian-big{margin-left:0;margin-right:0}
     #view-visao .brian-foot{margin-left:0;margin-right:0}
     .drawer{width:min(680px,94vw)}
     .btn{min-height:2.75rem;font-size:15px}
@@ -540,7 +584,8 @@
   body.force-landscape{overflow:hidden}
   body.force-landscape .layout,
   body.force-landscape .overlay,
-  body.force-landscape .modal-overlay{
+  body.force-landscape .modal-overlay,
+  body.force-landscape #brian-zoom-overlay{
     position:fixed;top:0;left:0;width:100dvh;height:100vw;
     transform:translateX(100vw) rotate(90deg);transform-origin:top left;
   }
@@ -575,6 +620,7 @@
   body.force-landscape #view-visao .brian-art-banner{border-radius:22px;border-left:1px solid var(--line);border-right:1px solid var(--line);padding-left:clamp(16px,3vw,32px);padding-right:clamp(16px,3vw,32px)}
   body.force-landscape #view-visao .brian-art-banner .brian-art-img{border-radius:14px}
   body.force-landscape #view-visao .brian-live{margin-left:0;margin-right:0}
+  body.force-landscape #view-visao .brian-big{margin-left:0;margin-right:0}
   body.force-landscape #view-visao .brian-foot{margin-left:0;margin-right:0}
   body.force-landscape .btn{min-height:2.75rem;font-size:15px}
 </style>
@@ -712,7 +758,28 @@
           </div>
         </div>
         <figcaption id="brian-art-caption">Toque na imagem — cada parte abre o comando de verdade · Arraste o cérebro para o lado → para o Olho de Deus</figcaption>
+        <div class="brian-zoom-open-row"><button type="button" class="btn small" id="brian-zoom-open">⛶ Ampliar imagem</button></div>
       </figure>
+      <!-- Nomes grandes (15/12/2026, ordem do dono): as linhas são
+           preenchidas por renderBrianBig() com os mesmos comandos dos
+           hotspots da imagem (brianZoneAction). Só visível no celular. -->
+      <div class="brian-big" id="brian-big">
+        <div class="card brian-big-card">
+          <h3>Salas de Agentes</h3>
+          <p class="brian-big-sub">Toque num nome para ver o status do provedor</p>
+          <ul class="brian-big-list" id="brian-big-rooms"></ul>
+        </div>
+        <div class="card brian-big-card">
+          <h3>Agentes</h3>
+          <p class="brian-big-sub">Toque num nome para abrir a sala do agente</p>
+          <ul class="brian-big-list" id="brian-big-agents"></ul>
+        </div>
+        <div class="card brian-big-card">
+          <h3>Controle Rápido</h3>
+          <p class="brian-big-sub">Toque num nome para abrir o comando</p>
+          <ul class="brian-big-list" id="brian-big-control"></ul>
+        </div>
+      </div>
       <div class="brian-live" id="brian-live">
         <div class="brian-live-head"><b>Painel vivo</b><span>Toque em cada parte — tudo abre o comando de verdade, sem recarregar a página.</span></div>
       <div class="brian-stage">
@@ -1179,6 +1246,20 @@
   </div>
 </div>
 
+<!-- Ampliar imagem (zoom ~2.5x, 15/12/2026, ordem do dono): a mesma imagem
+     ampliada com os 31 hotspots e o nome grande em cada um. Os hotspots
+     são clonados por brianZoomBuild() na abertura; o toque executa a ação
+     e fecha o overlay. Sem arraste para o globo aqui (o globo continua
+     só na imagem principal). -->
+<div class="brian-zoom-overlay" id="brian-zoom-overlay" hidden role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+  <div class="brian-zoom-bar"><b>Imagem ampliada — toque num nome</b><button class="btn small" id="brian-zoom-close" type="button">✕ Fechar</button></div>
+  <div class="brian-zoom-scroll" id="brian-zoom-scroll">
+    <div class="brian-zoom-wrap" id="brian-zoom-wrap">
+      <img class="brian-zoom-img" id="brian-zoom-img" alt="Imagem oficial do PV BRIAN ampliada">
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1553,6 +1634,7 @@ function bootPanel(){
   loadState();
   renderIAs();
   renderBrianProviders();
+  renderBrianBig();
   document.getElementById("guards").innerHTML=guardsHTML();
   document.getElementById("guards-2").innerHTML=guardsHTML();
   refreshAll();
@@ -2614,28 +2696,147 @@ function brianArtProv(i){
   var b=document.querySelector('#prov-list [data-prov="'+i+'"]');
   if(b) b.click();
 }
-document.querySelectorAll("#brian-art-wrap [data-brian-zone]").forEach(function(b){
-  b.addEventListener("click",function(){
-    var z=b.dataset.brianZone;
-    if(z==="salas"||z==="agentes"){ goto("salas", true); }
-    else if(z==="cerebro"){ openRoom(1); brianFocusAsk(); }
-    else if(z==="desempenho"){ brianArtScrollTo("brian-panel-desempenho"); }
-    else if(z==="atividades"){ goto("historico", true); }
-    else if(z==="recursos"){ goto("memoria", true); }
-    else if(z==="controle"){ brianArtScrollTo("brian-panel-controle"); }
-    else if(z==="online"){ brianArtProv(0); }
-    else if(z==="executar"){ openRoom(1); brianFocusAsk(); }
-    else if(z==="relatorios"){ goto("historico", true); }
-    else if(z==="ag-mais"){ goto("salas", true); }
-    else if(z.indexOf("room-")===0){
-      var provIdx={chatgpt:2,claude:3,gemini:0,meta:4,muse:5,grok:6,perplexity:7,deepseek:8,midjourney:9,youtube:10}[z.slice(5)];
-      if(typeof provIdx==="number") brianArtProv(provIdx);
-    }
-    else if(z.indexOf("ag-")===0){
-      var roomId={vendas:15,marketing:12,conteudo:8,design:10,suporte:16,estrategia:2,analises:23,seo:13,redes:7,compras:18}[z.slice(3)];
-      if(roomId) openRoom(roomId);
-    }
+/* ---- Nomes grandes + hotspots: UM mapa zona → ação (15/12/2026) ----
+   As tabelas abaixo são a única fonte do mapa: os hotspots da imagem e
+   as listas grandes do celular chamam a MESMA brianZoneAction, então um
+   rótulo nunca diverge do outro. renderBrianBig() preenche as listas
+   grandes a partir destas tabelas + BRIAN_PROVIDERS (status real). */
+var BRIAN_BIG_ROOMS=[
+  {zone:"room-chatgpt", nome:"ChatGPT Room", prov:2},
+  {zone:"room-claude", nome:"Claude Room", prov:3},
+  {zone:"room-gemini", nome:"Gemini Room", prov:0},
+  {zone:"room-meta", nome:"Meta Room", prov:4},
+  {zone:"room-muse", nome:"Muse Room", prov:5},
+  {zone:"room-grok", nome:"Grok Room", prov:6},
+  {zone:"room-perplexity", nome:"Perplexity Room", prov:7},
+  {zone:"room-deepseek", nome:"DeepSeek Room", prov:8},
+  {zone:"room-midjourney", nome:"Midjourney Room", prov:9},
+  {zone:"room-youtube", nome:"YouTube Room", prov:10}
+];
+var BRIAN_BIG_AGENTS=[
+  {zone:"ag-vendas", nome:"Agente de Vendas", room:15},
+  {zone:"ag-marketing", nome:"Agente de Marketing", room:12},
+  {zone:"ag-conteudo", nome:"Agente de Conteúdo", room:8},
+  {zone:"ag-design", nome:"Agente de Design", room:10},
+  {zone:"ag-suporte", nome:"Agente de Suporte", room:16},
+  {zone:"ag-estrategia", nome:"Agente de Estratégia", room:2},
+  {zone:"ag-analises", nome:"Agente de Análises", room:23},
+  {zone:"ag-seo", nome:"Agente de SEO", room:13},
+  {zone:"ag-redes", nome:"Agente de Redes Sociais", room:7},
+  {zone:"ag-compras", nome:"Agente de Compras", room:18},
+  {zone:"ag-mais", nome:"... e muito mais", room:0}
+];
+function brianZoneAction(z){
+  if(z==="salas"||z==="agentes"){ goto("salas", true); }
+  else if(z==="cerebro"){ openRoom(1); brianFocusAsk(); }
+  else if(z==="desempenho"){ brianArtScrollTo("brian-panel-desempenho"); }
+  else if(z==="atividades"){ goto("historico", true); }
+  else if(z==="recursos"){ goto("memoria", true); }
+  else if(z==="controle"){ brianArtScrollTo("brian-panel-controle"); }
+  else if(z==="online"){ brianArtProv(0); }
+  else if(z==="executar"){ openRoom(1); brianFocusAsk(); }
+  else if(z==="relatorios"){ goto("historico", true); }
+  else if(z==="ag-mais"){ goto("salas", true); }
+  else if(z.indexOf("room-")===0){
+    var r=null;
+    for(var i=0;i<BRIAN_BIG_ROOMS.length;i++){ if(BRIAN_BIG_ROOMS[i].zone===z) r=BRIAN_BIG_ROOMS[i]; }
+    if(r) brianArtProv(r.prov);
+  }
+  else if(z.indexOf("ag-")===0){
+    var a=null;
+    for(var j=0;j<BRIAN_BIG_AGENTS.length;j++){ if(BRIAN_BIG_AGENTS[j].zone===z) a=BRIAN_BIG_AGENTS[j]; }
+    if(a && a.room) openRoom(a.room);
+  }
+}
+function renderBrianBig(){
+  var rooms=document.getElementById("brian-big-rooms"); if(!rooms) return;
+  rooms.innerHTML=BRIAN_BIG_ROOMS.map(function(r){
+    var p=BRIAN_PROVIDERS[r.prov];
+    return '<li><button type="button" class="brian-big-row" data-brian-zone="'+r.zone+'"><span class="brian-big-name">'+esc(r.nome)+'</span><span class="prov-st '+p.st+'">'+esc(p.rotulo)+'</span></button></li>';
+  }).join("");
+  var agents=document.getElementById("brian-big-agents"); if(!agents) return;
+  agents.innerHTML=BRIAN_BIG_AGENTS.map(function(a){
+    var meta=a.room?("Sala "+("0"+a.room).slice(-2)):"30 salas";
+    return '<li><button type="button" class="brian-big-row" data-brian-zone="'+a.zone+'"><span class="brian-big-name">'+esc(a.nome)+'</span><span class="brian-big-meta">'+meta+'</span></button></li>';
+  }).join("");
+  var control=document.getElementById("brian-big-control"); if(!control) return;
+  var gem=BRIAN_PROVIDERS[0];
+  control.innerHTML=
+    '<li><button type="button" class="brian-big-row" data-brian-zone="executar"><span class="brian-big-name">Executar IA</span><span class="brian-big-meta">Sala 01</span></button></li>'+
+    '<li><button type="button" class="brian-big-row" data-brian-zone="relatorios"><span class="brian-big-name">Ver Relatórios</span><span class="brian-big-meta">Histórico</span></button></li>'+
+    '<li><button type="button" class="brian-big-row" data-brian-zone="online"><span class="brian-big-name">Online</span><span class="brian-big-meta ok">'+esc(gem.nome)+' · '+esc(gem.rotulo.replace("● ",""))+'</span></button></li>';
+  document.querySelectorAll("#brian-big [data-brian-zone]").forEach(function(b){
+    b.addEventListener("click",function(){ brianZoneAction(b.dataset.brianZone); });
   });
+}
+document.querySelectorAll("#brian-art-wrap [data-brian-zone]").forEach(function(b){
+  b.addEventListener("click",function(){ brianZoneAction(b.dataset.brianZone); });
+});
+/* ---- Ampliar imagem (zoom ~2.5x, 15/12/2026, ordem do dono: os botões
+   NA imagem são pequenos demais no celular) ----
+   O overlay clona os 31 hotspots da imagem e põe uma etiqueta grande com
+   o nome curto em cada um. O toque usa a MESMA brianZoneAction e fecha o
+   overlay para o dono ver o resultado. A imagem do zoom recebe o mesmo
+   src via JS (o webp continua embutido 1× no HTML). Sem arraste para o
+   globo aqui (o globo continua só na imagem principal). */
+var BRIAN_ZOOM_TAG={
+  "salas":"Salas","cerebro":"Cérebro","agentes":"Agentes",
+  "desempenho":"Desempenho","atividades":"Atividades","recursos":"Recursos","controle":"Controle",
+  "room-chatgpt":"ChatGPT","room-claude":"Claude","room-gemini":"Gemini","room-meta":"Meta","room-muse":"Muse","room-grok":"Grok","room-perplexity":"Perplexity","room-deepseek":"DeepSeek","room-midjourney":"Midjourney","room-youtube":"YouTube",
+  "ag-vendas":"Vendas","ag-marketing":"Marketing","ag-conteudo":"Conteúdo","ag-design":"Design","ag-suporte":"Suporte","ag-estrategia":"Estratégia","ag-analises":"Análises","ag-seo":"SEO","ag-redes":"Redes Sociais","ag-compras":"Compras","ag-mais":"+ mais",
+  "executar":"Executar IA","relatorios":"Ver Relatórios","online":"Online"
+};
+var brianZoomPrevOverflow="";
+function brianZoomBuild(){
+  var wrap=document.getElementById("brian-zoom-wrap"); if(!wrap) return;
+  wrap.querySelectorAll(".brian-hotspot").forEach(function(b){ b.remove(); });
+  var img=document.getElementById("brian-zoom-img");
+  var src=document.getElementById("brian-art-img").src;
+  if(img && src) img.src=src;
+  document.querySelectorAll("#brian-art-wrap .brian-hotspot").forEach(function(b){
+    var c=b.cloneNode(false);
+    var tag=document.createElement("span");
+    tag.className="brian-zoom-tag";
+    tag.textContent=BRIAN_ZOOM_TAG[b.dataset.brianZone]||b.dataset.brianZone;
+    c.appendChild(tag);
+    wrap.appendChild(c);
+  });
+}
+function brianZoomOpen(){
+  brianZoomBuild();
+  var ov=document.getElementById("brian-zoom-overlay"); if(!ov) return;
+  brianZoomPrevOverflow=document.body.style.overflow;
+  document.body.style.overflow="hidden";
+  ov.hidden=false;
+  var sc=document.getElementById("brian-zoom-scroll");
+  if(sc){ sc.scrollLeft=0; sc.scrollTop=0; }
+}
+function brianZoomClose(){
+  var ov=document.getElementById("brian-zoom-overlay"); if(!ov) return;
+  ov.hidden=true;
+  document.body.style.overflow=brianZoomPrevOverflow;
+}
+document.getElementById("brian-zoom-open").addEventListener("click", brianZoomOpen);
+document.getElementById("brian-zoom-close").addEventListener("click", brianZoomClose);
+document.getElementById("brian-zoom-scroll").addEventListener("click", function(e){
+  if(e.target===this) brianZoomClose();
+});
+document.getElementById("brian-zoom-wrap").addEventListener("click", function(e){
+  var b=e.target.closest ? e.target.closest("[data-brian-zone]") : null;
+  if(!b) return;
+  var z=b.dataset.brianZone;
+  brianZoomClose();
+  brianZoneAction(z);
+});
+document.getElementById("brian-zoom-wrap").addEventListener("pointerdown", function(e){
+  var b=e.target.closest ? e.target.closest("[data-brian-zone]") : null;
+  if(b){ b.classList.add("flash"); setTimeout(function(){ b.classList.remove("flash"); },600); }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape"){
+    var ov=document.getElementById("brian-zoom-overlay");
+    if(ov && !ov.hidden) brianZoomClose();
+  }
 });
 (function(){
   var wrap=document.getElementById("brian-art-wrap"); if(!wrap) return;
