@@ -2383,7 +2383,9 @@ var GW_FUNCTION_URL = GW_URL + "/functions/v1/megabrain-gateway";
 var GW_MAX_MENSAGEM = 2000;
 var GW_MAX_HISTORICO = 10;
 var GW_MAX_HISTORICO_TEXT = 2000;
-var GW_TIMEOUT_MS = 45000;
+/* 120 s: acima dos 90 s do gateway — o Gemini às vezes demora para gerar
+   (lentidão intermitente do provedor, 15/12/2026). */
+var GW_TIMEOUT_MS = 120000;
 
 function gwValidateMensagem(text){
   var t = String(text == null ? "" : text).trim();
