@@ -123,40 +123,43 @@ versão publicada no GitHub Pages. Nada publicado.
 5. Exporte/importe o backup e confira que o estado de aprovação, a
    prioridade e o estado viajam no arquivo (hash SHA-256 conferido).
 
-## Ligação da Sala 01 ao gateway de IA (piloto)
+## Ligação da Sala 01 ao gateway de IA (piloto direto)
 
 Só a **Sala 01 (Diretor Geral)** fala com o gateway de IA. As outras 29
 salas continuam 100% simuladas, sem nenhuma chamada de rede nova.
 
-### Como entrar
-1. Abra a Sala 01. Na seção **"IA pela internet (gateway)"**, informe o
-   **e-mail e a senha da sua conta do Supabase** (a mesma do Dashboard) e
-   toque em **Entrar**. A sessão fica guardada no navegador; toque em
-   **Sair** para encerrar.
-2. Sem sessão, a sala mostra "Para perguntar à IA pela internet, entre
-   com a sua conta" e **não inventa resposta** — a pergunta só vai ao
-   gateway depois do login.
-3. A chave do Gemini **não está no painel**: ela vive só como segredo no
-   servidor (Edge Function). O painel só guarda a sessão (JWT) no
-   navegador.
-
-### Como testar
-1. Com a sessão aberta, escreva uma pergunta (até 2.000 caracteres) e
-   toque em **Perguntar à IA**.
+### Ligação direta, sem login (decisão do proprietário, 15/12/2026)
+1. Abra a Sala 01. Na seção **"IA pela internet (gateway)"**, escreva uma
+   pergunta (até 2.000 caracteres) e toque em **Perguntar ao Diretor
+   Geral**. Não há login: a pergunta vai direto ao gateway, sem header
+   `Authorization`.
 2. A resposta aparece na sala com o **uso de tokens** (entrada/saída/
    total) e o modelo. A resposta também é salva como mensagem do Diretor
    Geral (dá para ver na aba Comunicação).
 3. Se o gateway recusar, a sala mostra o motivo em linguagem simples
-   (sem sessão, acesso recusado, teto do dia, gateway sem chave) e volta
+   (teto do dia, gateway sem chave, Verify JWT ainda ligado) e volta
    ao modo simulado **sem inventar resposta**.
 4. O piloto WebLLM (botão "Ligar IA local") continua existindo na mesma
    sala, separado do gateway.
+5. A chave do Gemini **não está no painel**: ela vive só como segredo no
+   servidor (Edge Function).
 
 ### Ressalvas do piloto
 - **Só a Sala 01.** As demais salas aguardam as próximas etapas, com a
   aprovação do proprietário.
-- **Teto diário e auditoria dependem da tabela de log** (`pv_megab.gateway_log`), que **ainda não existe**. Sem ela, o gateway responde, mas não registra a chamada nem aplica o teto de 50 por dia — isso é um passo separado (Etapa 2C), que precisa de autorização expressa.
-- O teste real precisa de três coisas: o segredo `GEMINI_API_KEY` conferido no Dashboard, o login dele no painel e a tabela de log criada.
+- **Sem login, qualquer pessoa com o link do painel pode perguntar** ao
+  Diretor Geral até o teto de **50 perguntas por dia**, aplicado pelo
+  gateway. O gateway só aceita a origem deste painel (allowlist) e só o
+  agente 1. Para fechar o piloto a estranhos, o caminho é voltar ao modo
+  com JWT (o código do gateway preserva esse caminho) e religar o Verify
+  JWT.
+- **Teto diário e auditoria:** a tabela de log (`pv_megab.gateway_log`)
+  foi criada em 15/12/2026. Cada chamada direta é registrada com
+  `user_id` nulo.
+- **Falta fora daqui:** implantar o código novo do gateway, **desligar o
+  Verify JWT** da função no Dashboard (sem isso as chamadas diretas são
+  barradas com 401 antes do código) e publicar o painel novo. A versão
+  publicada hoje ainda é a de login.
 
 ## Regras do projeto
 
