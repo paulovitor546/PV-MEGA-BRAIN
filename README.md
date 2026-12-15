@@ -7,10 +7,84 @@ atividades.
 ## O que é
 
 Central independente de inteligência artificial da PV Evolutions Supplements.
-O painel é um arquivo único (`index.html`), funciona no navegador e guarda
-memórias, tarefas e configurações no armazenamento local do navegador
-(localStorage). Não usa banco de dados externo e não envia dados para
-nenhum servidor.
+O painel é um arquivo único, o `index.html` (o mascote PV aprovado vai
+embutido nele), funciona no navegador e guarda memórias, tarefas e
+configurações no armazenamento local do navegador (localStorage). Não usa
+banco de dados externo e não envia dados para nenhum servidor.
+
+## PV BRIAN — redesign (15/12/2026, pronto para publicar direto no `main`)
+
+Nova identidade visual do painel, autorizada pelo proprietário em
+15/12/2026 ("Pode implementar... pode colocar o mascote também, quero
+tudo funcionando daquele jeito do jeito daquele painel lá") e com a
+escolha dele de **publicar direto no link quando ficar pronto** (sem
+passar pela `dev`).
+
+### O que mudou
+- **Banner "PV BRIAN"** com coroa dourada, título metálico grande,
+  subtítulo "Inteligência Artificial a seu favor!", slogan "Sua evolução
+  começa aqui!" e selo "PV EVOLUTIONS SUPPLEMENTS". O selo "Academia Gym
+  Online" da referência foi removido (é elemento da loja; o painel é
+  independente).
+- **Tema escuro neon fixo** (verde neon + preto + detalhes metálicos e
+  dourados) — é a identidade da referência e não segue o modo claro do
+  sistema.
+- **Cérebro holográfico gigante em SVG** no centro (sem imagens externas),
+  com órbitas animadas e o núcleo "PV".
+- **Painéis laterais:** à esquerda, "Provedores de IA" com os 10 nomes da
+  referência e o status real de cada um (Gemini e Groq conectados; ChatGPT
+  sem crédito; Claude, Meta, Muse, Perplexity, DeepSeek, Midjourney e
+  YouTube "Não conectado" com o motivo — **sem sala fictícia para nenhum
+  deles**) e o mascote PV aprovado; à direita, "Total de Agentes: 30" com
+  os 10 agentes da referência, cada um abrindo a sala dele.
+- **Painel inferior com 4 quadros — só dados reais:** Desempenho (agentes
+  trabalhando, tarefas abertas, mensagens, última resposta do gateway com
+  modelo e tokens), Atividades recentes (o histórico do painel),
+  Recursos (armazenamento local usado, último backup, teto de 50 do
+  gateway, modelo da última resposta) e Controle rápido (Executar IA,
+  Ver Relatórios, Configurações). **Nada de CPU, rede ou memória
+  inventados.**
+- **Textos desatualizados corrigidos:** o painel não diz mais "Nenhuma IA
+  conectada", "APIs desligadas", "Piloto IA local só na Sala 01", "modo
+  simulado — sem IA real" ou "Aguardando conexão". O status de cada sala
+  agora mostra o real ("Respondeu pela internet", "Sem pergunta pela
+  internet nesta sessão", etc.), e o card de provedores mostra os 3
+  provedores reais do gateway (Gemini, Groq e ChatGPT) com o status de
+  cada um.
+- **Nada de comportamento mudou:** portão de acesso, memórias, tarefas,
+  máquina de 6 estados, divisão 10/20, estados dos agentes, validação de
+  backup por hash, histórico, permissões, gateway nas 30 salas (mesma
+  URL, sem login, tokens visíveis) e piloto WebLLM só na Sala 01 estão
+  intactos. Nenhuma chamada de rede nova, nenhuma chave no código.
+
+### Arquivos que vão para o `main`
+- `index.html` — 994.855 bytes, SHA-256
+  `b0335c335522e152c1febcb8fe7e2ae617d2a4e67d7e99bb06ff600a3aaadd85`
+  (arquivo único: o mascote PV aprovado vai embutido como data URI).
+  O `mascote-pv.png` desta pasta é só a cópia local de origem do mascote
+  (cópia exata do aprovado, `pv-evolution/mascote-referencia-limpo.png`:
+  verde, redondo e 3D, faixa preta na cabeça, PV preto no peito) e
+  **não** vai para o `main` — o push do GitHub só aceita texto, por isso o
+  mascote foi embutido no HTML em vez de ir como arquivo separado.
+- Os testes em `tests/` são só para rodar localmente e **não** vão para o
+  `main`.
+
+### Como testar (local, antes de publicar)
+1. Abra o `index.html` desta pasta no navegador (é um arquivo único, não
+   precisa de mais nada ao lado).
+2. Na primeira abertura, crie o código de acesso; depois teste
+   fechar/reabrir (o painel pede o código).
+3. Confira o banner PV BRIAN, o cérebro, os 10 provedores, o mascote, os
+   10 agentes do painel lateral e os 4 quadros inferiores.
+4. Pergunte numa sala qualquer pelo gateway e confira que o Desempenho
+   passa a mostrar a última resposta com o modelo e os tokens, e que o
+   cartão da sala passa a dizer "Respondeu pela internet".
+5. Em 390 px (celular), confira que não há rolagem horizontal e que os
+   painéis empilham em 1 coluna.
+6. Testes automatizados (Chromium headless, gateway mockado, nunca o
+   real): `node tests/panel-direto-unit.js` — **16/16**;
+   `node tests/panel-direto-e2e.js` — **79/79, zero erros de JS no
+   console** (42 do piloto direto + 37 do redesign PV BRIAN).
 
 ## Agentes
 
@@ -126,10 +200,10 @@ versão publicada no GitHub Pages. Nada publicado.
 
 ## Ligação das 30 salas ao gateway de IA (piloto direto)
 
-**Novo (15/12/2026, branch `dev`, não publicado):** as 30 salas falam com
+**Publicado no `main` em 15/12/2026:** as 30 salas falam com
 o gateway de IA, cada uma com o seu agente. A Sala 01 foi a primeira
 (piloto direto publicado em 15/12/2026); as salas 02–30 seguem exatamente
-o mesmo padrão. O painel publicado hoje ainda é o da Sala 01.
+o mesmo padrão.
 
 ### Ligação direta, sem login (decisão do proprietário, 15/12/2026)
 1. Abra qualquer sala. Na seção **"IA pela internet (gateway)"**, escreva
@@ -151,14 +225,15 @@ o mesmo padrão. O painel publicado hoje ainda é o da Sala 01.
    servidor (Edge Function).
 
 ### Provedores (ordem do proprietário, 15/12/2026)
-- **Gemini 3.8 Flash é o principal** (plano grátis); **ChatGPT GPT-6
-  Luna é a reserva** — só entra quando tiver chave E crédito (a conta
+- **Gemini 3.8 Flash é o principal** (plano grátis); **Groq (gpt-oss-120b)
+  é a segunda reserva** (plano grátis, rápido); **ChatGPT GPT-6 Luna é a
+  última reserva** — só entra quando tiver chave E crédito (a conta
   está sem crédito até o proprietário colocar US$ 5 no Billing).
 - **A Muse não tem API pública** para o gateway chamar — não há endpoint,
   chave ou cliente. O papel da Muse é o trabalho feito aqui no chat
   (construir, testar, publicar, verificar). A IA planejada de alguns
   agentes no painel é a Muse, mas o provedor real dentro do painel é o
-  Gemini, com o ChatGPT de reserva.
+  Gemini, com o Groq e o ChatGPT de reserva.
 
 ### Ressalvas do piloto
 - **Sem login, qualquer pessoa com o link do painel pode perguntar** a
@@ -177,10 +252,13 @@ o mesmo padrão. O painel publicado hoje ainda é o da Sala 01.
 ### Testes (locais, 15/12/2026)
 - `node tests/panel-direto-unit.js` — **16/16 passaram**.
 - `node tests/panel-direto-e2e.js` (Chromium headless, gateway mockado,
-  nunca o real) — **42/42 passaram, zero erros de JS no console**.
+  nunca o real) — **79/79 passaram, zero erros de JS no console**.
   Cobertura: Sala 01 idêntica; salas 2, 15 e 30 com o agente certo no
   payload e o histórico da memória daquele agente; abrir sala sem
-  perguntar = zero chamadas; erros 429/500 sem inventar resposta.
+  perguntar = zero chamadas; erros 429/500 sem inventar resposta; mais
+  37 checagens do redesign PV BRIAN (banner, provedores, mascote,
+  cérebro, painéis inferiores, textos corrigidos, botões de controle,
+  status real da sala e responsivo em 390 px).
 - `node --check` no bloco `<script>` extraído do `index.html` — SYNTAX OK.
 
 ## Regras do projeto
