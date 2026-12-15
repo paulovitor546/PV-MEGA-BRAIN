@@ -26,6 +26,14 @@ passar pela `dev`).
   começa aqui!" e selo "PV EVOLUTIONS SUPPLEMENTS". O selo "Academia Gym
   Online" da referência foi removido (é elemento da loja; o painel é
   independente).
+- **Imagem oficial do PV BRIAN (15/12/2026, a pedido do proprietário —
+  "Quero ela funcionando no meu painel"):** a arte gerada do PV BRIAN
+  (cérebro holográfico, coroa, personagem de PV, salas de agentes e
+  painéis inferiores) aparece como banner de largura total na Visão
+  geral, logo abaixo do banner PV BRIAN, com a legenda "Imagem oficial
+  do PV BRIAN". Vai embutida no HTML como data URI (é só arte visual,
+  sem ligação com nenhuma função ou dado do painel; nada do que já
+  existia foi removido ou substituído).
 - **Tema escuro neon fixo** (verde neon + preto + detalhes metálicos e
   dourados) — é a identidade da referência e não segue o modo claro do
   sistema.
@@ -58,14 +66,18 @@ passar pela `dev`).
   intactos. Nenhuma chamada de rede nova, nenhuma chave no código.
 
 ### Arquivos que vão para o `main`
-- `index.html` — 994.855 bytes, SHA-256
-  `b0335c335522e152c1febcb8fe7e2ae617d2a4e67d7e99bb06ff600a3aaadd85`
-  (arquivo único: o mascote PV aprovado vai embutido como data URI).
+- `index.html` — 2.113.289 bytes, SHA-256
+  `c59562606841ebfeb3c1f06087b77c415334d728e6eca65826f670d98b94abc9`
+  (arquivo único: o mascote PV aprovado e a imagem oficial do PV BRIAN
+  vão embutidos como data URI).
   O `mascote-pv.png` desta pasta é só a cópia local de origem do mascote
   (cópia exata do aprovado, `pv-evolution/mascote-referencia-limpo.png`:
   verde, redondo e 3D, faixa preta na cabeça, PV preto no peito) e
   **não** vai para o `main` — o push do GitHub só aceita texto, por isso o
-  mascote foi embutido no HTML em vez de ir como arquivo separado.
+  mascote e a imagem foram embutidos no HTML em vez de irem como arquivos
+  separados. A imagem oficial tem origem em
+  `workspace/imagine_media/media-generation-pv-brian-imagem-0-0004745a-f92c-4f1b-9402-9d1139918ba4.webp`
+  (837.130 bytes).
 - Os testes em `tests/` são só para rodar localmente e **não** vão para o
   `main`.
 
@@ -74,7 +86,8 @@ passar pela `dev`).
    precisa de mais nada ao lado).
 2. Na primeira abertura, crie o código de acesso; depois teste
    fechar/reabrir (o painel pede o código).
-3. Confira o banner PV BRIAN, o cérebro, os 10 provedores, o mascote, os
+3. Confira o banner PV BRIAN, a imagem oficial do PV BRIAN logo abaixo
+   dele, o cérebro, os 10 provedores, o mascote, os
    10 agentes do painel lateral e os 4 quadros inferiores.
 4. Pergunte numa sala qualquer pelo gateway e confira que o Desempenho
    passa a mostrar a última resposta com o modelo e os tokens, e que o
