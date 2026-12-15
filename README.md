@@ -89,10 +89,19 @@ versão publicada no GitHub Pages. Nada publicado.
 ### Divisão 10/20 e estado do agente (F2/F3)
 - Cada agente tem `prioridade` ("prioritario" para 01, 02, 04, 06, 07, 13,
   15, 16, 18, 21 e "reserva" para os outros 20) e `estado` ("trabalhando"
-  para os 10 prioritários, "standby" para os 20 em reserva).
+  para os 30, desde a ativação dos 20 restantes em 14/12/2026).
 - Cada sala mostra os selos "Prioritário"/"Reserva" e
-  "Trabalhando"/"Standby" — também dentro da sala aberta e no backup
+  "Trabalhando" — também dentro da sala aberta e no backup
   exportado.
+
+### Ativação dos 30 agentes (14/12/2026)
+- Por ordem expressa do proprietário, os 20 agentes em reserva (03, 05, 08,
+  09, 10, 11, 12, 14, 17, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+  passaram para "trabalhando". Os 30 agentes estão em "trabalhando" e nenhum
+  em "standby". A divisão 10/20 (prioridade e selos "Prioritário"/"Reserva")
+  não mudou.
+- Ressalva honesta: é o estado visual em modo simulado — sem IA real e
+  sem ligação com a loja.
 
 ### Ativação dos 10 prioritários (14/12/2026)
 - Por ordem expressa do proprietário, os 10 prioritários passaram para
@@ -105,14 +114,14 @@ versão publicada no GitHub Pages. Nada publicado.
 1. Abra a branch `dev` no GitHub e baixe o `index.html`.
 2. Abra o arquivo no navegador (ou sirva a pasta com um servidor estático
    local) e crie o código de acesso na primeira abertura.
-3. Nas salas, confira os selos: 10 "Prioritário", 20 "Reserva", 10
-   "Trabalhando", 20 "Standby".
+3. Nas salas, confira os selos: 10 "Prioritário", 20 "Reserva", 30
+   "Trabalhando", 0 "Standby".
 4. Em Tarefas, avance uma tarefa pelos 6 estados e confira as
    confirmações em "Autorizada" e "Executada e comprovada", o registro no
    histórico e a persistência após fechar/reabrir (o painel pede o
    código).
 5. Exporte/importe o backup e confira que o estado de aprovação, a
-   prioridade e o standby viajam no arquivo (hash SHA-256 conferido).
+   prioridade e o estado viajam no arquivo (hash SHA-256 conferido).
 
 ## Regras do projeto
 
