@@ -69,6 +69,42 @@ A versão publicada (GitHub Pages) continua sendo a `main`. Para testar a
    fechar/reabrir (o painel pede o código), exportar/importar backup e
    conferir o hash no histórico.
 
+## Etapa 2B — máquina de aprovação + 10/20 + standby (branch `dev`)
+
+Também na branch `dev`, em cima da 2A. A branch `main` continua sendo a
+versão publicada no GitHub Pages. Nada foi ativado, nada publicado.
+
+### Máquina de 6 estados de aprovação (F1)
+- Cada tarefa tem um estado de aprovação: Consulta → Sugestão →
+  Simulação → Aguardando aprovação → Autorizada → Executada e comprovada.
+- Tarefas existentes e novas começam em "Consulta"; backups antigos sem o
+  campo migram para "Consulta" na importação.
+- O estado aparece no cartão da tarefa (quadro, sala e memória) e avança
+  pelo botão "Avançar", um estado por vez, sem pular. "Autorizada" e
+  "Executada e comprovada" pedem confirmação do proprietário.
+- Cada avanço fica registrado no histórico. Em modo simulado os avanços
+  são manuais — nada é executado de verdade.
+
+### Divisão 10/20 e estado do agente (F2/F3)
+- Cada agente tem `prioridade` ("prioritario" para 01, 02, 04, 06, 07, 13,
+  15, 16, 18, 21 e "reserva" para os outros 20) e `estado` ("standby").
+- Cada sala mostra os selos "Prioritário"/"Reserva" e "Standby" — também
+  dentro da sala aberta e no backup exportado.
+- Todos os 30 agentes continuam em standby: nenhum foi ativado.
+
+### Como testar a prévia da branch `dev`
+1. Abra a branch `dev` no GitHub e baixe o `index.html`.
+2. Abra o arquivo no navegador (ou sirva a pasta com um servidor estático
+   local) e crie o código de acesso na primeira abertura.
+3. Nas salas, confira os selos: 10 "Prioritário", 20 "Reserva", 30
+   "Standby".
+4. Em Tarefas, avance uma tarefa pelos 6 estados e confira as
+   confirmações em "Autorizada" e "Executada e comprovada", o registro no
+   histórico e a persistência após fechar/reabrir (o painel pede o
+   código).
+5. Exporte/importe o backup e confira que o estado de aprovação, a
+   prioridade e o standby viajam no arquivo (hash SHA-256 conferido).
+
 ## Regras do projeto
 
 - Orçamento **R$ 0**: nenhuma API paga, crédito ou assinatura.
