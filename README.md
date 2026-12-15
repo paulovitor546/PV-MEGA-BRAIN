@@ -39,7 +39,8 @@ passar pela `dev`).
   dourados) — é a identidade da referência e não segue o modo claro do
   sistema.
 - **Cérebro holográfico gigante em SVG** no centro (sem imagens externas),
-  com órbitas animadas e o núcleo "PV".
+  com órbitas animadas e o núcleo "PV" — e agora o cérebro **GIRA**
+  (360° em 24 s, sem parar; ver seção própria abaixo).
 - **Painéis laterais:** à esquerda, "Provedores de IA" com os 11
   provedores e o status real de cada um (Gemini e Groq conectados;
   ChatGPT sem crédito; Claude, Meta, Muse, Grok, Perplexity, DeepSeek,
@@ -110,12 +111,15 @@ passar pela `dev`).
 5. Em 390 px (celular), confira que não há rolagem horizontal e que os
    painéis empilham em 1 coluna.
 6. Testes automatizados (Chromium headless, gateway mockado, nunca o
-   real): `node tests/panel-direto-unit.js` — **33/33**;
-   `node tests/panel-direto-e2e.js` — **163/163, zero erros de JS no
+   real): `node tests/panel-direto-unit.js` — **37/37**;
+   `node tests/panel-direto-e2e.js` — **179/179, zero erros de JS no
    console** (42 do piloto direto + 37 do redesign PV BRIAN + 23 da
    execução real de tarefas + 39 da réplica viva / Nível 2 + 22 da
    imagem com toques: 7 zonas com os comandos reais, cérebro da imagem
-   para o Olho de Deus e volta, 390 px).
+   para o Olho de Deus e volta, 390 px + 16 do cérebro girando e do fim
+   do "volta ao começo": giro do cérebro, vida na imagem, aba lateral e
+   envio sem zerar a rolagem, fechar a sala voltando para o mesmo lugar,
+   390 px).
 7. Teste a execução real: crie uma tarefa em Tarefas (com detalhes, se
    quiser), avance até "Autorizada" e toque em "▶ Executar" — o resultado
    da IA aparece salvo no cartão, com modelo e tokens.
@@ -162,8 +166,11 @@ verdade. O que o dono sentia no iPhone era a soma disto, tudo eliminado
 nesta versão:
 1. `goto()` trocava a seção inteira visível e zerava a rolagem
    (`scrollTo({top:0})`) — a tela mudava de uma vez, igual a um reload.
-   Agora a réplica troca de aba com `goto(aba, true)` (sem zerar a
-   rolagem); as abas da lateral continuam como antes.
+   Agora NENHUM toque zera a rolagem: as abas da lateral, os botões
+   `[data-goto]` e o envio de mensagem dentro de uma sala chamam
+   `goto(..., true)`; só resta um `scrollTo({top:0})` no arquivo, no
+   ramo do `goto` sem `noScroll` (primeira abertura), que nenhum toque
+   chama.
 2. A Visão geral tinha DUAS imagens gigantes embutidas (~2 MB): trocar
    de seção forçava o Safari a redecodificar/repintar tudo ao voltar
    (flash branco). A imagem oficial voltou, mas agora é UMA só (webp,
@@ -183,6 +190,25 @@ nesta versão:
 6. O drawer não travava a rolagem do corpo: a página de baixo continuava
    rolando. Agora `openRoom()` trava (`body.overflow = hidden`) e
    `closeRoom()` destrava; em 390 px o drawer cobre toda a viewport.
+7. Abrir uma sala zerava a rolagem no iOS: ao travar o corpo, a página
+   pulava para o topo e ficava lá ao fechar — o "volta ao começo" do
+   dono. Agora `openRoom()` guarda a rolagem de antes de abrir
+   (`roomReturnY`) e `closeRoom()` volta para o mesmo lugar; abrir uma
+   sala que já está aberta não apaga a posição guardada.
+
+### O cérebro gira e a imagem tem vida (15/12/2026, pedido do dono: "o cérebro tem que girar")
+- **Cérebro do Painel vivo GIRA:** o contorno do cérebro e o anel giram
+  360° em 24 s, sem parar, além do pulsar do núcleo e das órbitas que
+  já giravam. O núcleo "PV" continua no centro, pulsando, sem virar de
+  cabeça para baixo.
+- **Vida sobre o cérebro desenhado na imagem:** a foto é parada, então
+  dois anéis giram (24 s e 36 s, sentidos opostos) e um brilho verde
+  pulsa sobre a área do cérebro da imagem (33–67% em x, 18–62% em y),
+  sem cobrir o desenho e sem bloquear os toques (o efeito fica abaixo
+  das zonas, com `pointer-events:none`).
+- **Sem "volta ao começo":** tocar numa aba, numa zona, num botão ou
+  numa sala não zera mais a rolagem; fechar uma sala volta para onde o
+  dono estava.
 
 ### O gesto cérebro → Olho de Deus (confirmado pelo dono, agora no cérebro da imagem)
 - **Toque simples no cérebro da imagem** (sem arrastar): abre a Sala
@@ -221,10 +247,15 @@ nesta versão:
    imagem": volta a imagem.
 6. Com uma sala aberta, confira que a página de baixo não rola e que só
    a sala aparece em tela cheia; feche e confira que a rolagem volta.
-7. Role a página e toque em "... e muito mais!", "Ver Relatórios" ou
-   "Configurações": a aba muda mas a rolagem NÃO volta para o topo.
+7. Role a página e toque numa aba lateral, em "... e muito mais!",
+   "Ver Relatórios" ou "Configurações": a aba muda mas a rolagem NÃO
+   volta para o topo. Envie uma mensagem dentro de uma sala: ao fechar,
+   a rolagem continua onde estava.
 8. Em 390 px, confira que a imagem ocupa a largura total, sem rolagem
    horizontal.
+9. Olhe o cérebro do Painel vivo: ele gira sem parar (além de pulsar).
+   Olhe o cérebro da imagem: dois anéis giram e um brilho verde pulsa
+   sobre ele.
 
 ## Execução real de tarefas (15/12/2026, autorizado pelo proprietário — "Sim, constrói a execução real")
 
