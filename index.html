@@ -284,6 +284,11 @@
     border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.55;margin-top:14px;overflow-wrap:anywhere}
   .ai-reply{border:1px solid var(--line);background:var(--panel);border-radius:14px;
     padding:14px 16px;margin-top:14px;line-height:1.6;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+  /* Voz (15/12/2026, pedido do dono — igual ao JARVIS, que fala):
+     interruptor e botão "Ouvir" da sala. */
+  .voice-toggle{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+  .voice-toggle input{width:18px;height:18px;accent-color:var(--accent)}
+  .voice-row .note{margin-top:6px}
   .ai-reply b{display:block;margin-bottom:6px}
   .ai-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .ai-actions .btn{flex:1 1 auto}
@@ -344,7 +349,7 @@
      imagem continua visível ao redor) e outro no lugar do cérebro vivo
      do Painel vivo (provedores, agentes e os 4 painéis continuam ao
      redor). Nada some, nada pula a página. */
-  .brian-art-globe-overlay{position:absolute;left:28%;top:10%;width:44%;height:60%;z-index:5;touch-action:pan-y;-webkit-user-select:none;user-select:none;background:radial-gradient(50% 50% at 50% 50%,rgba(2,8,5,.72),rgba(2,8,5,.28) 70%,rgba(2,8,5,0));border-radius:50%}
+  .brian-art-globe-overlay{position:absolute;left:28%;top:10%;width:44%;height:60%;z-index:5;touch-action:pan-y;-webkit-user-select:none;user-select:none;background:radial-gradient(50% 50% at 50% 50%,rgba(2,6,23,.72),rgba(2,6,23,.28) 70%,rgba(2,6,23,0));border-radius:50%}
   .brian-art-globe-overlay.off{display:none}
   .brian-art-globe-overlay:not(.off){animation:brianGlobeIn .35s ease}
   .brian-art-globe-overlay canvas{width:100%;height:100%;display:block}
@@ -488,6 +493,43 @@
     .drawer{width:100vw;padding:18px;
       padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
+  /* ---------- Nível 3 — Tela cheia na horizontal (15/12/2026, ordem
+     do dono): virar o celular para o lado mostra o painel inteiro em
+     paisagem — menu lateral + conteúdo lado a lado, imagem/globo
+     grandes, comandos maiores, nada cortado. No Safari do iPhone não
+     há tela cheia de página (a API não abre), então a paisagem em si
+     já ocupa a tela toda, sem depender do botão. Virar de volta para
+     o retrato volta ao layout normal. Fica DEPOIS do bloco mobile para
+     prevalecer quando os dois valem (celular deitado). */
+  @media (orientation:landscape) and (max-height:520px){
+    .layout{grid-template-columns:210px minmax(0,1fr)}
+    .side{position:sticky;top:0;height:100dvh;border-right:1px solid var(--line);border-bottom:0;padding:14px 12px;overflow-y:auto}
+    nav.tabs{flex-direction:column;flex-wrap:nowrap}
+    .tab{width:100%;padding:10px 12px;font-size:15px}
+    .tab .count{display:inline-block}
+    .side-foot{display:block}
+    main{padding:16px clamp(14px,2.5vw,28px) 40px;max-width:none}
+    .hero{grid-template-columns:1.25fr .75fr}
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .grid2,.ia-grid{grid-template-columns:1fr 1fr}
+    .board{grid-template-columns:1fr 1fr}
+    .brian-stage{grid-template-columns:.8fr 1.5fr .8fr;grid-template-areas:"left center right"}
+    .brian-agent{flex-wrap:wrap;row-gap:2px}
+    .brian-agent .agent-role{white-space:normal}
+    .stats>*,
+    .grid2>*,
+    .ia-grid>*,
+    .board>*,
+    .brian-bottom>*{min-width:0}
+    .brian-bottom{grid-template-columns:repeat(2,1fr)}
+    #view-visao{margin-left:0;margin-right:0}
+    #view-visao .brian-art-banner{border-radius:22px;border-left:1px solid var(--line);border-right:1px solid var(--line);padding-left:clamp(16px,3vw,32px);padding-right:clamp(16px,3vw,32px)}
+    #view-visao .brian-art-banner .brian-art-img{border-radius:14px}
+    #view-visao .brian-live{margin-left:0;margin-right:0}
+    #view-visao .brian-foot{margin-left:0;margin-right:0}
+    .drawer{width:min(680px,94vw)}
+    .btn{min-height:2.75rem;font-size:15px}
+  }
 </style>
 </head>
 <body>
@@ -556,6 +598,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V4"/><path d="M4 4h13l-2.5 4L17 12H4"/></svg>
         Etapas do projeto</button>
     </nav>
+    <button class="btn small" id="fullscreen-btn" type="button" style="width:100%">⛶ Tela cheia</button>
     <div class="side-foot">
       <b><span class="dot" aria-hidden="true"></span><span id="side-etapa">Gateway ativo</span></b>
       <p id="side-etapa-text">3 provedores: Gemini e Groq conectados; ChatGPT sem crédito.</p>
@@ -1009,6 +1052,10 @@
     </form>
     <div class="ai-error" id="gw-error" role="alert" hidden></div>
     <div class="ai-reply" id="gw-reply" aria-live="polite" hidden></div>
+    <div class="voice-row" id="gw-voice-row" style="margin-top:12px">
+      <label class="voice-toggle"><input type="checkbox" id="gw-voice-toggle"> 🔊 Voz: ler as respostas em voz alta (português)</label>
+      <div class="note" id="gw-voice-note" style="margin-top:6px">A voz é só leitura no seu aparelho, pela voz em português dele — nada é gravado nem enviado para lugar nenhum.</div>
+    </div>
   </section>
 
   <h3>Permissões deste agente</h3>
@@ -1777,6 +1824,24 @@ document.querySelectorAll(".tab").forEach(function(b){
 document.querySelectorAll("[data-goto]").forEach(function(b){
   b.addEventListener("click",function(){ goto(b.dataset.goto, true); });
 });
+/* Tela cheia (Nível 3, 15/12/2026, pedido do dono): tenta
+   requestFullscreen onde o navegador deixa (computador/Android). No
+   Safari do iPhone a API não abre tela cheia para páginas — nesse caso
+   avisa com honestidade e o caminho é virar o celular para o lado, que
+   o layout de paisagem já ocupa a tela toda. */
+document.getElementById("fullscreen-btn").addEventListener("click", function(){
+  var el = document.documentElement;
+  function naoDa(){
+    toast("Este navegador não abre tela cheia para páginas — vire o celular para o lado que o painel ocupa a tela toda.");
+  }
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    if(el.requestFullscreen){
+      var p = el.requestFullscreen();
+      if(p && p.catch) p.catch(function(){ naoDa(); });
+    } else naoDa();
+  }catch(e){ naoDa(); }
+});
 /* ================= PV BRIAN — painéis da Visão geral (redesign 15/12/2026) =================
    Só dados reais, medidos neste navegador: nada de CPU, rede ou memória inventados. */
 function brianLocalBytes(){
@@ -2055,11 +2120,10 @@ var brianLiveData={
   quakes:{status:"idle", items:[], updatedAt:0},
   iss:{status:"idle", item:null, updatedAt:0},
   eonet:{status:"idle", items:[], updatedAt:0},
-  flights:{status:"idle", items:[], updatedAt:0, total:0}
+  flights:{status:"idle", items:[], updatedAt:0, total:0, fonte:""}
 };
 var brianLiveTimers=[];
 var brianLiveStarted=false;
-var brianLiveFlightsBlocked=false;
 function brianLiveFetch(url, ms){
   var ctrl=null, timer=0;
   try{ ctrl=new AbortController(); }catch(e){ ctrl=null; }
@@ -2107,27 +2171,98 @@ function brianLiveUpdateEonet(){
     brianLiveData.eonet={status:"erro", items:[], updatedAt:0};
   }).then(function(){ brianLiveRenderLegend(); });
 }
-function brianLiveUpdateFlights(){
-  if(brianLiveFlightsBlocked){
-    brianLiveData.flights={status:"erro", items:[], updatedAt:0, total:0};
-    return Promise.resolve();
+/* ---- Voos ao vivo (Nível 3, 15/12/2026, ordem do dono: "a fonte dos
+   voos TEM que funcionar no máximo"): testadas AO VIVO em 15/12/2026 —
+   OpenSky direto funciona mas o CORS dele só libera o próprio domínio
+   (o navegador bloqueia); airplanes.live e corsproxy.io/cors.lol agora
+   pedem chave; adsb.lol e adsb.one não liberam CORS; FR24 não libera
+   CORS; os proxies codetabs/corsproxy.com/cors.eu.org não alcançam o
+   OpenSky (521/522/redirecionamento). O que resta de pé: o proxy
+   público allorigins (CORS liberado) na frente do OpenSky e do adsb.lol
+   — ele é instável (522 e limite de uso), então o painel tenta as
+   fontes em ordem e, se todas falharem, mantém o aviso honesto sem
+   inventar voo. A correção confiável, se o dono quiser, é um repasse
+   no gateway do Supabase (no servidor não há CORS). */
+var brianFlightPoints=[
+  {lat:40.7, lon:-74.0},   /* Nova York */
+  {lat:51.5, lon:-0.1},    /* Londres */
+  {lat:-23.5, lon:-46.6},  /* São Paulo */
+  {lat:25.2, lon:55.3},    /* Dubai */
+  {lat:35.7, lon:139.7},   /* Tóquio */
+  {lat:-33.9, lon:151.2}   /* Sydney */
+];
+function brianFlightsFromOpenSky(d){
+  var st=(d&&d.states)||[], items=[], step=Math.max(1, Math.floor(st.length/400));
+  for(var i=0;i<st.length;i+=step){
+    var s=st[i];
+    if(s&&typeof s[6]==="number"&&typeof s[5]==="number"){
+      items.push({lat:s[6], lon:s[5],
+        callsign:(typeof s[1]==="string"?s[1].trim():""),
+        alt:(typeof s[7]==="number"?Math.round(s[7]):null),
+        speed:(typeof s[9]==="number"?Math.round(s[9]*3.6):null)});
+    }
+    if(items.length>=400) break;
   }
-  /* Sonda primeiro com uma caixinha de 1°×1° (resposta minúscula): se o
-     navegador bloquear (CORS), nem baixa o mapa inteiro de voos. */
+  return {items:items, total:st.length};
+}
+function brianFlightsFromAdsb(d){
+  var ac=(d&&d.ac)||[], items=[], seen={};
+  for(var i=0;i<ac.length;i++){
+    var a=ac[i];
+    if(!a||typeof a.lat!=="number"||typeof a.lon!=="number") continue;
+    var key=(a.hex||"")+(a.flight||"")+a.lat+","+a.lon;
+    if(seen[key]) continue; seen[key]=1;
+    items.push({lat:a.lat, lon:a.lon,
+      callsign:(typeof a.flight==="string"?a.flight.trim():""),
+      alt:(typeof a.alt_baro==="number"?a.alt_baro:null),
+      speed:(typeof a.gs==="number"?Math.round(a.gs*1.852):null)});
+    if(items.length>=400) break;
+  }
+  return {items:items, total:(typeof d.total==="number"?d.total:items.length)};
+}
+function brianLiveTryFlights(url, parse, ms){
+  return brianLiveFetch(url, ms||12000).then(function(d){
+    var r=parse(d);
+    if(!r.items.length) throw new Error("sem voos");
+    return r;
+  });
+}
+function brianLiveUpdateFlights(){
+  /* 1) OpenSky direto (sonda 1°×1° primeiro): só funciona se o CORS
+     dele um dia liberar o painel — a sonda é minúscula e falha rápido. */
   return brianLiveFetch(brianLiveUrls.flights+"?lamin=0&lomin=0&lamax=1&lomax=1", 8000).then(function(){
     return brianLiveFetch(brianLiveUrls.flights, 15000);
   }).then(function(d){
-    var st=d.states||[];
-    var items=[], step=Math.max(1, Math.floor(st.length/400));
-    for(var i=0;i<st.length;i+=step){
-      var s=st[i];
-      if(s&&typeof s[6]==="number"&&typeof s[5]==="number") items.push({lat:s[6], lon:s[5]});
-      if(items.length>=400) break;
-    }
-    brianLiveData.flights={status:"ok", items:items, updatedAt:Date.now(), total:st.length};
+    var r=brianFlightsFromOpenSky(d);
+    if(!r.items.length) throw new Error("sem voos");
+    brianLiveData.flights={status:"ok", items:r.items, updatedAt:Date.now(), total:r.total, fonte:"OpenSky"};
   }).catch(function(){
-    brianLiveFlightsBlocked=true;
-    brianLiveData.flights={status:"erro", items:[], updatedAt:0, total:0};
+    /* 2) OpenSky através do proxy público allorigins (CORS liberado). */
+    return brianLiveTryFlights("https://api.allorigins.win/raw?url="+encodeURIComponent(brianLiveUrls.flights), brianFlightsFromOpenSky, 15000)
+      .then(function(r){
+        brianLiveData.flights={status:"ok", items:r.items, updatedAt:Date.now(), total:r.total, fonte:"OpenSky via allorigins"};
+      });
+  }).catch(function(){
+    /* 3) adsb.lol através do allorigins: 6 pontos no mundo, raio 300 mn. */
+    var jobs=brianFlightPoints.map(function(p){
+      var u="https://api.adsb.lol/v2/point/"+p.lat+"/"+p.lon+"/300";
+      return brianLiveFetch("https://api.allorigins.win/raw?url="+encodeURIComponent(u), 12000).catch(function(){ return null; });
+    });
+    return Promise.all(jobs).then(function(res){
+      var items=[], seen={}, total=0;
+      res.forEach(function(d){
+        if(!d) return;
+        var r=brianFlightsFromAdsb(d); total+=r.total;
+        r.items.forEach(function(it){
+          var key=(it.callsign||"")+it.lat+","+it.lon;
+          if(seen[key]) return; seen[key]=1; items.push(it);
+        });
+      });
+      if(!items.length) throw new Error("sem voos");
+      brianLiveData.flights={status:"ok", items:items.slice(0,400), updatedAt:Date.now(), total:total, fonte:"adsb.lol via allorigins"};
+    });
+  }).catch(function(){
+    brianLiveData.flights={status:"erro", items:[], updatedAt:0, total:0, fonte:""};
   }).then(function(){ brianLiveRenderLegend(); });
 }
 function brianLiveStart(){
@@ -2154,7 +2289,7 @@ function brianLiveSummary(){
   parts.push(q.status==="ok" ? (q.items.length+" terremotos (24h)") : (q.status==="idle" ? "terremotos: carregando…" : "terremotos: sem dados ao vivo no momento"));
   parts.push(s.status==="ok" && s.item ? ("ISS "+s.item.lat.toFixed(1)+"°, "+s.item.lon.toFixed(1)+"°") : (s.status==="idle" ? "ISS: carregando…" : "ISS: sem dados ao vivo no momento"));
   parts.push(e.status==="ok" ? (e.items.length+" eventos EONET") : (e.status==="idle" ? "EONET: carregando…" : "EONET: sem dados ao vivo no momento"));
-  parts.push(f.status==="ok" ? (f.items.length+" voos") : "voos: indisponível neste navegador");
+  parts.push(f.status==="ok" ? (f.items.length+" voos no mapa ("+(f.fonte||"")+")") : "voos: indisponível neste navegador");
   return "AO VIVO · "+parts.join(" · ");
 }
 function brianLiveRenderLegend(){
@@ -2168,7 +2303,7 @@ function brianLiveRenderLegend(){
   html+= q.status==="ok" ? line("#f97316","Terremotos (24h)", q.items.length+" — tamanho pela magnitude") : line("#f97316","Terremotos (24h)", q.status==="idle" ? "carregando…" : fail());
   html+= s.status==="ok" && s.item ? line("#f0b429","ISS", "sobre "+s.item.lat.toFixed(1)+"°, "+s.item.lon.toFixed(1)+"°") : line("#f0b429","ISS", s.status==="idle" ? "carregando…" : fail());
   html+= e.status==="ok" ? line("#ff6b35","Queimadas · tempestades · vulcões", e.items.length+" eventos abertos (NASA EONET)") : line("#ff6b35","Queimadas · tempestades · vulcões", e.status==="idle" ? "carregando…" : fail());
-  html+= f.status==="ok" ? line("#ffffff","Voos ao vivo", f.items.length+" no mapa") : line("#ffffff","Voos ao vivo", '<span class="lg-fail">indisponível neste navegador</span>');
+  html+= f.status==="ok" ? line("#ffffff","Voos ao vivo", f.items.length+" no mapa ("+(f.fonte||"")+") · "+f.total+" no total") : line("#ffffff","Voos ao vivo", '<span class="lg-fail">indisponível neste navegador</span>');
   if(el) el.innerHTML=html;
   if(cap && brianGlobeState.mode==="globe-art") cap.textContent=brianLiveSummary();
   var anyOk=[q,e,s,f].some(function(x){ return x.status==="ok"; });
@@ -2219,18 +2354,22 @@ function brianMarkerScreen(lat, lon){
   var y2=y*Math.cos(tilt)-z*Math.sin(tilt), z2=y*Math.sin(tilt)+z*Math.cos(tilt);
   return {x:cx+R*x, y:cy+R*y2, v:z2};
 }
+/* Costas dos continentes, simplificadas (Natural Earth 110m,
+   tolerancia 1,2 graus): 126 linhas, 870 pontos, [latitude, longitude].
+   O globo desenha so o lado da frente, em azul claro. */
+var BRIAN_LAND=[[[-80.0,-59.6],[-80.3,-66.3],[-80.0,-59.6]],[[-79.5,-159.2],[-78.6,-163.7],[-79.5,-159.2]],[[-78.0,-45.2],[-80.0,-43.3],[-80.6,-54.2],[-78.0,-45.2]],[[-73.5,-121.2],[-73.5,-118.7],[-73.7,-122.6],[-73.5,-121.2]],[[-73.5,-125.6],[-73.9,-124.0],[-73.5,-127.3],[-73.5,-125.6]],[[-71.9,-99.0],[-72.5,-96.2],[-71.9,-102.3],[-71.9,-99.0]],[[-71.0,-68.5],[-72.5,-71.1],[-71.7,-75.0],[-68.9,-70.3],[-71.0,-68.5]],[[-84.7,-180.0],[-85.0,-143.1],[-83.7,-153.6],[-82.0,-152.9],[-81.1,-156.8],[-80.3,-146.4],[-79.1,-155.3],[-76.9,-158.4],[-77.4,-151.3],[-75.2,-144.9],[-73.7,-113.9],[-74.9,-100.1],[-72.6,-103.7],[-73.0,-68.9],[-72.0,-67.1],[-69.7,-68.5],[-66.9,-67.3],[-63.3,-57.8],[-68.0,-65.7],[-73.7,-60.8],[-76.7,-77.2],[-77.9,-73.7],[-79.2,-78.0],[-83.2,-58.2],[-80.3,-28.6],[-78.3,-35.8],[-75.1,-17.5],[-70.9,-6.9],[-70.5,27.1],[-68.5,33.9],[-69.8,38.6],[-65.8,54.5],[-67.9,68.9],[-71.9,67.9],[-72.3,69.9],[-66.2,88.0],[-67.3,119.8],[-65.3,135.1],[-67.0,137.5],[-71.7,171.2],[-76.2,163.6],[-78.8,167.0],[-80.9,159.8],[-84.5,178.3],[-84.7,-180.0]],[[-53.8,-67.8],[-54.7,-65.1],[-55.5,-69.2],[-52.8,-74.7],[-53.8,-67.8]],[[-51.1,-58.5],[-51.8,-61.2],[-51.1,-58.5]],[[-49.7,70.3],[-48.6,68.9],[-49.7,70.3]],[[-40.8,145.4],[-40.9,148.3],[-43.2,147.9],[-43.5,146.0],[-40.8,145.4]],[[-40.9,173.0],[-41.3,174.2],[-43.9,173.1],[-46.6,169.3],[-46.2,166.7],[-40.9,173.0]],[[-36.2,174.6],[-37.7,178.5],[-41.7,175.2],[-34.5,172.6],[-36.2,174.6]],[[-22.2,167.1],[-20.1,164.0],[-22.2,167.1]],[[-17.3,178.4],[-18.2,177.4],[-17.3,178.4]],[[-16.6,-180.0],[-16.4,179.4],[-16.6,-180.0]],[[-16.5,167.8],[-16.5,167.8]],[[-14.9,167.1],[-14.9,167.1]],[[-13.6,50.1],[-24.9,47.1],[-25.0,44.0],[-16.2,44.4],[-12.0,49.2],[-13.6,50.1]],[[-13.8,143.6],[-26.1,153.1],[-30.9,153.1],[-37.4,150.0],[-39.0,146.3],[-38.0,140.6],[-34.4,138.2],[-35.3,136.8],[-32.9,137.8],[-34.9,136.0],[-31.5,131.3],[-35.1,118.0],[-34.2,115.0],[-21.8,114.1],[-19.7,120.9],[-14.2,125.7],[-15.0,129.6],[-11.1,132.4],[-11.9,136.5],[-15.0,135.5],[-17.7,140.2],[-10.7,142.5],[-13.8,143.6]],[[-10.5,162.1],[-10.5,162.1]],[[-10.2,120.7],[-9.6,119.0],[-10.2,120.7]],[[-9.9,160.9],[-9.2,159.7],[-9.9,160.9]],[[-9.6,161.7],[-8.3,160.6],[-9.6,161.7]],[[-10.1,124.4],[-8.4,127.3],[-10.1,124.4]],[[-8.1,117.9],[-8.7,119.1],[-9.0,116.7],[-8.1,117.9]],[[-8.1,122.9],[-8.8,119.9],[-8.1,122.9]],[[-8.3,159.9],[-7.4,158.2],[-8.3,159.9]],[[-7.3,157.5],[-6.6,156.5],[-7.3,157.5]],[[-6.8,108.6],[-8.4,115.7],[-6.9,105.4],[-6.8,108.6]],[[-6.2,134.7],[-6.2,134.7]],[[-6.8,155.9],[-5.1,154.5],[-6.8,155.9]],[[-5.5,152.0],[-5.7,148.3],[-4.2,151.5],[-5.5,152.0]],[[-3.5,127.2],[-3.2,126.0],[-3.5,127.2]],[[-3.1,130.5],[-3.4,127.9],[-3.1,130.5]],[[-4.5,153.1],[-2.7,150.7],[-4.5,153.1]],[[-1.2,134.1],[-3.4,135.5],[-1.7,138.3],[-3.9,144.6],[-10.6,150.7],[-7.6,144.7],[-9.3,142.6],[-8.4,137.6],[-5.4,137.9],[-4.1,133.0],[-2.8,132.0],[-2.2,133.7],[-0.9,130.5],[-1.2,134.1]],[[1.4,125.2],[0.2,120.2],[-1.4,120.9],[-0.6,123.3],[-1.9,121.5],[-5.3,123.2],[-2.6,121.0],[-5.4,119.4],[0.6,120.0],[1.4,125.2]],[[1.1,128.7],[-0.9,128.1],[2.2,127.9],[1.1,128.7]],[[-5.9,105.8],[-4.2,102.6],[5.5,95.3],[0.1,103.8],[-5.9,105.8]],[[1.8,117.9],[0.9,119.0],[-4.0,116.1],[-2.9,110.2],[-0.5,109.1],[2.0,109.7],[6.9,116.7],[5.4,119.2],[1.8,117.9]],[[8.4,126.4],[5.6,125.4],[7.8,123.6],[7.2,121.9],[9.8,125.4],[8.4,126.4]],[[6.2,81.2],[9.8,80.1],[6.2,81.2]],[[10.1,-60.9],[10.1,-60.9]],[[10.3,124.0],[9.7,122.4],[10.3,124.0]],[[9.3,118.5],[8.4,117.2],[11.4,119.5],[9.3,118.5]],[[11.9,121.9],[11.6,123.1],[10.4,122.0],[11.9,121.9]],[[12.2,125.5],[10.1,124.8],[12.6,124.3],[12.2,125.5]],[[13.1,121.5],[13.5,120.3],[13.1,121.5]],[[18.5,121.3],[14.3,121.7],[12.5,124.1],[15.0,120.1],[18.5,121.3]],[[18.2,-65.6],[18.4,-67.2],[18.2,-65.6]],[[17.9,-76.9],[18.2,-78.3],[17.9,-76.9]],[[19.9,-72.6],[18.6,-68.3],[18.3,-74.5],[19.9,-72.6]],[[18.7,110.3],[19.4,108.6],[20.1,110.8],[18.7,110.3]],[[19.1,-155.5],[20.3,-155.9],[19.1,-155.5]],[[20.6,-156.1],[20.6,-156.1]],[[21.2,-156.8],[21.2,-156.8]],[[21.3,-157.7],[21.3,-157.7]],[[22.0,-159.3],[22.0,-159.3]],[[22.8,-79.7],[20.3,-74.2],[19.9,-77.8],[22.6,-81.8],[21.9,-85.0],[22.8,-79.7]],[[23.8,-77.5],[25.2,-78.2],[23.8,-77.5]],[[22.8,121.2],[25.3,121.5],[22.8,121.2]],[[26.6,-77.8],[26.6,-77.8]],[[26.6,-77.0],[26.6,-77.0]],[[34.1,134.6],[33.0,132.4],[34.1,134.6]],[[35.7,34.6],[35.1,32.3],[35.7,34.6]],[[35.7,23.7],[35.3,26.3],[35.7,23.7]],[[38.2,15.5],[36.6,15.1],[37.6,12.4],[38.2,15.5]],[[41.2,9.2],[38.9,8.8],[41.2,9.2]],[[37.1,141.0],[35.1,140.3],[33.5,135.8],[33.9,131.0],[31.4,130.2],[33.3,129.4],[35.5,135.7],[41.4,141.4],[37.1,141.0]],[[42.2,9.6],[42.2,9.6]],[[44.2,143.9],[43.3,145.5],[41.6,140.0],[45.6,142.0],[44.2,143.9]],[[46.5,-63.7],[46.4,-62.0],[46.5,-63.7]],[[49.1,-61.8],[49.9,-64.5],[49.1,-61.8]],[[48.5,-123.5],[50.8,-128.4],[48.5,-123.5]],[[50.7,-56.1],[49.2,-53.5],[46.7,-53.1],[47.6,-59.3],[50.7,-56.1]],[[54.0,-132.7],[52.2,-131.2],[54.0,-132.7]],[[50.7,143.6],[49.0,144.7],[49.3,143.2],[46.1,143.5],[46.0,142.1],[54.2,142.2],[50.7,143.6]],[[52.3,-6.8],[51.8,-10.0],[53.9,-9.7],[55.2,-6.7],[52.3,-6.8]],[[55.6,12.7],[55.8,10.9],[55.6,12.7]],[[57.1,-153.0],[57.5,-154.7],[57.1,-153.0]],[[58.6,-3.0],[56.0,-3.1],[51.3,1.4],[50.0,-5.2],[54.0,-2.9],[56.8,-6.2],[58.6,-3.0]],[[59.9,-165.6],[60.2,-167.5],[59.9,-165.6]],[[62.2,-79.3],[62.2,-79.3]],[[62.7,-81.9],[62.5,-84.0],[62.7,-81.9]],[[63.8,-171.7],[63.3,-168.7],[63.8,-171.7]],[[65.7,-85.2],[63.7,-80.1],[63.5,-87.2],[65.7,-85.2]],[[66.5,-14.5],[65.1,-13.6],[63.5,-18.7],[65.6,-24.3],[66.5,-14.5]],[[67.1,-75.9],[67.6,-77.2],[67.1,-75.9]],[[69.0,-180.0],[66.0,-169.9],[64.3,-173.0],[65.9,-179.9],[65.0,180.0],[64.6,177.4],[62.3,179.2],[59.9,163.5],[54.9,162.1],[51.0,156.8],[56.8,155.9],[62.6,164.5],[60.5,160.1],[61.4,156.7],[59.1,155.0],[59.0,142.2],[54.7,135.1],[54.2,139.9],[52.2,141.4],[46.3,138.2],[39.8,127.5],[35.1,129.1],[34.4,126.5],[39.6,125.3],[38.9,121.1],[40.9,121.6],[39.2,118.0],[37.4,118.9],[37.5,122.4],[34.9,119.2],[31.7,121.9],[28.2,121.7],[22.8,115.9],[19.8,105.9],[13.4,109.3],[8.6,105.2],[13.4,100.1],[9.2,99.2],[1.3,104.2],[7.8,98.3],[16.9,97.2],[16.0,94.2],[22.8,91.4],[21.5,87.0],[15.9,80.3],[10.4,79.9],[8.0,77.5],[21.4,72.6],[20.9,70.5],[25.4,66.4],[25.7,57.4],[30.0,48.0],[24.0,51.8],[26.4,56.4],[22.3,59.8],[17.2,55.3],[12.6,43.5],[29.5,34.9],[27.6,33.9],[29.9,32.4],[11.7,42.7],[10.4,44.6],[12.0,51.1],[10.6,51.0],[4.2,47.7],[-4.7,39.2],[-14.7,40.8],[-19.8,34.8],[-24.1,35.5],[-32.8,28.2],[-34.8,19.6],[-18.1,11.8],[-10.7,13.7],[-1.1,8.8],[3.7,9.4],[6.3,4.3],[4.8,-9.0],[12.2,-16.6],[21.9,-17.0],[35.8,-5.9],[37.4,9.5],[36.9,11.1],[33.8,10.3],[30.3,19.1],[32.8,21.5],[31.0,33.8],[36.7,36.2],[36.7,27.6],[39.5,26.2],[42.0,33.5],[42.0,41.7],[45.2,36.7],[47.3,39.1],[44.4,33.9],[46.6,30.7],[42.6,27.7],[41.1,28.8],[40.3,22.6],[37.7,24.0],[36.4,22.5],[41.7,19.5],[45.7,13.1],[44.1,12.6],[40.2,18.5],[40.4,16.9],[38.0,16.1],[44.4,8.9],[43.1,3.1],[36.7,-2.1],[36.9,-8.9],[43.0,-9.4],[44.0,-1.4],[46.0,-1.2],[48.7,-4.6],[53.5,8.1],[57.1,8.5],[57.7,10.6],[54.0,10.9],[54.4,19.7],[57.4,21.6],[57.0,24.1],[59.2,23.3],[60.0,29.1],[60.7,21.3],[63.2,21.5],[65.1,25.4],[65.7,22.2],[62.7,17.8],[60.1,18.8],[56.1,15.9],[55.4,12.9],[59.5,10.4],[58.6,5.7],[62.6,5.9],[71.0,24.5],[67.5,41.1],[66.6,33.2],[63.9,37.0],[66.1,44.0],[68.6,43.5],[68.2,46.3],[66.7,46.3],[68.9,53.7],[68.3,59.9],[69.9,60.6],[68.1,68.5],[71.0,66.7],[72.8,72.6],[66.2,72.4],[67.8,75.1],[71.4,73.1],[72.8,74.7],[71.2,76.4],[71.7,81.5],[73.6,80.5],[77.7,104.4],[75.8,114.1],[74.2,109.4],[73.6,127.0],[70.8,131.3],[72.8,140.5],[69.4,160.9],[69.4,178.6],[69.0,-180.0]],[[41.3,49.1],[40.3,50.4],[37.6,49.2],[37.0,53.8],[40.0,52.7],[41.0,54.7],[44.6,50.3],[45.3,53.0],[46.9,53.0],[44.6,46.7],[41.3,49.1]],[[69.1,-95.6],[69.4,-99.8],[69.1,-95.6]],[[71.5,-180.0],[70.8,180.0],[71.5,-180.0]],[[71.5,-180.0],[71.3,-177.6],[71.5,-180.0]],[[69.5,-90.5],[67.2,-87.3],[69.9,-85.5],[69.7,-82.6],[67.6,-81.3],[62.0,-93.2],[58.9,-94.7],[57.1,-92.3],[55.1,-82.3],[51.2,-79.9],[52.6,-78.6],[54.7,-79.8],[56.5,-76.5],[58.8,-78.5],[62.3,-78.1],[62.4,-73.8],[61.1,-69.6],[58.2,-67.7],[60.3,-64.6],[52.1,-55.7],[50.2,-66.4],[46.8,-71.1],[49.2,-65.1],[46.2,-64.5],[45.9,-59.8],[43.5,-65.4],[45.3,-64.4],[45.1,-67.1],[43.0,-70.7],[41.6,-70.0],[39.5,-75.5],[37.2,-75.9],[39.1,-76.4],[35.6,-75.7],[31.4,-81.3],[25.2,-80.4],[30.1,-84.1],[28.3,-96.6],[22.4,-97.9],[19.3,-96.3],[18.7,-92.0],[21.5,-87.1],[15.9,-88.9],[15.3,-83.4],[11.1,-83.8],[8.8,-81.4],[8.6,-76.8],[12.4,-71.8],[9.1,-71.7],[12.2,-69.9],[10.6,-68.2],[10.7,-61.9],[6.0,-57.1],[4.2,-51.3],[-0.1,-50.4],[-2.9,-40.0],[-7.3,-34.7],[-13.1,-38.7],[-21.9,-40.9],[-24.9,-47.6],[-34.4,-53.8],[-33.9,-58.4],[-36.9,-56.8],[-41.1,-65.1],[-42.6,-63.5],[-45.6,-67.3],[-48.1,-66.0],[-53.8,-71.0],[-52.3,-74.9],[-48.7,-75.6],[-46.9,-74.1],[-46.6,-75.6],[-42.4,-72.7],[-43.2,-74.3],[-19.8,-70.2],[-14.6,-76.0],[-6.1,-81.3],[-2.7,-79.8],[-1.1,-80.9],[3.8,-77.1],[8.3,-78.2],[7.2,-80.9],[9.9,-85.7],[13.3,-87.5],[18.3,-103.5],[31.8,-114.8],[23.2,-109.4],[24.7,-112.2],[40.3,-124.4],[48.2,-124.7],[47.1,-122.6],[49.0,-122.8],[50.8,-127.4],[58.1,-134.1],[60.9,-147.1],[59.2,-151.7],[61.3,-150.6],[56.0,-158.4],[54.4,-164.8],[58.9,-157.0],[58.7,-162.0],[61.5,-166.1],[64.8,-160.8],[65.7,-168.1],[66.1,-161.7],[68.4,-166.8],[71.4,-156.6],[68.9,-136.5],[70.5,-128.1],[67.4,-108.9],[68.8,-106.1],[67.3,-96.1],[69.1,-94.2],[70.1,-96.5],[71.9,-95.2],[69.5,-90.5]],[[73.1,-114.2],[71.7,-108.2],[73.1,-108.4],[73.1,-106.5],[70.0,-101.0],[68.5,-113.3],[70.0,-117.3],[70.4,-112.4],[71.6,-119.4],[73.1,-114.2]],[[73.4,-104.5],[73.5,-106.9],[73.4,-104.5]],[[73.1,-76.3],[73.3,-80.9],[73.1,-76.3]],[[73.2,-86.6],[71.6,-72.2],[66.9,-61.9],[65.0,-63.9],[66.3,-68.0],[63.4,-64.7],[63.7,-68.8],[61.9,-66.2],[64.2,-77.7],[65.5,-74.0],[67.7,-72.9],[71.2,-89.9],[73.1,-89.4],[73.2,-86.6]],[[73.8,-100.4],[73.8,-97.4],[71.7,-96.7],[72.5,-102.5],[73.8,-100.4]],[[73.2,143.6],[73.4,139.9],[73.2,143.6]],[[72.8,-93.2],[73.4,-96.0],[73.9,-90.5],[72.8,-93.2]],[[71.4,-120.5],[71.9,-125.9],[74.3,-124.9],[73.5,-115.5],[71.4,-120.5]],[[75.1,150.7],[75.2,146.1],[75.1,150.7]],[[75.0,-93.6],[74.9,-96.8],[75.0,-93.6]],[[75.6,145.1],[75.3,137.0],[75.6,145.1]],[[76.7,-98.5],[75.0,-98.2],[75.6,-102.5],[76.7,-98.5]],[[76.2,-108.2],[75.5,-105.7],[75.2,-117.7],[76.2,-108.2]],[[70.7,57.5],[72.0,51.5],[75.1,55.6],[76.5,68.9],[74.3,58.5],[72.4,55.4],[70.7,57.5]],[[77.1,-94.7],[74.9,-79.8],[74.5,-89.8],[76.8,-97.1],[77.1,-94.7]],[[77.6,-116.2],[76.1,-122.9],[77.6,-116.2]],[[77.5,-93.8],[77.8,-96.4],[77.5,-93.8]],[[77.7,-110.2],[77.7,-113.5],[77.7,-110.2]],[[77.9,24.7],[77.7,20.7],[77.9,24.7]],[[78.6,-109.7],[78.4,-112.5],[78.6,-109.7]],[[78.1,-95.8],[78.9,-98.6],[78.1,-95.8]],[[78.3,-100.1],[79.3,-105.5],[78.3,-100.1]],[[78.3,105.1],[77.9,99.4],[79.3,102.1],[78.3,105.1]],[[79.7,18.3],[79.0,21.5],[76.8,15.9],[79.7,10.4],[79.7,18.3]],[[80.4,25.4],[80.1,27.4],[80.3,17.4],[80.4,25.4]],[[80.5,51.1],[80.6,44.8],[80.5,51.1]],[[78.9,99.9],[80.3,91.2],[81.3,95.9],[78.9,99.9]],[[79.7,-87.0],[79.3,-85.8],[78.2,-90.8],[80.2,-96.7],[81.3,-92.4],[79.7,-87.0]],[[83.1,-68.5],[82.6,-61.9],[79.3,-76.9],[78.5,-75.4],[76.2,-80.6],[76.5,-89.5],[77.5,-85.0],[78.4,-88.0],[79.3,-85.1],[80.3,-86.9],[80.5,-81.8],[81.9,-91.6],[83.1,-68.5]],[[83.5,-27.1],[82.7,-20.8],[82.2,-31.9],[81.3,-12.2],[80.2,-20.0],[80.1,-17.7],[78.8,-19.7],[77.0,-18.5],[76.6,-21.7],[74.3,-19.4],[72.3,-24.8],[70.7,-21.8],[70.2,-26.4],[70.1,-22.3],[65.5,-39.8],[60.1,-43.4],[60.9,-48.3],[63.6,-51.6],[67.2,-54.0],[69.9,-50.9],[69.6,-54.7],[70.6,-51.4],[71.7,-55.8],[72.6,-54.7],[75.5,-58.6],[78.0,-73.3],[79.4,-65.7],[80.1,-68.0],[81.8,-62.6],[83.5,-27.1]]];
 function brianDrawGlobe(c){
   c=c||brianGlobeCanvas(); if(!c||!c.getContext) return;
   var ctx=c.getContext("2d");
   var W=c.width, H=c.height, cx=W/2, cy=H/2, R=Math.min(W,H)*0.42;
   ctx.clearRect(0,0,W,H);
   var halo=ctx.createRadialGradient(cx,cy,R*0.2,cx,cy,R*1.35);
-  halo.addColorStop(0,"rgba(46,224,111,.28)"); halo.addColorStop(1,"rgba(46,224,111,0)");
+  halo.addColorStop(0,"rgba(56,189,248,.30)"); halo.addColorStop(1,"rgba(56,189,248,0)");
   ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,R*1.35,0,Math.PI*2); ctx.fill();
   var g=ctx.createRadialGradient(cx-R*0.35,cy-R*0.4,R*0.1,cx,cy,R);
-  g.addColorStop(0,"#0e5c31"); g.addColorStop(0.55,"#07271a"); g.addColorStop(1,"#020805");
+  g.addColorStop(0,"#1d5fd6"); g.addColorStop(0.55,"#0a2a63"); g.addColorStop(1,"#020617");
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle="rgba(46,224,111,.8)"; ctx.lineWidth=Math.max(1.5,W*0.003); ctx.stroke();
+  ctx.strokeStyle="rgba(147,197,253,.9)"; ctx.lineWidth=Math.max(1.5,W*0.003); ctx.stroke();
   var tilt=-0.32, rot=brianGlobeState.rotation;
   function proj(lat,lon){
     var la=lat*Math.PI/180, lo=(lon+rot*180/Math.PI)*Math.PI/180;
@@ -2238,7 +2377,7 @@ function brianDrawGlobe(c){
     var y2=y*Math.cos(tilt)-z*Math.sin(tilt), z2=y*Math.sin(tilt)+z*Math.cos(tilt);
     return {x:cx+R*x, y:cy+R*y2, v:z2};
   }
-  ctx.strokeStyle="rgba(46,224,111,.55)"; ctx.lineWidth=Math.max(1,W*0.002);
+  ctx.strokeStyle="rgba(96,165,250,.5)"; ctx.lineWidth=Math.max(1,W*0.002);
   var lat,lon,p,prev;
   for(lat=-60;lat<=60;lat+=20){
     ctx.beginPath(); prev=null;
@@ -2257,6 +2396,21 @@ function brianDrawGlobe(c){
       else prev=null;
     }
     ctx.stroke();
+  }
+  /* Continentes (globo azul JARVIS, 15/12/2026): contorno em azul claro
+     sobre o oceano azul — costas simplificadas (Natural Earth 110m),
+     embutidas no arquivo, sem baixar nada. Só o lado da frente desenha. */
+  if(typeof BRIAN_LAND!=="undefined"){
+    ctx.strokeStyle="rgba(191,219,254,.95)"; ctx.lineWidth=Math.max(1.2,W*0.0025);
+    for(var li=0;li<BRIAN_LAND.length;li++){
+      var line=BRIAN_LAND[li]; ctx.beginPath(); prev=null;
+      for(var pi=0;pi<line.length;pi++){
+        p=proj(line[pi][0],line[pi][1]);
+        if(p.v>0.02){ if(prev) ctx.lineTo(p.x,p.y); else ctx.moveTo(p.x,p.y); prev=p; }
+        else prev=null;
+      }
+      ctx.stroke();
+    }
   }
   brianDrawNight(ctx, proj, R);
   ctx.strokeStyle="rgba(240,180,41,.7)"; ctx.lineWidth=Math.max(1,W*0.002);
@@ -3258,6 +3412,7 @@ function diretorGeralReply(userText){
     addMessage(1,0,content,
       "Resposta da IA local (WebLLM · Qwen2.5-0.5B) · salva na memória local",
       "Diretor Geral respondeu com a IA local.");
+    pvVoiceAutoRead(content, "local");
     renderAiPanel();
     if(openAgentId===1) renderDrawerMemory();
   }).catch(function(err){
@@ -3545,7 +3700,11 @@ function gwRenderPanel(){
     reply.innerHTML = "<b>"+esc(name)+" · IA pela internet</b>"+gwPerguntando(agentId)+name+" pela internet… pode levar alguns segundos.";
   } else if(gwLastReply && gwLastAgentId === agentId){
     reply.hidden = false;
-    reply.innerHTML = "<b>"+esc(name)+" · IA pela internet</b>" + esc(gwLastReply) + gwUsageHtml();
+    reply.innerHTML = "<b>"+esc(name)+" · IA pela internet</b>" + esc(gwLastReply) + gwUsageHtml() +
+      (pvVoiceSupported()
+        ? '<div style="margin-top:10px"><button class="btn small" type="button" data-ouvir="gw">🔊 Ouvir</button></div>'
+        : '<div class="note" style="margin-top:10px">Voz não disponível neste navegador — a resposta só aparece escrita.</div>');
+    pvVoiceUpdateButtons();
   } else {
     reply.hidden = true;
     reply.innerHTML = "";
@@ -3613,6 +3772,7 @@ function gwAsk(text, agentId){
         (id===1 ? "O Diretor Geral" : name) + " respondeu pela IA da internet (" + parsed.modelo + " · " + parsed.uso.total + " tokens no total).",
         "atividade", [id]);
       gwRenderPanel();
+      pvVoiceAutoRead(parsed.resposta, "gw");
       if(openAgentId === id) renderDrawerMemory();
     } else {
       gwFail(gwErrorMessage(res.status, res.data, {id: id, nome: name}), id);
@@ -3626,6 +3786,96 @@ document.getElementById("gw-ask-form").addEventListener("submit", function(e){
   if(!text || gwGenerating) return;
   document.getElementById("gw-ask-text").value = "";
   gwAsk(text, openAgentId);
+});
+
+/* ================= Voz — as respostas da IA falam (15/12/2026, pedido
+   do dono — igual ao JARVIS, que fala): Web Speech API, grátis, leitura
+   local no aparelho (speechSynthesis, voz pt-BR do aparelho). Nada de
+   gravação, nada de envio de áudio para lugar nenhum: a voz só lê o
+   texto que já está na tela. Sem voz no navegador, o botão some com
+   aviso honesto — nunca finge que falou. */
+var pvVoiceKey = "pv-mega-brain:voz:v1";
+var pvVoiceAuto = false; /* interruptor "Voz": ler as novas respostas sozinho */
+try{ pvVoiceAuto = localStorage.getItem(pvVoiceKey) === "on"; }catch(e){}
+var pvVoiceSpeaking = false;
+var pvVoiceCurrent = ""; /* "gw" | "exec:<id>" | "local" — o que está falando */
+function pvVoiceSupported(){
+  try{ return typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined"; }catch(e){ return false; }
+}
+function pvVoicePickPtBR(){
+  try{
+    var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    var i;
+    for(i=0;i<vs.length;i++){ if(vs[i] && vs[i].lang && vs[i].lang.toLowerCase().indexOf("pt-br")===0) return vs[i]; }
+    for(i=0;i<vs.length;i++){ if(vs[i] && vs[i].lang && vs[i].lang.toLowerCase().indexOf("pt")===0) return vs[i]; }
+  }catch(e){}
+  return null;
+}
+function pvVoiceUpdateButtons(){
+  document.querySelectorAll("[data-ouvir],[data-ouvir-task]").forEach(function(b){
+    var key = b.dataset.ouvir ? ("gw") : ("exec:"+b.dataset.ouvirTask);
+    var speaking = pvVoiceSpeaking && pvVoiceCurrent === key;
+    b.textContent = speaking ? "⏹ Parar" : "🔊 Ouvir";
+  });
+}
+function pvVoiceStop(){
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  pvVoiceSpeaking = false; pvVoiceCurrent = "";
+  pvVoiceUpdateButtons();
+}
+function pvVoiceSpeak(text, key){
+  if(!pvVoiceSupported() || !text) return false;
+  if(pvVoiceSpeaking && pvVoiceCurrent === key){ pvVoiceStop(); return true; }
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "pt-BR";
+    var v = pvVoicePickPtBR(); if(v) u.voice = v;
+    pvVoiceSpeaking = true; pvVoiceCurrent = key || "";
+    pvVoiceUpdateButtons();
+    u.onend = function(){ pvVoiceSpeaking = false; pvVoiceCurrent = ""; pvVoiceUpdateButtons(); };
+    u.onerror = function(){ pvVoiceSpeaking = false; pvVoiceCurrent = ""; pvVoiceUpdateButtons(); };
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){ pvVoiceSpeaking = false; pvVoiceCurrent = ""; pvVoiceUpdateButtons(); return false; }
+}
+/* Limpa o texto para a leitura: tira marcação e excesso de espaço. */
+function pvVoiceClean(text){
+  return String(text || "").replace(/[*_`#>\[\]()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 4000);
+}
+function pvVoiceAutoRead(text, key){
+  if(!pvVoiceAuto || !pvVoiceSupported()) return;
+  pvVoiceSpeak(pvVoiceClean(text), key);
+}
+function pvVoiceBindToggle(){
+  var row = document.getElementById("gw-voice-row");
+  var t = document.getElementById("gw-voice-toggle");
+  var note = document.getElementById("gw-voice-note");
+  if(!row || !t) return;
+  if(!pvVoiceSupported()){
+    t.disabled = true;
+    if(note) note.textContent = "Voz não disponível neste navegador — as respostas só aparecem escritas.";
+    return;
+  }
+  t.checked = pvVoiceAuto;
+  t.addEventListener("change", function(){
+    pvVoiceAuto = !!t.checked;
+    try{ localStorage.setItem(pvVoiceKey, pvVoiceAuto ? "on" : "off"); }catch(e){}
+    if(!pvVoiceAuto) pvVoiceStop();
+  });
+}
+pvVoiceBindToggle();
+/* Um clique só para todos os botões "Ouvir" (resposta da sala e resultado
+   da execução): o texto vem da memória do painel, nunca do atributo. */
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-ouvir],[data-ouvir-task]") : null;
+  if(!b) return;
+  if(b.dataset.ouvir){
+    if(gwLastReply) pvVoiceSpeak(pvVoiceClean(gwLastReply), "gw");
+    return;
+  }
+  var t = tasks.filter(function(x){ return x.id === Number(b.dataset.ouvirTask); })[0];
+  if(t && t.execucao && t.execucao.resposta) pvVoiceSpeak(pvVoiceClean(t.execucao.resposta), "exec:"+t.id);
 });
 
 /* ================= Etapa 2B — Avanço do fluxo de aprovação (F1) =================
@@ -3703,7 +3953,10 @@ function execResultHTML(t){
       esc(t.execucao.modelo || "gateway")+' · tokens: entrada '+u.entrada+' · saída '+u.saida+
       ' · total '+u.total+(t.execucao.executadoEm ? ' · '+esc(fmtDate(t.execucao.executadoEm)) : '')+
       '</span>'+esc(t.execucao.resposta)+
-      (t.execucao.aviso ? '\n\nAviso: '+esc(t.execucao.aviso) : '')+'</div>';
+      (t.execucao.aviso ? '\n\nAviso: '+esc(t.execucao.aviso) : '')+
+      (pvVoiceSupported()
+        ? '<div style="margin-top:10px"><button class="btn small" type="button" data-ouvir-task="'+t.id+'">🔊 Ouvir</button></div>'
+        : '<div class="note" style="margin-top:10px">Voz não disponível neste navegador — o resultado só aparece escrito.</div>')+'</div>';
   }
   if(t.execucaoErro && aprovacaoValida(t.aprovacao) && t.aprovacao===4){
     html += '<div class="exec-error"><b>A execução falhou e a tarefa não avançou.</b> '+
@@ -3778,6 +4031,7 @@ function executarTarefa(t, fetchImpl){
         "tarefa", [t.agent]);
       renderBoard(); renderRooms(); renderMemory();
       if(openAgentId) renderDrawerMemory();
+      pvVoiceAutoRead(parsed.resposta, "exec:"+t.id);
     } else {
       execFalha(t, gwErrorMessage(res.status, res.data, agent ? {id: agent.id, nome: agent.name} : null));
     }
