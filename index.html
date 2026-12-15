@@ -120,6 +120,7 @@
   .badge.prio-p{background:var(--accent-soft);color:var(--accent);border-color:transparent}
   .badge.prio-r{color:var(--muted)}
   .badge.standby{color:var(--muted)}
+  .badge.trabalhando{background:var(--accent-soft);color:var(--accent);border-color:transparent}
   /* ---------- Etapa 2B: estado de aprovação da tarefa (F1) ---------- */
   .aprovacao{display:inline-block;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;
     background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
@@ -403,7 +404,7 @@
           <p class="lead">O PV MEGA BRAIN é um projeto novo e independente: 30 salas, uma para cada agente especializado, com comunicação entre eles, tarefas, permissões e histórico — agora com memória salva neste navegador, tudo sob o seu controle, etapa por etapa.</p>
           <div class="pills">
             <span class="pill warn" id="etapa-pill">Etapa 2 · Memória local ativa</span>
-            <span class="pill">10 prioritários · 20 em reserva · todos em standby</span>
+            <span class="pill">10 prioritários · 20 em reserva · 10 trabalhando · 20 em standby</span>
             <span class="pill">Piloto IA local só na Sala 01 · opcional</span>
             <span class="pill ok">APIs desligadas · R$ 0 de custo</span>
           </div>
@@ -472,7 +473,7 @@
     <section class="view" id="view-salas">
       <div class="section-head">
         <h1>As 30 salas</h1>
-        <p class="lead">Cada sala é o posto de trabalho de um agente: função, IA planejada, permissões, tarefas e mensagens. Toque numa sala para abrir e ajustar. Os nomes e funções são a proposta da Etapa 1 — você aprova ou pede mudanças. <b>10 agentes prioritários e 20 em reserva</b>, todos em <b>standby</b>: nenhum agente está ativado — a ativação só acontece numa etapa futura, com a sua autorização.</p>
+        <p class="lead">Cada sala é o posto de trabalho de um agente: função, IA planejada, permissões, tarefas e mensagens. Toque numa sala para abrir e ajustar. Os nomes e funções são a proposta da Etapa 1 — você aprova ou pede mudanças. <b>10 agentes prioritários e 20 em reserva</b>, 10 em <b>trabalhando</b> e 20 em <b>standby</b>, ativados por ordem sua em 14/12/2026, em modo simulado — sem IA real e sem ligação com a loja.</p>
       </div>
       <div class="filters">
         <input type="search" id="room-search" placeholder="Buscar agente, função ou sala…" aria-label="Buscar nas salas">
@@ -762,8 +763,9 @@
 /* ================= Dados da Etapa 1 (aprovada e preservada) ================= */
 /* ================= Etapa 2B — Divisão 10/20 e estado do agente (F2/F3) =================
    Prioritários definidos pelo proprietário em 14/12/2026 (~01:26).
-   Todos os 30 agentes começam em "standby": nenhum está ativado.
-   A ativação só acontece numa etapa futura, com autorização expressa. */
+   Ativação dos 10 prioritários por ordem expressa do proprietário em 14/12/2026
+   (~22:26): os 10 prioritários ficam em "trabalhando" e os 20 em reserva em
+   "standby". Estado visual em modo simulado — sem IA real e sem ligação com a loja. */
 var PRIORITARIOS_2B = [1,2,4,6,7,13,15,16,18,21];
 var AGENTS = [
   ["Diretor Geral","Comando","Muse","Coordena os outros 29 agentes, distribui ordens e resume o dia para você."],
@@ -799,7 +801,7 @@ var AGENTS = [
 ].map(function(a,i){
   return { id:i+1, room:i+1, name:a[0], dept:a[1], ia:a[2], desc:a[3],
     prioridade: PRIORITARIOS_2B.indexOf(i+1)!==-1 ? "prioritario" : "reserva",
-    estado: "standby",
+    estado: PRIORITARIOS_2B.indexOf(i+1)!==-1 ? "trabalhando" : "standby",
     perms:{ ler:true, criar:true, publicar:false, gastar:false, api:false, apagar:false } };
 });
 
@@ -1495,7 +1497,8 @@ function roomCard(a){
     '<span class="badge dept">'+esc(a.dept)+'</span>'+
     '<span class="badge '+(a.prioridade==="prioritario"?"prio-p":"prio-r")+'">'+
       (a.prioridade==="prioritario"?"Prioritário":"Reserva")+'</span>'+
-    '<span class="badge standby">Standby</span></div></button>';
+    '<span class="badge '+(a.estado==="trabalhando"?"trabalhando":"standby")+'">'+
+      (a.estado==="trabalhando"?"Trabalhando":"Standby")+'</span></div></button>';
 }
 function renderRooms(){
   var q=document.getElementById("room-search").value.trim().toLowerCase();
@@ -1636,7 +1639,8 @@ function openRoom(id){
     '<span class="badge dept">Área: '+esc(a.dept)+'</span>'+
     '<span class="badge '+(a.prioridade==="prioritario"?"prio-p":"prio-r")+'">'+
       (a.prioridade==="prioritario"?"Prioritário":"Reserva")+'</span>'+
-    '<span class="badge standby">Standby</span>';
+    '<span class="badge '+(a.estado==="trabalhando"?"trabalhando":"standby")+'">'+
+      (a.estado==="trabalhando"?"Trabalhando":"Standby")+'</span>';
   document.getElementById("d-desc").textContent=a.desc;
   var d=document.getElementById("d-perms");
   d.innerHTML=permRowsHTML(a); bindPermSwitches(d);

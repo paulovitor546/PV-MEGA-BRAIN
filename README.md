@@ -14,7 +14,8 @@ nenhum servidor.
 
 ## Agentes
 
-- **30 agentes planejados**, todos começando em `standby`.
+- **30 agentes planejados**: 10 em `trabalhando` (os prioritários, ativados
+  por ordem do proprietário em 14/12/2026) e 20 em `standby` (reserva).
 - **10 prioritários:** 01 Diretor Geral, 02 Estrategista, 04 Pesquisador de
   Mercado, 06 Copywriter, 07 Social Media, 13 Especialista em SEO,
   15 Vendedor Consultivo, 16 Atendimento ao Cliente, 18 Gestor de Catálogo,
@@ -72,7 +73,7 @@ A versão publicada (GitHub Pages) continua sendo a `main`. Para testar a
 ## Etapa 2B — máquina de aprovação + 10/20 + standby (branch `dev`)
 
 Também na branch `dev`, em cima da 2A. A branch `main` continua sendo a
-versão publicada no GitHub Pages. Nada foi ativado, nada publicado.
+versão publicada no GitHub Pages. Nada publicado.
 
 ### Máquina de 6 estados de aprovação (F1)
 - Cada tarefa tem um estado de aprovação: Consulta → Sugestão →
@@ -87,17 +88,25 @@ versão publicada no GitHub Pages. Nada foi ativado, nada publicado.
 
 ### Divisão 10/20 e estado do agente (F2/F3)
 - Cada agente tem `prioridade` ("prioritario" para 01, 02, 04, 06, 07, 13,
-  15, 16, 18, 21 e "reserva" para os outros 20) e `estado` ("standby").
-- Cada sala mostra os selos "Prioritário"/"Reserva" e "Standby" — também
-  dentro da sala aberta e no backup exportado.
-- Todos os 30 agentes continuam em standby: nenhum foi ativado.
+  15, 16, 18, 21 e "reserva" para os outros 20) e `estado` ("trabalhando"
+  para os 10 prioritários, "standby" para os 20 em reserva).
+- Cada sala mostra os selos "Prioritário"/"Reserva" e
+  "Trabalhando"/"Standby" — também dentro da sala aberta e no backup
+  exportado.
+
+### Ativação dos 10 prioritários (14/12/2026)
+- Por ordem expressa do proprietário, os 10 prioritários passaram para
+  "trabalhando"; os 20 em reserva continuam em "standby".
+- Ressalva honesta: é o estado visual em modo simulado — sem IA real e
+  sem ligação com a loja. O backup ainda não está provado (conferência
+  33/38) e a ativação foi feita mesmo assim, por ordem dele.
 
 ### Como testar a prévia da branch `dev`
 1. Abra a branch `dev` no GitHub e baixe o `index.html`.
 2. Abra o arquivo no navegador (ou sirva a pasta com um servidor estático
    local) e crie o código de acesso na primeira abertura.
-3. Nas salas, confira os selos: 10 "Prioritário", 20 "Reserva", 30
-   "Standby".
+3. Nas salas, confira os selos: 10 "Prioritário", 20 "Reserva", 10
+   "Trabalhando", 20 "Standby".
 4. Em Tarefas, avance uma tarefa pelos 6 estados e confira as
    confirmações em "Autorizada" e "Executada e comprovada", o registro no
    histórico e a persistência após fechar/reabrir (o painel pede o
