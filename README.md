@@ -14,8 +14,9 @@ nenhum servidor.
 
 ## Agentes
 
-- **30 agentes planejados**: 10 em `trabalhando` (os prioritários, ativados
-  por ordem do proprietário em 14/12/2026) e 20 em `standby` (reserva).
+- **30 agentes em `trabalhando`**: os 30 foram ativados por ordem do
+  proprietário em 14/12/2026 (os 10 prioritários primeiro, depois os 20
+  em reserva). Nenhum em `standby`.
 - **10 prioritários:** 01 Diretor Geral, 02 Estrategista, 04 Pesquisador de
   Mercado, 06 Copywriter, 07 Social Media, 13 Especialista em SEO,
   15 Vendedor Consultivo, 16 Atendimento ao Cliente, 18 Gestor de Catálogo,
@@ -123,47 +124,70 @@ versão publicada no GitHub Pages. Nada publicado.
 5. Exporte/importe o backup e confira que o estado de aprovação, a
    prioridade e o estado viajam no arquivo (hash SHA-256 conferido).
 
-## Ligação da Sala 01 ao gateway de IA (piloto direto)
+## Ligação das 30 salas ao gateway de IA (piloto direto)
 
-Só a **Sala 01 (Diretor Geral)** fala com o gateway de IA. As outras 29
-salas continuam 100% simuladas, sem nenhuma chamada de rede nova.
+**Novo (15/12/2026, branch `dev`, não publicado):** as 30 salas falam com
+o gateway de IA, cada uma com o seu agente. A Sala 01 foi a primeira
+(piloto direto publicado em 15/12/2026); as salas 02–30 seguem exatamente
+o mesmo padrão. O painel publicado hoje ainda é o da Sala 01.
 
 ### Ligação direta, sem login (decisão do proprietário, 15/12/2026)
-1. Abra a Sala 01. Na seção **"IA pela internet (gateway)"**, escreva uma
-   pergunta (até 2.000 caracteres) e toque em **Perguntar ao Diretor
-   Geral**. Não há login: a pergunta vai direto ao gateway, sem header
-   `Authorization`.
-2. A resposta aparece na sala com o **uso de tokens** (entrada/saída/
-   total) e o modelo. A resposta também é salva como mensagem do Diretor
-   Geral (dá para ver na aba Comunicação).
+1. Abra qualquer sala. Na seção **"IA pela internet (gateway)"**, escreva
+   uma pergunta (até 2.000 caracteres) e toque em **Perguntar**. Não há
+   login: a pergunta vai direto ao gateway, sem header `Authorization`,
+   com o número do agente da sala (`{ agente: N, mensagem, historico }`).
+2. O histórico enviado é o dos **últimos 10 turnos da memória daquele
+   agente** — cada sala usa a memória do próprio agente. A resposta
+   aparece na sala com o **uso de tokens** (entrada/saída/total) e o
+   modelo, e é salva como mensagem daquele agente (dá para ver na aba
+   Comunicação).
 3. Se o gateway recusar, a sala mostra o motivo em linguagem simples
    (teto do dia, gateway sem chave, Verify JWT ainda ligado) e volta
    ao modo simulado **sem inventar resposta**.
-4. O piloto WebLLM (botão "Ligar IA local") continua existindo na mesma
-   sala, separado do gateway.
-5. A chave do Gemini **não está no painel**: ela vive só como segredo no
+4. Abrir uma sala sem perguntar **não faz nenhuma chamada** ao gateway.
+5. O piloto WebLLM (botão "Ligar IA local") continua existindo **só na
+   Sala 01**, separado do gateway.
+6. Nenhuma chave está no painel: as chaves vivem só como segredos no
    servidor (Edge Function).
 
+### Provedores (ordem do proprietário, 15/12/2026)
+- **Gemini 3.8 Flash é o principal** (plano grátis); **ChatGPT GPT-6
+  Luna é a reserva** — só entra quando tiver chave E crédito (a conta
+  está sem crédito até o proprietário colocar US$ 5 no Billing).
+- **A Muse não tem API pública** para o gateway chamar — não há endpoint,
+  chave ou cliente. O papel da Muse é o trabalho feito aqui no chat
+  (construir, testar, publicar, verificar). A IA planejada de alguns
+  agentes no painel é a Muse, mas o provedor real dentro do painel é o
+  Gemini, com o ChatGPT de reserva.
+
 ### Ressalvas do piloto
-- **Só a Sala 01.** As demais salas aguardam as próximas etapas, com a
-  aprovação do proprietário.
-- **Sem login, qualquer pessoa com o link do painel pode perguntar** ao
-  Diretor Geral até o teto de **50 perguntas por dia**, aplicado pelo
-  gateway. O gateway só aceita a origem deste painel (allowlist) e só o
-  agente 1. Para fechar o piloto a estranhos, o caminho é voltar ao modo
-  com JWT (o código do gateway preserva esse caminho) e religar o Verify
-  JWT.
+- **Sem login, qualquer pessoa com o link do painel pode perguntar** a
+  qualquer agente até o teto de **50 perguntas por dia, compartilhado
+  entre as 30 salas**, aplicado pelo gateway. O gateway só aceita a
+  origem deste painel (allowlist) e só os agentes 1–30. Para fechar o
+  piloto a estranhos, o caminho é voltar ao modo com JWT (o código do
+  gateway preserva esse caminho) e religar o Verify JWT.
 - **Teto diário e auditoria:** a tabela de log (`pv_megab.gateway_log`)
   foi criada em 15/12/2026. Cada chamada direta é registrada com
-  `user_id` nulo.
-- **Falta fora daqui:** implantar o código novo do gateway, **desligar o
-  Verify JWT** da função no Dashboard (sem isso as chamadas diretas são
-  barradas com 401 antes do código) e publicar o painel novo. A versão
-  publicada hoje ainda é a de login.
+  `user_id` nulo, o agente real e o modelo real que respondeu.
+- **Falta fora daqui:** implantar o código novo do gateway (agentes
+  1–30), **confirmar o Verify JWT desligado** da função no Dashboard e
+  publicar o painel novo — só com ordem expressa do proprietário.
+
+### Testes (locais, 15/12/2026)
+- `node tests/panel-direto-unit.js` — **16/16 passaram**.
+- `node tests/panel-direto-e2e.js` (Chromium headless, gateway mockado,
+  nunca o real) — **42/42 passaram, zero erros de JS no console**.
+  Cobertura: Sala 01 idêntica; salas 2, 15 e 30 com o agente certo no
+  payload e o histórico da memória daquele agente; abrir sala sem
+  perguntar = zero chamadas; erros 429/500 sem inventar resposta.
+- `node --check` no bloco `<script>` extraído do `index.html` — SYNTAX OK.
 
 ## Regras do projeto
 
-- Orçamento **R$ 0**: nenhuma API paga, crédito ou assinatura.
+- Orçamento **R$ 0**, exceto o crédito de **US$ 5** da OpenAI que o
+  proprietário vai colocar (decisão dele, 15/12/2026): nenhuma outra API
+  paga, crédito ou assinatura.
 - Nenhum agente é ativado automaticamente.
 - Nenhuma chave secreta no navegador.
 - Toda ação importante exige aprovação do proprietário, seguindo o fluxo:
