@@ -450,7 +450,7 @@
 
       <div class="card">
         <h2>As 4 IAs planejadas</h2>
-        <p>Cada agente foi pensado para trabalhar com uma IA principal. No Incremento 3.2, só o Diretor Geral (Sala 01) ganhou um piloto de IA local gratuita que você ativa manualmente dentro da sala dele; os outros 29 continuam simulados, sem nenhuma IA conectada.</p>
+        <p>Cada agente foi pensado para trabalhar com uma IA principal. No Incremento 3.2, só o Diretor Geral (Sala 01) ganhou um piloto de IA local gratuita que você ativa manualmente dentro da sala dele; os outros 29 não têm IA local. Todos os 30 respondem pela internet no piloto do gateway, quando você pergunta na sala deles.</p>
         <div class="ia-grid" id="ia-grid"></div>
       </div>
 
@@ -677,7 +677,7 @@
   </div>
   <div class="room-meta" id="d-badges"></div>
   <p class="sub" id="d-desc"></p>
-  <p class="note" id="d-status-note"><span class="status">● Aguardando conexão</span> — este agente ainda não está ligado a nenhuma IA. A conexão acontece numa etapa futura, só com a sua aprovação.</p>
+  <p class="note" id="d-status-note"><span class="status">● Aguardando conexão</span> — este agente não usa a IA local (piloto só na Sala 01). Ele responde pela internet no painel do gateway abaixo.</p>
 
   <!-- Piloto WebLLM do Incremento 3.2: aparece somente na Sala 01 -->
   <section class="ai-panel" id="d-ai-panel" hidden aria-label="Piloto de IA local do Diretor Geral">
@@ -711,19 +711,19 @@
     <div class="ai-reply" id="ai-reply" aria-live="polite" hidden></div>
   </section>
 
-  <!-- Piloto gateway direto (decisão do dono, 15/12/2026): aparece somente na Sala 01 -->
+  <!-- Piloto gateway direto (decisão do dono, 15/12/2026): aparece em todas as 30 salas -->
   <section class="ai-panel" id="d-gw-panel" hidden aria-label="IA pela internet (gateway) do Diretor Geral">
     <h3>IA pela internet — piloto (gateway)</h3>
     <div class="status-line" style="margin-top:0">
       <span class="ai-status active" id="gw-status" role="status">● Ligação direta — sem login</span>
       <span class="badge" id="gw-model-badge">Gemini 3.8 Flash · gateway</span>
     </div>
-    <p class="note" style="margin-top:12px">Ligação direta, sem login (decisão do proprietário, 15/12/2026): a pergunta vai ao gateway no Supabase e volta com a resposta do Gemini, sem a chave sair do servidor. Só a Sala 01 usa o gateway; as outras 29 salas continuam simuladas. A resposta fica salva na memória do Diretor Geral, com o uso de tokens visível. O piloto tem teto de 50 perguntas por dia — sem login, qualquer pessoa com o link do painel pode perguntar até o teto.</p>
+    <p class="note" id="gw-note" style="margin-top:12px">Ligação direta, sem login (decisão do proprietário, 15/12/2026): a pergunta vai ao gateway no Supabase e volta com a resposta do Gemini, sem a chave sair do servidor. Todas as 30 salas podem perguntar; cada sala usa a memória do próprio agente. A resposta fica salva na memória do Diretor Geral, com o uso de tokens visível. O piloto tem teto de 50 perguntas por dia — sem login, qualquer pessoa com o link do painel pode perguntar até o teto.</p>
     <form id="gw-ask-form" style="margin-top:18px">
-      <div class="field"><label for="gw-ask-text">Perguntar ao Diretor Geral (IA pela internet)</label>
+      <div class="field"><label for="gw-ask-text" id="gw-ask-label">Perguntar ao Diretor Geral (IA pela internet)</label>
         <textarea id="gw-ask-text" placeholder="Ex.: Resuma minhas tarefas abertas e sugira a próxima ação." required></textarea></div>
       <button class="btn primary" id="gw-ask-btn" type="submit" style="width:100%">Perguntar ao Diretor Geral</button>
-      <p class="note" style="margin-top:10px">A pergunta e a resposta ficam salvas na memória do Diretor Geral e na caixa de mensagens. Em qualquer erro, a sala volta ao modo simulado com aviso — nenhuma resposta é inventada.</p>
+      <p class="note" id="gw-note2" style="margin-top:10px">A pergunta e a resposta ficam salvas na memória do Diretor Geral e na caixa de mensagens. Em qualquer erro, a sala volta ao modo simulado com aviso — nenhuma resposta é inventada.</p>
     </form>
     <div class="ai-error" id="gw-error" role="alert" hidden></div>
     <div class="ai-reply" id="gw-reply" aria-live="polite" hidden></div>
@@ -832,7 +832,7 @@ var IAS = [
 ];
 
 var GUARDS = [
-  ["APIs pagas desligadas","Nenhuma API paga é acionada e nenhum serviço é contratado. A única IA é o piloto local gratuito da Sala 01, que só roda quando você ativa."],
+  ["APIs pagas desligadas","Nenhuma API paga é acionada e nenhum serviço é contratado. As únicas IAs são os pilotos gratuitos: o piloto local da Sala 01, que só roda quando você ativa, e o piloto do gateway, que só responde quando você pergunta na sala."],
   ["Gastos bloqueados","Nenhum agente pode gastar dinheiro, assinar plano ou fazer compra."],
   ["Publicação automática desligada","Nada é postado em rede social sem você ver e aprovar antes."],
   ["Site PV fora do alcance","Esta central é independente e não acessa nem altera o site PV Evolution Supplements."],
@@ -1831,8 +1831,8 @@ function renderAiPanel(){
   panel.hidden=!isDiretor;
   if(note){
     note.innerHTML = isDiretor
-      ? '<span class="status">● '+esc(aiStatusLabel())+'</span> — piloto do Incremento 3.2: IA local gratuita opcional, só nesta sala. Os outros 29 agentes continuam simulados.'
-      : '<span class="status">● Aguardando conexão</span> — este agente ainda não está ligado a nenhuma IA. A conexão acontece numa etapa futura, só com a sua aprovação.';
+      ? '<span class="status">● '+esc(aiStatusLabel())+'</span> — piloto do Incremento 3.2: IA local gratuita opcional, só nesta sala. As outras 29 salas respondem pela internet (gateway), sem IA local.'
+      : '<span class="status">● Aguardando conexão</span> — este agente não usa a IA local (piloto só na Sala 01). Ele responde pela internet no painel do gateway abaixo.';
   }
   if(!isDiretor) return;
   var s=aiDisplayState();
@@ -2289,7 +2289,7 @@ function diretorGeralReply(userText){
     "Você é o Diretor Geral (Sala 01) do PV MEGA BRAIN, a central de 30 agentes do Paulo. "+
     "Coordene e responda em português brasileiro, de forma curta, clara e prática. "+
     "Regras fixas: orçamento R$ 0; nunca publicar, gastar, apagar registros nem alterar permissões; "+
-    "a trava geral de publicação está bloqueada; os outros 29 agentes ainda estão simulados. "+
+    "a trava geral de publicação está bloqueada; os outros 29 agentes respondem pelo gateway quando alguém pergunta na sala deles. "+
     "Use a memória abaixo quando ela ajudar e diga com honestidade quando não souber. "+
     "Você é um modelo pequeno rodando no aparelho do Paulo (piloto WebLLM), então não invente dados, preços ou fatos.\n\n"+
     diretorMemoryContext(userText);
@@ -2359,19 +2359,21 @@ document.getElementById("ai-ask-form").addEventListener("submit",function(e){
   askDiretorGeral(text);
 });
 
-/* ================= Piloto gateway direto (Sala 01) — 15/12/2026 =================
+/* ================= Piloto gateway direto (30 salas) — 15/12/2026 =================
    LIGAÇÃO DIRETA, SEM LOGIN (decisão expressa do proprietário, 15/12/2026):
    o login por senha travou (senha Auth desconhecida; e-mails de reset não
    chegam pelo SMTP personalizado do projeto) e o dono escolheu o caminho
    direto. A pergunta vai ao gateway (Edge Function megabrain-gateway) sem
-   header Authorization, e a resposta volta para a Sala 01, com o uso de
-   tokens visível. SOMENTE a Sala 01 chama o gateway; as outras 29 salas
-   continuam 100% simuladas e nenhum outro código deste painel faz chamada
-   ao gateway.
+   header Authorization, e a resposta volta para a sala de onde partiu, com
+   o uso de tokens visível. TODAS as 30 salas podem perguntar ao gateway;
+   cada sala usa a memória do próprio agente (agentMemory(N)) e envia
+   {agente: N, mensagem, historico}. Nenhuma sala faz chamada ao gateway
+   só por ser aberta: o fetch só acontece quando você envia uma pergunta.
    RESSALVA HONESTA: sem login, qualquer pessoa com o link do painel pode
-   perguntar ao Diretor Geral até o teto diário de 50 chamadas, aplicado
+   perguntar a qualquer agente até o teto diário de 50 chamadas, aplicado
    pelo gateway (tabela pv_megab.gateway_log). O gateway só aceita a
-   origem deste painel (allowlist) e só o agente 1.
+   origem deste painel (allowlist); a aceitação de cada agente (1–30) é
+   do lado do servidor — o painel apenas envia o id da sala.
    A chave da IA NÃO existe neste arquivo: vive só como segredo no
    servidor e nunca é escrita em código, comentário, teste ou relatório.
    Em qualquer erro do gateway, a sala volta ao modo simulado com aviso
@@ -2394,9 +2396,10 @@ function gwValidateMensagem(text){
   return {ok:true, value:t};
 }
 
-function gwBuildHistory(messages, currentText){
+function gwBuildHistory(messages, currentText, agentId){
+  var id = agentId || 1;
   var list = (messages||[]).filter(function(m){
-    return m && ((m.fromId===0 && m.toId===1) || (m.fromId===1 && m.toId===0));
+    return m && ((m.fromId===0 && m.toId===id) || (m.fromId===id && m.toId===0));
   });
   list.reverse(); /* as mensagens chegam da mais recente para a mais antiga */
   var out = [];
@@ -2412,17 +2415,23 @@ function gwBuildHistory(messages, currentText){
   return out;
 }
 
-function gwBuildPayload(mensagem, historico){
-  return {agente: 1, mensagem: mensagem, historico: historico || []};
+function gwBuildPayload(mensagem, historico, agentId){
+  return {agente: agentId || 1, mensagem: mensagem, historico: historico || []};
 }
 
-function gwErrorMessage(status, data){
+function gwErrorMessage(status, data, agente){
+  /* agente: {id, nome} da sala que perguntou; sem ele, cai no agente 1
+     (Sala 01) para os textos originais ficarem idênticos. */
+  var id = (agente && agente.id) || 1;
+  var nome = (agente && agente.nome) || "Diretor Geral";
+  var sala = ("0"+id).slice(-2);
+  var sujeito = id===1 ? "O Diretor Geral" : nome;
   var detalhe = (data && typeof data.erro === "string" && data.erro) ? " ("+data.erro.slice(0,160)+")" : "";
   if(status===400) return "O gateway recusou a pergunta"+detalhe+". Nada foi enviado à IA.";
   if(status===401) return "O gateway ainda exige login — o 'Verify JWT' precisa ser desligado no Dashboard antes do piloto direto funcionar.";
-  if(status===403) return "O gateway recusou o acesso. Só a Sala 01 usa o piloto.";
+  if(status===403) return "O gateway recusou o acesso. Só a Sala "+sala+" usa o piloto.";
   if(status===429) return "O limite de perguntas do dia foi atingido. Tente de novo amanhã.";
-  if(status===500) return "O gateway não está configurado no servidor (falta a chave da IA). O Diretor Geral continua no modo simulado.";
+  if(status===500) return "O gateway não está configurado no servidor (falta a chave da IA). "+sujeito+" continua no modo simulado.";
   if(status===502) return "O provedor de IA não respondeu. Tente de novo em alguns instantes.";
   if(status===504) return "A IA demorou demais para responder. Tente de novo.";
   if(!status) return "Sem conexão com o gateway. Verifique a internet e tente de novo.";
@@ -2476,6 +2485,15 @@ var gwLastUso = null;
 var gwLastModelo = "";
 var gwLastAviso = "";
 var gwInitStarted = false;
+var gwAskAgentId = 0; /* sala da pergunta em andamento (0 = nenhuma) */
+var gwLastAgentId = 0; /* sala da última resposta guardada no painel */
+var gwLastErrorMsg = "";
+var gwLastErrorAgentId = 0;
+
+function gwAgentName(id){ var a = agentById(id); return a ? a.name : "Agente "+id; }
+function gwSala(id){ return ("0"+id).slice(-2); }
+function gwPerguntar(id){ return id===1 ? "Perguntar ao " : "Perguntar a "; }
+function gwPerguntando(id){ return id===1 ? "Perguntando ao " : "Perguntando a "; }
 
 function gwUsageHtml(){
   if(!gwLastUso) return "";
@@ -2485,40 +2503,66 @@ function gwUsageHtml(){
   return html;
 }
 
-function gwShowError(msg){
+function gwApplyError(){
   var el = document.getElementById("gw-error");
   if(!el) return;
-  el.hidden = !msg;
-  el.textContent = msg || "";
+  var show = !!gwLastErrorMsg && !!openAgentId && gwLastErrorAgentId === openAgentId;
+  el.hidden = !show;
+  el.textContent = show ? gwLastErrorMsg : "";
+}
+
+function gwShowError(msg, agentId){
+  if(msg){
+    gwLastErrorMsg = msg;
+    gwLastErrorAgentId = agentId || openAgentId || 0;
+  } else if(!agentId || gwLastErrorAgentId === agentId){
+    gwLastErrorMsg = "";
+  }
+  gwApplyError();
 }
 
 function gwRenderPanel(){
   var panel = document.getElementById("d-gw-panel");
   if(!panel) return;
-  var isDiretor = openAgentId === 1;
-  panel.hidden = !isDiretor;
-  if(!isDiretor) return;
+  var agentId = openAgentId || 0;
+  panel.hidden = !agentId;
+  if(!agentId) return;
+  var name = gwAgentName(agentId);
+  panel.setAttribute("aria-label", agentId===1
+    ? "IA pela internet (gateway) do Diretor Geral"
+    : "IA pela internet (gateway) de "+name);
+  var note = document.getElementById("gw-note");
+  if(note) note.textContent = "Ligação direta, sem login (decisão do proprietário, 15/12/2026): a pergunta vai ao gateway no Supabase e volta com a resposta do Gemini, sem a chave sair do servidor. Todas as 30 salas podem perguntar; cada sala usa a memória do próprio agente. A resposta fica salva na memória " +
+    (agentId===1 ? "do Diretor Geral" : "de "+name) +
+    ", com o uso de tokens visível. O piloto tem teto de 50 perguntas por dia — sem login, qualquer pessoa com o link do painel pode perguntar até o teto.";
+  var label = document.getElementById("gw-ask-label");
+  if(label) label.textContent = gwPerguntar(agentId)+name+" (IA pela internet)";
+  var note2 = document.getElementById("gw-note2");
+  if(note2) note2.textContent = "A pergunta e a resposta ficam salvas na memória " +
+    (agentId===1 ? "do Diretor Geral" : "de "+name) +
+    " e na caixa de mensagens. Em qualquer erro, a sala volta ao modo simulado com aviso — nenhuma resposta é inventada.";
   var pill = document.getElementById("gw-status");
   pill.textContent = "● Ligação direta — sem login";
   pill.className = "ai-status active";
+  var askingHere = gwGenerating && gwAskAgentId === agentId;
   var askBtn = document.getElementById("gw-ask-btn");
   askBtn.disabled = gwGenerating;
-  askBtn.textContent = gwGenerating ? "Perguntando ao Diretor Geral…" : "Perguntar ao Diretor Geral";
+  askBtn.textContent = askingHere ? gwPerguntando(agentId)+name+"…" : gwPerguntar(agentId)+name;
   var reply = document.getElementById("gw-reply");
-  if(gwGenerating){
+  if(askingHere){
     reply.hidden = false;
-    reply.innerHTML = "<b>Diretor Geral · IA pela internet</b>Perguntando ao Diretor Geral pela internet… pode levar alguns segundos.";
-  } else if(gwLastReply){
+    reply.innerHTML = "<b>"+esc(name)+" · IA pela internet</b>"+gwPerguntando(agentId)+name+" pela internet… pode levar alguns segundos.";
+  } else if(gwLastReply && gwLastAgentId === agentId){
     reply.hidden = false;
-    reply.innerHTML = "<b>Diretor Geral · IA pela internet</b>" + esc(gwLastReply) + gwUsageHtml();
+    reply.innerHTML = "<b>"+esc(name)+" · IA pela internet</b>" + esc(gwLastReply) + gwUsageHtml();
   } else {
     reply.hidden = true;
     reply.innerHTML = "";
   }
+  gwApplyError();
 }
 
 function gwInitGateway(){
-  if(openAgentId !== 1) return;
   if(!gwInitStarted){
     gwInitStarted = true;
     /* Ligação direta não usa mais login: remove a sessão antiga do
@@ -2528,48 +2572,58 @@ function gwInitGateway(){
   gwRenderPanel();
 }
 
-function gwFail(msg){
-  gwShowError(msg);
-  logHistory("Falha do gateway — Sala 01",
-    "A pergunta ao Diretor Geral pela internet falhou e ele permaneceu no modo simulado, sem inventar resposta. Detalhe: " + String(msg).slice(0,300),
-    "atividade", [1]);
+function gwFail(msg, agentId){
+  var id = agentId || openAgentId || 1;
+  var name = gwAgentName(id);
+  gwShowError(msg, id);
+  var detalhe = id===1
+    ? "A pergunta ao Diretor Geral pela internet falhou e ele permaneceu no modo simulado, sem inventar resposta. Detalhe: "
+    : "A pergunta a "+name+" pela internet falhou e a sala permaneceu no modo simulado, sem inventar resposta. Detalhe: ";
+  logHistory("Falha do gateway — Sala "+gwSala(id),
+    detalhe + String(msg).slice(0,300),
+    "atividade", [id]);
   toast("O gateway não respondeu. Modo simulado mantido.");
   gwRenderPanel();
 }
 
-function gwAsk(text){
+function gwAsk(text, agentId){
+  var id = agentId || openAgentId || 1;
+  var name = gwAgentName(id);
   var valid = gwValidateMensagem(text);
-  if(!valid.ok){ gwShowError(valid.erro); return; }
+  if(!valid.ok){ gwShowError(valid.erro, id); return; }
   if(gwGenerating) return;
-  addMessage(0, 1, valid.value);
-  if(openAgentId === 1) renderDrawerMemory();
-  var historico = gwBuildHistory(agentMemory(1).messages, valid.value);
-  var payload = gwBuildPayload(valid.value, historico);
+  addMessage(0, id, valid.value);
+  if(openAgentId === id) renderDrawerMemory();
+  var historico = gwBuildHistory(agentMemory(id).messages, valid.value, id);
+  var payload = gwBuildPayload(valid.value, historico, id);
+  gwAskAgentId = id;
   gwGenerating = true;
-  gwShowError("");
+  gwShowError("", id);
   gwRenderPanel();
   gwDoAsk(payload, window.fetch.bind(window)).then(function(res){
     gwGenerating = false;
+    gwAskAgentId = 0;
     if(res.ok){
       var parsed = gwParseReply(res.data);
       if(!parsed){
-        gwFail("A resposta do gateway veio incompleta. Nada foi inventado: a pergunta ficou salva e o Diretor Geral continua no modo simulado.");
+        gwFail("A resposta do gateway veio incompleta. Nada foi inventado: a pergunta ficou salva e " + (id===1 ? "o Diretor Geral" : name) + " continua no modo simulado.", id);
         return;
       }
       gwLastReply = parsed.resposta;
       gwLastUso = parsed.uso;
       gwLastModelo = parsed.modelo;
       gwLastAviso = parsed.aviso;
+      gwLastAgentId = id;
       var state = "Resposta do gateway (Gemini 3.8 Flash) · entrada " + parsed.uso.entrada +
         " · saída " + parsed.uso.saida + " · total " + parsed.uso.total + " tokens · salva na memória local";
-      addMessage(1, 0, parsed.resposta, state, "Diretor Geral respondeu pela IA da internet.");
-      logHistory("Resposta do gateway — Sala 01",
-        "O Diretor Geral respondeu pela IA da internet (Gemini 3.8 Flash · " + parsed.uso.total + " tokens no total).",
-        "atividade", [1]);
+      addMessage(id, 0, parsed.resposta, state, name + " respondeu pela IA da internet.");
+      logHistory("Resposta do gateway — Sala "+gwSala(id),
+        (id===1 ? "O Diretor Geral" : name) + " respondeu pela IA da internet (Gemini 3.8 Flash · " + parsed.uso.total + " tokens no total).",
+        "atividade", [id]);
       gwRenderPanel();
-      if(openAgentId === 1) renderDrawerMemory();
+      if(openAgentId === id) renderDrawerMemory();
     } else {
-      gwFail(gwErrorMessage(res.status, res.data));
+      gwFail(gwErrorMessage(res.status, res.data, {id: id, nome: name}), id);
     }
   });
 }
@@ -2579,7 +2633,7 @@ document.getElementById("gw-ask-form").addEventListener("submit", function(e){
   var text = document.getElementById("gw-ask-text").value.trim();
   if(!text || gwGenerating) return;
   document.getElementById("gw-ask-text").value = "";
-  gwAsk(text);
+  gwAsk(text, openAgentId);
 });
 
 /* ================= Etapa 2B — Avanço do fluxo de aprovação (F1) =================
@@ -3041,7 +3095,7 @@ function renderSteps(){
   if(side) side.textContent=etapa2Aprovada?"Incremento 3.2 — Piloto IA local (Sala 01)":"Etapa 2 — Memória local";
   var sideText=document.getElementById("side-etapa-text");
   if(sideText) sideText.textContent=etapa2Aprovada
-    ? "Memória local ativa. IA local gratuita só na Sala 01, quando você ativar; os outros 29 agentes seguem simulados. APIs pagas, gastos e publicações automáticas continuam desligados."
+    ? "Memória local ativa. IA local gratuita só na Sala 01, quando você ativar; as 30 salas respondem pelo gateway quando você pergunta. APIs pagas, gastos e publicações automáticas continuam desligados."
     : "Histórico salvo neste navegador e dispositivo. Nenhuma IA conectada; APIs, gastos e publicações automáticas continuam desligados.";
 }
 document.getElementById("approve-btn").addEventListener("click",function(){
