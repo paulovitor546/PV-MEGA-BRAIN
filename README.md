@@ -111,8 +111,8 @@ passar pela `dev`).
 5. Em 390 px (celular), confira que não há rolagem horizontal e que os
    painéis empilham em 1 coluna.
 6. Testes automatizados (Chromium headless, gateway mockado, nunca o
-   real): `node tests/panel-direto-unit.js` — **42/42**;
-   `node tests/panel-direto-e2e.js` — **189/189, zero erros de JS no
+   real): `node tests/panel-direto-unit.js` — **47/47**;
+   `node tests/panel-direto-e2e.js` — **222/222, zero erros de JS no
    console** (42 do piloto direto + 37 do redesign PV BRIAN + 23 da
    execução real de tarefas + 39 da réplica viva / Nível 2 + 22 da
    imagem com toques: 7 zonas com os comandos reais, cérebro da imagem
@@ -120,7 +120,11 @@ passar pela `dev`).
    do "volta ao começo": giro do cérebro, vida na imagem, aba lateral e
    envio sem zerar a rolagem, fechar a sala voltando para o mesmo lugar,
    390 px + 10 do painel maior e do globo dentro do painel: main 1440px,
-   palco maior, globo contido no quadro, imagem borda a borda em 390 px).
+   palco maior, globo contido no quadro, imagem borda a borda em 390 px
+   + 33 dos dois globos no lugar e do Olho de Deus AO VIVO: globo
+   dentro da imagem sem sumir com ela, globo dentro do Painel vivo sem
+   pular a página, volta nos dois casos, terremotos/ISS/EONET ao vivo
+   com fetch simulado, falha de fonte sem inventar nada, 390 px).
 7. Teste a execução real: crie uma tarefa em Tarefas (com detalhes, se
    quiser), avance até "Autorizada" e toque em "▶ Executar" — o resultado
    da IA aparece salvo no cartão, com modelo e tokens.
@@ -219,17 +223,27 @@ nesta versão:
   rolagem horizontal em 390 px); o **Painel vivo fica mais largo**
   (margem de só 10 px de cada lado) e o **palco central ficou maior**
   (coluna central 1.5fr, cérebro com 520 px, globo com 560 px).
-- **Olho de Deus DENTRO do painel:** o globo mora **dentro do
-  `figure` da imagem** — ele não tem moldura própria, a moldura é o
-  próprio quadro da imagem. Ao arrastar o cérebro para o lado, só o
-  palco central troca (imagem ↔ globo), no mesmo lugar: a moldura, o
-  título e o resto do painel continuam visíveis ao redor. Antes o
-  globo trocava a imagem inteira por um cartão solto e parecia que
-  tinha saído do painel. Voltar (passe rápido ou botão "← Voltar")
-  traz a imagem de volta no mesmo lugar, dentro do mesmo quadro.
+- **Olho de Deus DENTRO do painel, no lugar (correção 15/12/2026,
+  pedido do dono: "não tá lá dentro não"):** o globo aparece **no
+  lugar onde o arraste aconteceu**, sem sumir com nada e sem pular a
+  página — são **dois globos, um por origem**, e nenhum arraste abre
+  mais o globo no quadro do topo substituindo a imagem:
+  - **Arrastar o cérebro da imagem** → o globo aparece **DENTRO da
+    imagem**, por cima do cérebro desenhado (camada sobreposta no
+    centro da imagem, ~28–72% em x, ~10–70% em y): a imagem continua
+    visível ao redor, o selo "Toque aqui" e a legenda continuam, e a
+    legenda vira o resumo ao vivo enquanto o globo está aberto.
+  - **Arrastar o cérebro do Painel vivo** → o globo aparece **DENTRO
+    do cartão do Painel vivo**, no lugar do cérebro (coluna central):
+    a lista de provedores, a lista de agentes e os 4 painéis de baixo
+    continuam visíveis ao redor, e **a rolagem não muda nada**.
+  - **Voltar** (passe rápido para o lado ou botão "← Voltar") esconde
+    o globo e traz o cérebro de volta no mesmo lugar, dentro do
+    mesmo cartão.
 - O gesto não mudou: só girar para o lado (qualquer lado, ≥ 60 px
   horizontal). O globo continua igual (Terra verde neon com anel
-  dourado, Canvas, gira sozinho, arrastar gira).
+  dourado, Canvas, gira sozinho, arrastar gira) — e agora é **AO VIVO**
+  (ver a seção abaixo).
 
 ### O gesto cérebro → Olho de Deus (confirmado pelo dono, agora no cérebro da imagem)
 - **Toque simples no cérebro da imagem** (sem arrastar): abre a Sala
@@ -237,22 +251,67 @@ nesta versão:
   celular, não (para não abrir o teclado sozinho).
 - **Arrastar o cérebro da imagem para o lado** (qualquer lado, ≥ 60 px
   horizontal, movimento predominantemente horizontal): transição
-  animada e o centro vira o **Olho de Deus** — o globo — bem no meio,
-  DENTRO do quadro da imagem: a moldura, o selo "Toque aqui" e o resto
-  do painel continuam lá; só o palco central troca. Dica discreta:
-  "Arraste o cérebro para o lado →" (no desktop, sobre a imagem; no
-  celular, na legenda).
+  animada e o **Olho de Deus aparece DENTRO da imagem**, sobre o
+  cérebro desenhado: a imagem continua visível ao redor, o selo
+  "Toque aqui" continua, e a legenda vira o resumo ao vivo. Dica
+  discreta: "Arraste o cérebro para o lado →" (no desktop, sobre a
+  imagem; no celular, na legenda).
+- **Arrastar o cérebro do Painel vivo para o lado** (mesmo gesto):
+  o Olho de Deus aparece **DENTRO do Painel vivo**, no lugar do
+  cérebro — provedores, agentes e os 4 painéis de baixo continuam
+  visíveis ao redor e **a página não pula para o topo**.
 - **No globo:** arrastar gira ele (o "passeio"); gira devagar sozinho
   quando parado. Um **passe rápido para o lado** (≥ 60 px em menos de
-  meio segundo) ou os botões **"← Voltar ao cérebro"** e **"← Voltar à
-  imagem"** voltam para a imagem.
-- O globo é desenhado em Canvas, autocontido, sem bibliotecas externas
-  e sem chamadas de rede — só a Terra em verde neon com o anel dourado
-  PV. **Nada inventado:** sem cidades, sem pontos de venda, sem
-  métricas falsas; a legenda diz só que é o Olho de Deus, a vista do
-  globo.
+  meio segundo) ou os botões **"← Voltar ao cérebro"** e **"← Voltar"**
+  voltam para o cérebro, no mesmo lugar.
+- O globo é desenhado em Canvas, autocontido, sem bibliotecas externas.
+  **Nada inventado:** sem cidades, sem pontos de venda, sem métricas
+  falsas — só os dados ao vivo da seção abaixo, e quando uma fonte
+  falha a camada diz "sem dados ao vivo no momento" e some, sem
+  inventar marcador.
 - Em 390 px a imagem ocupa a largura total, sem rolagem horizontal, e o
-  Painel vivo abaixo empilha em 1 coluna.
+  Painel vivo abaixo empilha em 1 coluna; o globo fica dentro do
+  cartão em que foi aberto, nos dois casos.
+
+### Olho de Deus AO VIVO (dados reais, 15/12/2026 — pedido do dono, igual ao vídeo do JARVIS do Lucas Victor)
+O globo mostra o mundo ao vivo, com dados de verdade buscados pelo
+próprio painel direto no navegador — só fontes gratuitas, sem chave,
+R$ 0, e funciona no iPhone Safari:
+- **Terremotos das últimas 24h:** USGS
+  (`earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson`)
+  — marcador no lugar certo (latitude/longitude), tamanho e cor pela
+  magnitude (< 3 amarelo, 3–4,9 laranja, ≥ 5 vermelho).
+- **Estação Espacial (ISS):** `api.wheretheiss.at/v1/satellites/25544`
+  — marcador dourado que se move de verdade, atualizado a cada 10 s.
+  (O `api.open-notify.org` do pedido original NÃO foi usado: o endereço
+  http é bloqueado como conteúdo misto numa página https e o https dele
+  não responde — verificado em 15/12/2026. O wheretheiss.at é a mesma
+  posição real da ISS, sem chave.)
+- **Queimadas, tempestades e vulcões:** NASA EONET
+  (`eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100`) —
+  marcador no lugar certo (última posição registrada): queimada laranja,
+  tempestade ciano, vulcão vermelho.
+- **Voos ao vivo:** OpenSky (`opensky-network.org/api/states/all`) —
+  **só se funcionar direto do navegador.** O OpenSky só aceita o
+  próprio domínio no CORS, então o navegador bloqueia a resposta: os
+  voos ficam **escondidos com o aviso honesto "indisponível neste
+  navegador"** — nunca se inventa voo. O painel sonda primeiro com um
+  quadradinho barato (1°×1°) e só busca a lista cheia se a sonda passar.
+- **Dia e noite de verdade:** a sombra da noite é calculada na hora
+  pela posição real do Sol (só matemática — data juliana, longitude
+  média, anomalia, obliquidade, ascensão reta, GMST e ângulo horário —
+  sem API), atualizada junto com os dados.
+- **Atualização automática:** ISS a cada 10 s; terremotos, EONET e
+  voos a cada 60 s. Os timers só rodam com o globo aberto e param ao
+  voltar ao cérebro. **Selo "AO VIVO"** (ponto vermelho piscando)
+  visível com o globo aberto, e **"atualizado às HH:MM:SS"** na legenda.
+- **Legenda pequena** explicando cada marcador, com os números reais:
+  quantos terremotos nas últimas 24h, a posição da ISS (latitude e
+  longitude), quantos eventos EONET abertos, e voos ou o aviso honesto.
+- **Se alguma fonte falhar:** aquela camada mostra "sem dados ao vivo
+  no momento", os marcadores dela somem, o globo continua girando e
+  **nada é inventado**. Quando a fonte volta, os dados voltam sozinhos
+  na próxima atualização.
 
 ### Como testar no celular
 1. Abra esta cópia do `index.html` no Safari do iPhone (é um arquivo
@@ -265,10 +324,14 @@ nesta versão:
    real; toque em "Perguntar na Sala 01".
 4. Toque numa linha da direita do Painel vivo (ex.: Gestor de Tráfego)
    e confira que abre DIRETO a Sala 12.
-5. Arraste o cérebro da imagem para o lado: vira o globo — DENTRO do
-   quadro da imagem, grande e centralizado, sem sair do painel. Arraste
-   o globo: ele gira. Passe rápido para o lado ou toque em "← Voltar à
-   imagem": volta a imagem, no mesmo lugar.
+5. Arraste o cérebro da imagem para o lado: vira o globo — DENTRO da
+   imagem, sobre o cérebro desenhado, com a imagem visível ao redor e
+   o selo "AO VIVO" em cima. Arraste o globo: ele gira. Passe rápido
+   para o lado ou toque em "← Voltar": volta a imagem, no mesmo lugar.
+   Depois role até o Painel vivo e arraste o cérebro dele para o lado:
+   o globo abre DENTRO do Painel vivo, no lugar do cérebro, com
+   provedores e agentes visíveis ao redor — e a página NÃO pula para o
+   topo. Volte com o passe rápido ou "← Voltar ao cérebro".
 6. Com uma sala aberta, confira que a página de baixo não rola e que só
    a sala aparece em tela cheia; feche e confira que a rolagem volta.
 7. Role a página e toque numa aba lateral, em "... e muito mais!",
@@ -279,7 +342,10 @@ nesta versão:
    borda, o Painel vivo está mais largo, sem rolagem horizontal.
 9. Olhe o cérebro do Painel vivo: ele gira sem parar (além de pulsar).
    Olhe o cérebro da imagem: dois anéis giram e um brilho verde pulsa
-   sobre ele.
+   sobre ele. Com o globo aberto, confira o selo "AO VIVO", a legenda
+   com os números reais (terremotos das últimas 24h, posição da ISS,
+   eventos da NASA) e a hora da última atualização — e espere 10 s para
+   ver o marcador da ISS se mover.
 
 ## Execução real de tarefas (15/12/2026, autorizado pelo proprietário — "Sim, constrói a execução real")
 
@@ -520,13 +586,17 @@ o mesmo padrão.
   publicar o painel novo — só com ordem expressa do proprietário.
 
 ### Testes (locais, 15/12/2026)
-- `node tests/panel-direto-unit.js` — **33/33 passaram** (16 do piloto +
-  6 da execução real de tarefas + 11 do redesign / Nível 2 / imagem).
+- `node tests/panel-direto-unit.js` — **47/47 passaram** (16 do piloto +
+  6 da execução real de tarefas + 11 do redesign / Nível 2 / imagem +
+  5 dos dois globos no lugar e do Olho de Deus AO VIVO + 9 de ajustes
+  anteriores).
 - `node tests/panel-direto-e2e.js` (Chromium headless, gateway mockado,
-  nunca o real) — **163/163 passaram, zero erros de JS no console**
+  nunca o real) — **222/222 passaram, zero erros de JS no console**
   (ver a contagem completa na seção PV BRIAN acima: 42 do piloto +
   37 do redesign + 23 da execução real + 39 da réplica viva / Nível 2
-  + 22 da imagem com toques).
+  + 22 da imagem com toques + 16 do cérebro girando e do fim do "volta
+  ao começo" + 10 do painel maior e do globo dentro do painel + 33 dos
+  dois globos no lugar e do Olho de Deus AO VIVO).
   Cobertura: Sala 01 idêntica; salas 2, 15 e 30 com o agente certo no
   payload e o histórico da memória daquele agente; abrir sala sem
   perguntar = zero chamadas; erros 429/500 sem inventar resposta; mais

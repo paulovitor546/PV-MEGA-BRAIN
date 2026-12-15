@@ -312,10 +312,11 @@
      logo abaixo, com os dados reais. Nada aqui recarrega a página: o
      toque age na hora, sem atraso, sem zerar a rolagem e sem abrir o
      teclado no celular — só a vista alvo muda. A rolagem mirada para o
-     painel real ou para o globo vive só em brianScrollToEl (um único
-     scrollIntoView no arquivo); trocar de aba continua com goto noScroll.
-     O globo vive DENTRO do quadro da imagem (o figure não some; só o
-     palco central troca imagem ↔ globo, no mesmo lugar). */
+     painel real vive só em brianScrollToEl (um único scrollIntoView no
+     arquivo); trocar de aba continua com goto noScroll. O globo aparece
+     DENTRO, no lugar: um overlay sobre o cérebro desenhado da imagem (a
+     imagem continua visível ao redor) e outro no lugar do cérebro vivo
+     do Painel vivo. Nenhum arraste some com nada nem pula a página. */
   .brian-art-banner{margin:0 0 18px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:var(--shadow);padding:clamp(10px,2vw,16px)}
   .brian-art-banner.off{display:none}
   .brian-art-wrap{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
@@ -337,17 +338,36 @@
   .brian-art-life .art-glow{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(46,224,111,.30),rgba(46,224,111,0) 70%);animation:artGlow 2.6s ease-in-out infinite}
   @keyframes artGlow{0%,100%{opacity:.75}50%{opacity:.25}}
   .brian-art-banner figcaption{text-align:center;font-size:13px;color:var(--muted);margin-top:10px}
-  /* O globo mora DENTRO do quadro da imagem (15/12/2026, pedido do dono):
-     ele não tem moldura própria — a moldura é o próprio figure da imagem.
-     Só o palco central troca (imagem ↔ globo), no mesmo lugar. */
-  .brian-art-globe{margin:0;padding:6px 0 0;text-align:center;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-  .brian-art-wrap.off{display:none}
-  .brian-art-banner.globe-on figcaption{display:none}
-  .brian-art-globe.off{display:none}
-  .brian-art-globe:not(.off){animation:brianGlobeIn .35s ease}
+  /* O globo aparece DENTRO, no lugar (15/12/2026, pedido do dono: "não tá
+     lá dentro não"): DOIS globos, cada um no lugar onde o arraste
+     aconteceu — um sobre o cérebro desenhado da imagem (overlay, a
+     imagem continua visível ao redor) e outro no lugar do cérebro vivo
+     do Painel vivo (provedores, agentes e os 4 painéis continuam ao
+     redor). Nada some, nada pula a página. */
+  .brian-art-globe-overlay{position:absolute;left:28%;top:10%;width:44%;height:60%;z-index:5;touch-action:pan-y;-webkit-user-select:none;user-select:none;background:radial-gradient(50% 50% at 50% 50%,rgba(2,8,5,.72),rgba(2,8,5,.28) 70%,rgba(2,8,5,0));border-radius:50%}
+  .brian-art-globe-overlay.off{display:none}
+  .brian-art-globe-overlay:not(.off){animation:brianGlobeIn .35s ease}
+  .brian-art-globe-overlay canvas{width:100%;height:100%;display:block}
+  .brian-art-globe-overlay .live-chip{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:6}
+  .brian-art-globe-overlay .btn{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);z-index:6}
+  .brian-art-banner.globe-art-on .brian-art-life{display:none}
+  .brian-art-banner.globe-art-on .brian-art-hint{display:none}
+  .brian-art-banner.globe-art-on .brian-hotspot{pointer-events:none}
   @keyframes brianGlobeIn{from{opacity:0;transform:translateX(calc(var(--brian-dir,1)*30px))}to{opacity:1;transform:none}}
+  .brian-live-globe{margin:0;text-align:center;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .brian-live-globe.off{display:none}
+  .brian-live-globe:not(.off){animation:brianGlobeIn .35s ease}
   .brian-globe-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-  .brian-art-globe .btn{margin-top:10px}
+  .brian-live-globe .btn{margin-top:10px}
+  .brian-brain-layer.off{display:none}
+  /* Selo AO VIVO + legenda dos dados reais do Olho de Deus. */
+  .live-chip{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:800;letter-spacing:.1em;color:#ff5d5d;border:1px solid #ff5d5d;border-radius:99px;padding:4px 10px;background:rgba(20,4,4,.6)}
+  .live-chip .live-dot{width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:liveBlink 1.2s ease-in-out infinite}
+  @keyframes liveBlink{0%,100%{opacity:1}50%{opacity:.25}}
+  .live-legend{margin:10px auto 0;max-width:560px;text-align:left;font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .live-legend b{color:var(--ink)}
+  .live-legend .lg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .live-legend .lg-fail{color:var(--amber)}
   /* ---------- PV BRIAN — Painel vivo (Nível 2, 15/12/2026) ----------
      Continua logo abaixo da imagem, com os dados reais: provedores,
      cérebro vivo, agentes e os 4 painéis. */
@@ -380,8 +400,9 @@
   .brain-hint{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:10px 0 0}
   .brain-hint b{color:var(--neon)}
   .globe-chip{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:5px 12px}
-  #brian-globe{display:block;width:100%;max-width:560px;height:auto;margin:14px auto 0;cursor:grab;touch-action:pan-y}
-  #brian-globe:active{cursor:grabbing}
+  .brian-globe-canvas{display:block;width:100%;max-width:560px;height:auto;margin:14px auto 0;cursor:grab;touch-action:pan-y}
+  .brian-globe-canvas:active{cursor:grabbing}
+  .brian-art-globe-overlay .brian-globe-canvas{max-width:none;margin:0}
   .brian-agent .agent-role{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
   .brian-crown{width:52px;height:38px;margin:0 auto 2px}
   .brian-crown svg{width:100%;height:100%}
@@ -462,7 +483,6 @@
     #view-visao .brian-art-banner{border-radius:0;border-left:0;border-right:0;padding-left:0;padding-right:0}
     #view-visao .brian-art-banner .brian-art-img{border-radius:0}
     #view-visao .brian-art-banner figcaption{padding-left:16px;padding-right:16px}
-    #view-visao .brian-art-globe{padding-left:16px;padding-right:16px}
     #view-visao .brian-live{margin-left:10px;margin-right:10px}
     #view-visao .brian-foot{margin-left:16px;margin-right:16px}
     .drawer{width:100vw;padding:18px;
@@ -566,17 +586,13 @@
           <button type="button" class="brian-hotspot" data-brian-zone="atividades" style="left:26%;top:73%;width:26%;height:19%" aria-label="Atividades Recentes — abrir o Histórico"></button>
           <button type="button" class="brian-hotspot" data-brian-zone="recursos" style="left:52%;top:73%;width:23%;height:19%" aria-label="Recursos do Sistema — abrir Memória e backup"></button>
           <button type="button" class="brian-hotspot" data-brian-zone="controle" style="left:76%;top:73%;width:23%;height:19%" aria-label="Controle Rápido — ir para o painel Controle rápido"></button>
-        </div>
-        <div class="brian-art-globe off" id="brian-art-globe">
-          <span class="globe-chip">PV · OLHO DE DEUS</span>
-          <canvas id="brian-globe" width="640" height="500" aria-label="Globo do Olho de Deus — arraste para girar"></canvas>
-          <p class="brain-hint">Olho de Deus — a vista do globo. Arraste para girar · passe rápido para o lado para voltar</p>
-          <div class="brian-globe-btns">
-            <button class="btn small" id="brian-globe-back" type="button">← Voltar ao cérebro</button>
-            <button class="btn small" id="brian-globe-back-img" type="button">← Voltar à imagem</button>
+          <div class="brian-art-globe-overlay off" id="brian-art-globe-overlay" aria-label="Olho de Deus ao vivo — globo com dados reais">
+            <span class="live-chip" id="brian-art-live-chip"><span class="live-dot"></span>AO VIVO</span>
+            <canvas id="brian-globe-art" class="brian-globe-canvas" aria-label="Globo do Olho de Deus — arraste para girar"></canvas>
+            <button class="btn small" id="brian-art-globe-back" type="button">← Voltar</button>
           </div>
         </div>
-        <figcaption>Toque na imagem — cada parte abre o comando de verdade · Arraste o cérebro para o lado → para o Olho de Deus</figcaption>
+        <figcaption id="brian-art-caption">Toque na imagem — cada parte abre o comando de verdade · Arraste o cérebro para o lado → para o Olho de Deus</figcaption>
       </figure>
       <div class="brian-live" id="brian-live">
         <div class="brian-live-head"><b>Painel vivo</b><span>Toque em cada parte — tudo abre o comando de verdade, sem recarregar a página.</span></div>
@@ -632,6 +648,14 @@
         </svg>
         </div>
         <p class="brain-hint">Arraste o cérebro para o lado →</p>
+        </div>
+        <div class="brian-live-globe off" id="brian-live-globe" aria-label="Olho de Deus ao vivo — globo com dados reais">
+          <span class="globe-chip">PV · OLHO DE DEUS</span>
+          <span class="live-chip" id="brian-live-chip"><span class="live-dot"></span>AO VIVO</span>
+          <canvas id="brian-globe-live" class="brian-globe-canvas" aria-label="Globo do Olho de Deus — arraste para girar"></canvas>
+          <p class="brain-hint">Olho de Deus — a vista do globo. Arraste para girar · passe rápido para o lado para voltar</p>
+          <div class="live-legend" id="brian-live-legend">Carregando dados ao vivo…</div>
+          <div class="brian-globe-btns"><button class="btn small" id="brian-live-globe-back" type="button">← Voltar ao cérebro</button></div>
         </div>
       </div>
         </div>
@@ -1886,45 +1910,317 @@ document.getElementById("prov-list").addEventListener("click",function(e){
    ele (o "passeio"); um passe rápido para o lado (≥60 px em <450 ms)
    ou os botões "← Voltar ao cérebro" / "← Voltar à imagem" voltam
    para a imagem, no mesmo lugar. */
+/* Olho de Deus DENTRO, no lugar (15/12/2026, pedido do dono: "não tá lá
+   dentro não"): DOIS globos, cada um no lugar onde o arraste aconteceu —
+   um sobre o cérebro desenhado da imagem (overlay, a imagem continua
+   visível ao redor) e outro no lugar do cérebro vivo do Painel vivo (a
+   lista de provedores, a lista de agentes e os 4 painéis continuam ao
+   redor). Nenhum arraste some com nada nem pula a página: não há
+   scrollIntoView no caminho do globo. Toque simples no cérebro abre a
+   Sala 01. Arrastar o cérebro para o lado (qualquer lado, ≥60 px
+   horizontal, movimento predominantemente horizontal) vira o Olho de
+   Deus no lugar. No globo, arrastar gira ele (o "passeio"); um passe
+   rápido para o lado (≥60 px em <450 ms) ou o botão "← Voltar" volta
+   para o cérebro, no mesmo lugar. */
 var brianGlobeState={mode:"brain", rotation:0.6};
 var brianGlobeRAF=0, brianGlobeLast=0, brianDrag=null;
-function brianGlobeSize(){
-  var c=document.getElementById("brian-globe"); if(!c) return;
-  var w=c.clientWidth||420, dpr=Math.min(window.devicePixelRatio||1,2);
-  c.width=Math.round(w*dpr); c.height=Math.round(w*dpr*250/320);
+var brianArtCaptionOrig=null;
+function brianGlobeCanvas(){
+  if(brianGlobeState.mode==="globe-art") return document.getElementById("brian-globe-art");
+  if(brianGlobeState.mode==="globe-live") return document.getElementById("brian-globe-live");
+  return null;
+}
+function brianGlobeSize(c){
+  c=c||brianGlobeCanvas(); if(!c) return;
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  if(c.id==="brian-globe-art"){
+    var w=c.clientWidth||200, h=c.clientHeight||120;
+    c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
+  } else {
+    var w2=c.clientWidth||420;
+    c.width=Math.round(w2*dpr); c.height=Math.round(w2*dpr*250/320);
+  }
 }
 /* Rolagem mirada: só para o elemento que o dono acabou de pedir (o painel
-   real tocado na imagem, ou o globo quando ele abre). Nunca scrollTo(0) e
-   nunca no caminho de trocar de aba — é o único scrollIntoView do arquivo. */
+   real tocado na imagem). Nunca scrollTo(0) e nunca no caminho de trocar
+   de aba — é o único scrollIntoView do arquivo. O globo NÃO rola a
+   página: ele aparece no lugar, onde o arraste aconteceu. */
 function brianScrollToEl(el){
   if(!el) return;
   el.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function brianShowGlobe(dir){
-  if(brianGlobeState.mode==="globe") return;
-  brianGlobeState.mode="globe";
-  var g=document.getElementById("brian-art-globe");
+function brianShowArtGlobe(dir){
+  if(brianGlobeState.mode!=="brain") return;
+  brianGlobeState.mode="globe-art";
+  var g=document.getElementById("brian-art-globe-overlay");
+  var cap=document.getElementById("brian-art-caption");
+  if(brianArtCaptionOrig===null && cap) brianArtCaptionOrig=cap.textContent;
+  if(cap) cap.textContent="Carregando dados ao vivo…";
   g.style.setProperty("--brian-dir", dir>=0?1:-1);
-  document.getElementById("brian-art-wrap").classList.add("off");
-  document.getElementById("brian-art-banner").classList.add("globe-on");
+  document.getElementById("brian-art-banner").classList.add("globe-art-on");
   g.classList.remove("off");
   brianGlobeSize(); brianDrawGlobe();
   brianGlobeLast=0;
   if(!brianGlobeRAF) brianGlobeRAF=requestAnimationFrame(brianGlobeTick);
-  brianScrollToEl(g);
+  brianLiveStart();
+  brianLiveRenderLegend();
+}
+function brianShowLiveGlobe(dir){
+  if(brianGlobeState.mode!=="brain") return;
+  brianGlobeState.mode="globe-live";
+  var g=document.getElementById("brian-live-globe");
+  g.style.setProperty("--brian-dir", dir>=0?1:-1);
+  document.getElementById("brian-brain-layer").classList.add("off");
+  g.classList.remove("off");
+  brianGlobeSize(); brianDrawGlobe();
+  brianGlobeLast=0;
+  if(!brianGlobeRAF) brianGlobeRAF=requestAnimationFrame(brianGlobeTick);
+  brianLiveStart();
+  brianLiveRenderLegend();
 }
 function brianShowBrain(dir){
   if(brianGlobeState.mode==="brain") return;
   brianGlobeState.mode="brain";
-  document.getElementById("brian-art-globe").classList.add("off");
-  document.getElementById("brian-art-wrap").classList.remove("off");
-  document.getElementById("brian-art-banner").classList.remove("globe-on");
+  document.getElementById("brian-art-globe-overlay").classList.add("off");
+  document.getElementById("brian-art-banner").classList.remove("globe-art-on");
+  document.getElementById("brian-live-globe").classList.add("off");
+  document.getElementById("brian-brain-layer").classList.remove("off");
+  var cap=document.getElementById("brian-art-caption");
+  if(cap && brianArtCaptionOrig!==null){ cap.textContent=brianArtCaptionOrig; brianArtCaptionOrig=null; }
   if(brianGlobeRAF){ cancelAnimationFrame(brianGlobeRAF); brianGlobeRAF=0; }
+  brianLiveStop();
 }
-document.getElementById("brian-globe-back").addEventListener("click",function(){ brianShowBrain(-1); });
-document.getElementById("brian-globe-back-img").addEventListener("click",function(){ brianShowBrain(-1); });
-function brianDrawGlobe(){
-  var c=document.getElementById("brian-globe"); if(!c||!c.getContext) return;
+document.getElementById("brian-art-globe-back").addEventListener("click",function(){ brianShowBrain(-1); });
+document.getElementById("brian-live-globe-back").addEventListener("click",function(){ brianShowBrain(-1); });
+
+/* ---- Sol de verdade (só matemática, sem API) ----
+   Posição do Sol (subsolar) a partir da data/hora atual: longitude
+   eclíptica média + anomalia + obliquidade, ascensão reta, tempo
+   sideral de Greenwich e ângulo horário. Devolve latitude/longitude
+   do ponto onde o Sol está a pino. A sombra da noite é o lado onde o
+   produto escalar com o Sol é negativo. */
+function brianSunPosition(date){
+  var jd=date.getTime()/86400000+2440587.5;
+  var n=jd-2451545.0;
+  var L=(280.460+0.9856474*n)%360; if(L<0) L+=360;
+  var g=(357.528+0.9856003*n)%360*Math.PI/180;
+  var lam=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*Math.PI/180;
+  var eps=(23.439-0.0000004*n)*Math.PI/180;
+  var dec=Math.asin(Math.sin(eps)*Math.sin(lam));
+  var ra=Math.atan2(Math.cos(eps)*Math.sin(lam), Math.cos(lam));
+  var gmst=(18.697374558+24.06570982441908*(jd-2451545.0))%24; if(gmst<0) gmst+=24;
+  var gha=(gmst*15-ra*180/Math.PI)%360; if(gha<0) gha+=360;
+  var lon=-gha; if(lon<-180) lon+=360;
+  return {lat:dec*180/Math.PI, lon:lon};
+}
+function brianSunVec(date){
+  var s=brianSunPosition(date);
+  var la=s.lat*Math.PI/180, lo=s.lon*Math.PI/180;
+  return {x:Math.cos(la)*Math.sin(lo), y:Math.sin(la), z:Math.cos(la)*Math.cos(lo), lat:s.lat, lon:s.lon};
+}
+function brianDrawNight(ctx, proj, R){
+  var sun=brianSunVec(new Date());
+  var step=6, r=Math.max(1.5, R*0.05);
+  ctx.fillStyle="rgba(1,4,12,0.36)";
+  for(var lat=-80; lat<=80; lat+=step){
+    for(var lon=-180; lon<180; lon+=step){
+      var lo=lon+step/2;
+      var p=proj(lat, lo);
+      if(p.v<=0.02) continue;
+      var la=lat*Math.PI/180, loR=lo*Math.PI/180;
+      var dot=Math.cos(la)*Math.sin(loR)*sun.x+Math.sin(la)*sun.y+Math.cos(la)*Math.cos(loR)*sun.z;
+      if(dot<0){ ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill(); }
+    }
+  }
+}
+
+/* ---- Olho de Deus AO VIVO (15/12/2026, pedido do dono — igual ao vídeo
+   do JARVIS): só fontes gratuitas, sem chave, buscadas pelo painel direto
+   no navegador (R$ 0). Terremotos USGS (últimas 24h), ISS (wheretheiss.at
+   — a API antiga de ISS só tem http, que a página https bloqueia, e o
+   https dela não responde; o wheretheiss.at é https com CORS liberado e
+   dá a mesma posição ao vivo), eventos NASA EONET (queimadas, tempestades,
+   vulcões). Voos OpenSky: o servidor dele só libera CORS para o próprio
+   domínio, então do navegador a resposta é bloqueada — a camada fica
+   escondida com um aviso honesto, nunca se inventa voo. Se qualquer
+   fonte falhar, a camada mostra "sem dados ao vivo no momento" e o globo
+   continua girando — nunca se inventa marcador. */
+var brianLiveUrls={
+  quakes:"https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
+  iss:"https://api.wheretheiss.at/v1/satellites/25544",
+  eonet:"https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100",
+  flights:"https://opensky-network.org/api/states/all"
+};
+var brianLiveData={
+  quakes:{status:"idle", items:[], updatedAt:0},
+  iss:{status:"idle", item:null, updatedAt:0},
+  eonet:{status:"idle", items:[], updatedAt:0},
+  flights:{status:"idle", items:[], updatedAt:0, total:0}
+};
+var brianLiveTimers=[];
+var brianLiveStarted=false;
+var brianLiveFlightsBlocked=false;
+function brianLiveFetch(url, ms){
+  var ctrl=null, timer=0;
+  try{ ctrl=new AbortController(); }catch(e){ ctrl=null; }
+  var p=ctrl?fetch(url,{signal:ctrl.signal}):fetch(url);
+  if(ctrl){ timer=setTimeout(function(){ try{ctrl.abort();}catch(e){} }, ms||10000); }
+  return p.then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .catch(function(e){ if(timer) clearTimeout(timer); throw e; });
+}
+function brianLiveUpdateQuakes(){
+  return brianLiveFetch(brianLiveUrls.quakes, 10000).then(function(d){
+    var items=[];
+    (d.features||[]).forEach(function(f){
+      var c=f.geometry&&f.geometry.coordinates;
+      if(!c||c.length<2) return;
+      var mag=(f.properties&&typeof f.properties.mag==="number")?f.properties.mag:0;
+      items.push({lat:c[1], lon:c[0], mag:mag, place:(f.properties&&f.properties.place)||""});
+    });
+    brianLiveData.quakes={status:"ok", items:items, updatedAt:Date.now()};
+  }).catch(function(){
+    brianLiveData.quakes={status:"erro", items:[], updatedAt:0};
+  }).then(function(){ brianLiveRenderLegend(); });
+}
+function brianLiveUpdateISS(){
+  return brianLiveFetch(brianLiveUrls.iss, 10000).then(function(d){
+    var lat=Number(d.latitude), lon=Number(d.longitude);
+    if(!isFinite(lat)||!isFinite(lon)) throw new Error("ISS sem posição");
+    brianLiveData.iss={status:"ok", item:{lat:lat, lon:lon}, updatedAt:Date.now()};
+  }).catch(function(){
+    brianLiveData.iss={status:"erro", item:null, updatedAt:0};
+  }).then(function(){ brianLiveRenderLegend(); });
+}
+function brianLiveUpdateEonet(){
+  return brianLiveFetch(brianLiveUrls.eonet, 10000).then(function(d){
+    var items=[];
+    (d.events||[]).forEach(function(ev){
+      var cat=(ev.categories&&ev.categories[0]&&ev.categories[0].id)||"";
+      if(cat!=="wildfires"&&cat!=="severeStorms"&&cat!=="volcanoes") return;
+      var geo=ev.geometry||[], pt=null;
+      for(var i=geo.length-1;i>=0;i--){ if(geo[i].type==="Point"&&geo[i].coordinates){ pt=geo[i].coordinates; break; } }
+      if(!pt) return;
+      items.push({lat:pt[1], lon:pt[0], cat:cat, title:ev.title||""});
+    });
+    brianLiveData.eonet={status:"ok", items:items, updatedAt:Date.now()};
+  }).catch(function(){
+    brianLiveData.eonet={status:"erro", items:[], updatedAt:0};
+  }).then(function(){ brianLiveRenderLegend(); });
+}
+function brianLiveUpdateFlights(){
+  if(brianLiveFlightsBlocked){
+    brianLiveData.flights={status:"erro", items:[], updatedAt:0, total:0};
+    return Promise.resolve();
+  }
+  /* Sonda primeiro com uma caixinha de 1°×1° (resposta minúscula): se o
+     navegador bloquear (CORS), nem baixa o mapa inteiro de voos. */
+  return brianLiveFetch(brianLiveUrls.flights+"?lamin=0&lomin=0&lamax=1&lomax=1", 8000).then(function(){
+    return brianLiveFetch(brianLiveUrls.flights, 15000);
+  }).then(function(d){
+    var st=d.states||[];
+    var items=[], step=Math.max(1, Math.floor(st.length/400));
+    for(var i=0;i<st.length;i+=step){
+      var s=st[i];
+      if(s&&typeof s[6]==="number"&&typeof s[5]==="number") items.push({lat:s[6], lon:s[5]});
+      if(items.length>=400) break;
+    }
+    brianLiveData.flights={status:"ok", items:items, updatedAt:Date.now(), total:st.length};
+  }).catch(function(){
+    brianLiveFlightsBlocked=true;
+    brianLiveData.flights={status:"erro", items:[], updatedAt:0, total:0};
+  }).then(function(){ brianLiveRenderLegend(); });
+}
+function brianLiveStart(){
+  if(brianLiveStarted) return;
+  brianLiveStarted=true;
+  brianLiveUpdateQuakes(); brianLiveUpdateISS(); brianLiveUpdateEonet(); brianLiveUpdateFlights();
+  brianLiveTimers.push(setInterval(brianLiveUpdateISS, 10000));
+  brianLiveTimers.push(setInterval(function(){ brianLiveUpdateQuakes(); brianLiveUpdateEonet(); brianLiveUpdateFlights(); }, 60000));
+}
+function brianLiveStop(){
+  brianLiveStarted=false;
+  brianLiveTimers.forEach(function(t){ clearInterval(t); });
+  brianLiveTimers=[];
+}
+function brianLiveTime(ts){
+  if(!ts) return "--:--:--";
+  var d=new Date(ts);
+  function p(n){ return (n<10?"0":"")+n; }
+  return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function brianLiveSummary(){
+  var q=brianLiveData.quakes, e=brianLiveData.eonet, s=brianLiveData.iss, f=brianLiveData.flights;
+  var parts=[];
+  parts.push(q.status==="ok" ? (q.items.length+" terremotos (24h)") : (q.status==="idle" ? "terremotos: carregando…" : "terremotos: sem dados ao vivo no momento"));
+  parts.push(s.status==="ok" && s.item ? ("ISS "+s.item.lat.toFixed(1)+"°, "+s.item.lon.toFixed(1)+"°") : (s.status==="idle" ? "ISS: carregando…" : "ISS: sem dados ao vivo no momento"));
+  parts.push(e.status==="ok" ? (e.items.length+" eventos EONET") : (e.status==="idle" ? "EONET: carregando…" : "EONET: sem dados ao vivo no momento"));
+  parts.push(f.status==="ok" ? (f.items.length+" voos") : "voos: indisponível neste navegador");
+  return "AO VIVO · "+parts.join(" · ");
+}
+function brianLiveRenderLegend(){
+  var el=document.getElementById("brian-live-legend");
+  var cap=document.getElementById("brian-art-caption");
+  var q=brianLiveData.quakes, e=brianLiveData.eonet, s=brianLiveData.iss, f=brianLiveData.flights;
+  var upd=Math.max(q.updatedAt, e.updatedAt, s.updatedAt, f.updatedAt);
+  function line(color, label, body){ return '<div><span class="lg-dot" style="background:'+color+'"></span><b>'+label+':</b> '+body+'</div>'; }
+  function fail(){ return '<span class="lg-fail">sem dados ao vivo no momento</span>'; }
+  var html='<div><b>AO VIVO</b> · atualizado às '+brianLiveTime(upd)+'</div>';
+  html+= q.status==="ok" ? line("#f97316","Terremotos (24h)", q.items.length+" — tamanho pela magnitude") : line("#f97316","Terremotos (24h)", q.status==="idle" ? "carregando…" : fail());
+  html+= s.status==="ok" && s.item ? line("#f0b429","ISS", "sobre "+s.item.lat.toFixed(1)+"°, "+s.item.lon.toFixed(1)+"°") : line("#f0b429","ISS", s.status==="idle" ? "carregando…" : fail());
+  html+= e.status==="ok" ? line("#ff6b35","Queimadas · tempestades · vulcões", e.items.length+" eventos abertos (NASA EONET)") : line("#ff6b35","Queimadas · tempestades · vulcões", e.status==="idle" ? "carregando…" : fail());
+  html+= f.status==="ok" ? line("#ffffff","Voos ao vivo", f.items.length+" no mapa") : line("#ffffff","Voos ao vivo", '<span class="lg-fail">indisponível neste navegador</span>');
+  if(el) el.innerHTML=html;
+  if(cap && brianGlobeState.mode==="globe-art") cap.textContent=brianLiveSummary();
+  var anyOk=[q,e,s,f].some(function(x){ return x.status==="ok"; });
+  ["brian-art-live-chip","brian-live-chip"].forEach(function(id){
+    var c=document.getElementById(id); if(c) c.style.display=anyOk?"":"none";
+  });
+}
+function brianDrawLiveMarkers(ctx, proj, R){
+  var q=brianLiveData.quakes, e=brianLiveData.eonet, s=brianLiveData.iss, f=brianLiveData.flights;
+  var i, p;
+  if(f.status==="ok"){
+    ctx.fillStyle="rgba(255,255,255,.75)";
+    for(i=0;i<f.items.length;i++){ p=proj(f.items[i].lat, f.items[i].lon); if(p.v>0.02){ ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(1.5,R*0.006),0,Math.PI*2); ctx.fill(); } }
+  }
+  if(e.status==="ok"){
+    for(i=0;i<e.items.length;i++){
+      var it=e.items[i]; p=proj(it.lat, it.lon); if(p.v<=0.02) continue;
+      ctx.fillStyle= it.cat==="wildfires" ? "rgba(255,107,53,.95)" : it.cat==="volcanoes" ? "rgba(239,68,68,.95)" : "rgba(56,189,248,.95)";
+      ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(2,R*0.014),0,Math.PI*2); ctx.fill();
+    }
+  }
+  if(q.status==="ok"){
+    for(i=0;i<q.items.length;i++){
+      var qu=q.items[i]; p=proj(qu.lat, qu.lon); if(p.v<=0.02) continue;
+      var r=Math.min(R*0.05, Math.max(2, R*0.008+qu.mag*R*0.008));
+      ctx.fillStyle= qu.mag>=5 ? "rgba(239,68,68,.9)" : qu.mag>=3 ? "rgba(249,115,22,.9)" : "rgba(250,204,21,.9)";
+      ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill();
+    }
+  }
+  if(s.status==="ok" && s.item){
+    p=proj(s.item.lat, s.item.lon);
+    if(p.v>0.02){
+      var pulse=1+0.25*Math.sin(Date.now()/300);
+      ctx.strokeStyle="rgba(240,180,41,.9)"; ctx.lineWidth=Math.max(1.5,R*0.008);
+      ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(4,R*0.03)*pulse,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(2,R*0.015),0,Math.PI*2); ctx.fill();
+    }
+  }
+}
+/* Gancho para os testes: posição na tela de um ponto (lat/lon) no globo
+   aberto agora, ou null se não houver globo aberto. */
+function brianMarkerScreen(lat, lon){
+  var c=brianGlobeCanvas(); if(!c) return null;
+  var W=c.width, H=c.height, cx=W/2, cy=H/2, R=Math.min(W,H)*0.42;
+  var tilt=-0.32, rot=brianGlobeState.rotation;
+  var la=lat*Math.PI/180, lo=(lon+rot*180/Math.PI)*Math.PI/180;
+  var x=Math.cos(la)*Math.sin(lo), y=Math.sin(la), z=Math.cos(la)*Math.cos(lo);
+  var y2=y*Math.cos(tilt)-z*Math.sin(tilt), z2=y*Math.sin(tilt)+z*Math.cos(tilt);
+  return {x:cx+R*x, y:cy+R*y2, v:z2};
+}
+function brianDrawGlobe(c){
+  c=c||brianGlobeCanvas(); if(!c||!c.getContext) return;
   var ctx=c.getContext("2d");
   var W=c.width, H=c.height, cx=W/2, cy=H/2, R=Math.min(W,H)*0.42;
   ctx.clearRect(0,0,W,H);
@@ -1962,11 +2258,13 @@ function brianDrawGlobe(){
     }
     ctx.stroke();
   }
+  brianDrawNight(ctx, proj, R);
   ctx.strokeStyle="rgba(240,180,41,.7)"; ctx.lineWidth=Math.max(1,W*0.002);
   ctx.beginPath(); ctx.ellipse(cx,cy,R*1.12,R*0.32,-0.35,0,Math.PI*2); ctx.stroke();
+  brianDrawLiveMarkers(ctx, proj, R);
 }
 function brianGlobeTick(ts){
-  if(brianGlobeState.mode!=="globe"){ brianGlobeRAF=0; return; }
+  if(brianGlobeState.mode==="brain"){ brianGlobeRAF=0; return; }
   if(!brianGlobeLast) brianGlobeLast=ts;
   var dt=ts-brianGlobeLast; brianGlobeLast=ts;
   brianGlobeState.rotation+=dt*0.00004; /* gira devagar sozinho */
@@ -1977,9 +2275,10 @@ document.getElementById("brian-brain").addEventListener("keydown",function(e){
   if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openRoom(1); brianFocusAsk(); }
 });
 (function(){
-  /* Cérebro vivo do Painel vivo: só o cérebro agora (o globo mora DENTRO
-     do quadro da imagem, em #brian-art-globe). Toque abre a Sala 01; arrastar para o
-     lado vira o Olho de Deus. */
+  /* Cérebro vivo do Painel vivo: arrastar para o lado vira o Olho de Deus
+     DENTRO do Painel vivo, no lugar do cérebro (provedores, agentes e os
+     4 painéis continuam ao redor, sem pular a página). Toque abre a
+     Sala 01. */
   var stage=document.getElementById("brian-brain-stage"); if(!stage) return;
   stage.addEventListener("pointerdown",function(e){
     if(brianGlobeState.mode!=="brain") return;
@@ -1993,7 +2292,7 @@ document.getElementById("brian-brain").addEventListener("keydown",function(e){
     brianDrag.moved=Math.max(brianDrag.moved,Math.abs(dx),Math.abs(dy));
     if(Math.abs(dx)>=60 && Math.abs(dx)>Math.abs(dy) && !brianDrag.switched){
       brianDrag.switched=true;
-      brianShowGlobe(dx>0?1:-1);
+      brianShowLiveGlobe(dx>0?1:-1);
     }
     brianDrag.x=e.clientX; brianDrag.y=e.clientY;
   });
@@ -2005,7 +2304,7 @@ document.getElementById("brian-brain").addEventListener("keydown",function(e){
   stage.addEventListener("pointerup",brianDragEnd);
   stage.addEventListener("pointercancel",function(){ brianDrag=null; });
   window.addEventListener("resize",function(){
-    if(brianGlobeState.mode==="globe"){ brianGlobeSize(); brianDrawGlobe(); }
+    if(brianGlobeState.mode!=="brain"){ brianGlobeSize(); brianDrawGlobe(); }
   });
 })();
 
@@ -2014,8 +2313,9 @@ document.getElementById("brian-brain").addEventListener("keydown",function(e){
    atraso e sem zerar a rolagem (goto com noScroll=true); Desempenho e
    Controle Rápido rolam até o painel real (brianScrollToEl). O toque no
    cérebro da imagem abre a Sala 01 (sem teclado no celular); arrastar o
-   cérebro para o lado vira o Olho de Deus. Um arraste que virou o globo
-   não dispara o clique do botão (brianArtBlockClick). */
+   cérebro para o lado vira o Olho de Deus DENTRO da imagem, sobre o
+   cérebro desenhado (a imagem continua visível ao redor). Um arraste
+   que virou o globo não dispara o clique do botão (brianArtBlockClick). */
 var brianArtBlockClick=false;
 function brianArtScrollTo(id){
   brianScrollToEl(document.getElementById(id));
@@ -2050,7 +2350,7 @@ document.querySelectorAll("#brian-art-wrap [data-brian-zone]").forEach(function(
     brianDrag.moved=Math.max(brianDrag.moved,Math.abs(dx),Math.abs(dy));
     if(Math.abs(dx)>=60 && Math.abs(dx)>Math.abs(dy) && !brianDrag.switched){
       brianDrag.switched=true;
-      brianShowGlobe(dx>0?1:-1);
+      brianShowArtGlobe(dx>0?1:-1);
     }
     brianDrag.x=e.clientX; brianDrag.y=e.clientY;
   });
@@ -2067,11 +2367,12 @@ document.querySelectorAll("#brian-art-wrap [data-brian-zone]").forEach(function(
   },true);
 })();
 
-/* ---- Olho de Deus DENTRO do quadro da imagem: arrastar gira, passe rápido volta ---- */
-(function(){
-  var box=document.getElementById("brian-art-globe"); if(!box) return;
+/* ---- Olho de Deus no lugar: arrastar gira, passe rápido volta ---- */
+function brianGlobeDragBox(box){
+  if(!box) return;
   box.addEventListener("pointerdown",function(e){
     if(e.target.closest && e.target.closest("button")) return;
+    e.stopPropagation();
     brianDrag={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t:Date.now(),moved:0,switched:false};
     try{ box.setPointerCapture(e.pointerId); }catch(err){}
   });
@@ -2093,7 +2394,9 @@ document.querySelectorAll("#brian-art-wrap [data-brian-zone]").forEach(function(
   }
   box.addEventListener("pointerup",globeDragEnd);
   box.addEventListener("pointercancel",function(){ brianDrag=null; });
-})();
+}
+brianGlobeDragBox(document.getElementById("brian-art-globe-overlay"));
+brianGlobeDragBox(document.getElementById("brian-live-globe"));
 
 /* ================= Visão geral ================= */
 function renderIAs(){
