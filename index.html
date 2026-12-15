@@ -530,6 +530,53 @@
     .drawer{width:min(680px,94vw)}
     .btn{min-height:2.75rem;font-size:15px}
   }
+  /* ---------- Paisagem forçada pelo botão "Tela cheia" (15/12/2026,
+     correção do dono: virar o celular não funcionava no iPhone dele —
+     rotação travada ou painel aberto dentro de outro aplicativo, onde
+     a tela não gira. O botão gira o painel 90° por CSS: funciona em
+     qualquer navegador, sem depender da rotação do aparelho. Quando o
+     celular gira de verdade, a paisagem real assume e o modo forçado
+     desliga sozinho. Fica DEPOIS do bloco de paisagem real. */
+  body.force-landscape{overflow:hidden}
+  body.force-landscape .layout,
+  body.force-landscape .overlay,
+  body.force-landscape .modal-overlay{
+    position:fixed;top:0;left:0;width:100dvh;height:100vw;
+    transform:translateX(100vw) rotate(90deg);transform-origin:top left;
+  }
+  body.force-landscape .layout{overflow-y:auto;overflow-x:hidden;min-height:100vw}
+  body.force-landscape .drawer{
+    left:0;right:auto;top:0;width:min(680px,94dvh);height:100vw;
+    transform:translateX(100vw) rotate(90deg) translateX(100%);
+    transform-origin:top left;
+  }
+  body.force-landscape .drawer.open{transform:translateX(100vw) rotate(90deg)}
+  body.force-landscape .layout{grid-template-columns:210px minmax(0,1fr)}
+  body.force-landscape .side{position:sticky;top:0;height:100vw;border-right:1px solid var(--line);border-bottom:0;padding:14px 12px;overflow-y:auto}
+  body.force-landscape nav.tabs{flex-direction:column;flex-wrap:nowrap}
+  body.force-landscape .tab{width:100%;padding:10px 12px;font-size:15px}
+  body.force-landscape .tab .count{display:inline-block}
+  body.force-landscape .side-foot{display:block}
+  body.force-landscape main{padding:16px clamp(14px,2.5vw,28px) 40px;max-width:none}
+  body.force-landscape .hero{grid-template-columns:1.25fr .75fr}
+  body.force-landscape .stats{grid-template-columns:repeat(4,1fr)}
+  body.force-landscape .grid2,body.force-landscape .ia-grid{grid-template-columns:1fr 1fr}
+  body.force-landscape .board{grid-template-columns:1fr 1fr}
+  body.force-landscape .brian-stage{grid-template-columns:.8fr 1.5fr .8fr;grid-template-areas:"left center right"}
+  body.force-landscape .brian-agent{flex-wrap:wrap;row-gap:2px}
+  body.force-landscape .brian-agent .agent-role{white-space:normal}
+  body.force-landscape .stats>*,
+  body.force-landscape .grid2>*,
+  body.force-landscape .ia-grid>*,
+  body.force-landscape .board>*,
+  body.force-landscape .brian-bottom>*{min-width:0}
+  body.force-landscape .brian-bottom{grid-template-columns:repeat(2,1fr)}
+  body.force-landscape #view-visao{margin-left:0;margin-right:0}
+  body.force-landscape #view-visao .brian-art-banner{border-radius:22px;border-left:1px solid var(--line);border-right:1px solid var(--line);padding-left:clamp(16px,3vw,32px);padding-right:clamp(16px,3vw,32px)}
+  body.force-landscape #view-visao .brian-art-banner .brian-art-img{border-radius:14px}
+  body.force-landscape #view-visao .brian-live{margin-left:0;margin-right:0}
+  body.force-landscape #view-visao .brian-foot{margin-left:0;margin-right:0}
+  body.force-landscape .btn{min-height:2.75rem;font-size:15px}
 </style>
 </head>
 <body>
@@ -1827,20 +1874,46 @@ document.querySelectorAll("[data-goto]").forEach(function(b){
 /* Tela cheia (Nível 3, 15/12/2026, pedido do dono): tenta
    requestFullscreen onde o navegador deixa (computador/Android). No
    Safari do iPhone a API não abre tela cheia para páginas — nesse caso
-   avisa com honestidade e o caminho é virar o celular para o lado, que
-   o layout de paisagem já ocupa a tela toda. */
+   liga a paisagem forçada: gira o painel 90° por CSS, para ler com o
+   celular de lado mesmo com a rotação travada ou com o painel aberto
+   dentro de outro aplicativo, onde a tela não gira. Quando o celular
+   gira de verdade, a paisagem real assume e o modo forçado desliga. */
+var forcePaisagemMq = window.matchMedia("(orientation:landscape) and (max-height:520px)");
+function sairPaisagemForcada(){
+  document.body.classList.remove("force-landscape");
+  var b = document.getElementById("fullscreen-btn");
+  if(b) b.textContent = "⛶ Tela cheia";
+}
+function sincronizarPaisagem(){
+  if(forcePaisagemMq.matches) sairPaisagemForcada();
+}
+if(forcePaisagemMq.addEventListener) forcePaisagemMq.addEventListener("change", sincronizarPaisagem);
+else forcePaisagemMq.addListener(sincronizarPaisagem);
+window.addEventListener("orientationchange", sincronizarPaisagem);
+window.addEventListener("resize", sincronizarPaisagem);
 document.getElementById("fullscreen-btn").addEventListener("click", function(){
   var el = document.documentElement;
-  function naoDa(){
-    toast("Este navegador não abre tela cheia para páginas — vire o celular para o lado que o painel ocupa a tela toda.");
+  function ligarForcada(){
+    document.body.classList.add("force-landscape");
+    var b = document.getElementById("fullscreen-btn");
+    if(b) b.textContent = "↩ Sair da paisagem";
+    toast("Painel girado — vire o celular para o lado para ver deitado.");
   }
   try{
     if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    if(document.body.classList.contains("force-landscape")){ sairPaisagemForcada(); return; }
+    if(forcePaisagemMq.matches){
+      if(el.requestFullscreen){
+        var p0 = el.requestFullscreen();
+        if(p0 && p0.catch) p0.catch(function(){});
+      }
+      return;
+    }
     if(el.requestFullscreen){
       var p = el.requestFullscreen();
-      if(p && p.catch) p.catch(function(){ naoDa(); });
-    } else naoDa();
-  }catch(e){ naoDa(); }
+      if(p && p.catch) p.catch(function(){ ligarForcada(); });
+    } else ligarForcada();
+  }catch(e){ ligarForcada(); }
 });
 /* ================= PV BRIAN — painéis da Visão geral (redesign 15/12/2026) =================
    Só dados reais, medidos neste navegador: nada de CPU, rede ou memória inventados. */
