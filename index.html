@@ -18,6 +18,7 @@
     --amber:#fbbf24; --amber-soft:#33270c; --red:#f87171; --red-soft:#381414;
     --gold:#f0b429; --gold-soft:#3a2f07;
     --chatgpt:#2dd4bf; --claude:#fb923c; --gemini:#60a5fa; --muse:#2ee06f; --groq:#ff922b;
+    --pollinations:#f472b6; --openrouter:#a78bfa;
     --shadow:0 14px 36px rgba(0,0,0,.45);
     --glow:0 0 26px rgba(46,224,111,.16);
   }
@@ -526,6 +527,7 @@
   .brand-crown svg{width:100%;height:100%}
   .prov-ok{color:var(--accent)}
   .prov-warn{color:var(--amber)}
+  .prov-off{color:var(--muted)}
   @media (max-width:900px){
     .brian-stage{grid-template-columns:1fr;grid-template-areas:"center" "left" "right"}
     .brian-bottom{grid-template-columns:1fr 1fr}
@@ -926,7 +928,7 @@
       <div class="stats">
         <div class="stat"><div class="num">30</div><div class="lbl">agentes especializados planejados</div></div>
         <div class="stat"><div class="num">30</div><div class="lbl">salas individuais, uma por agente</div></div>
-        <div class="stat"><div class="num">3</div><div class="lbl">Provedores no gateway: Gemini, Groq e ChatGPT</div></div>
+        <div class="stat"><div class="num">5</div><div class="lbl">Provedores no gateway: Gemini, Groq, ChatGPT, Pollinations e OpenRouter</div></div>
         <div class="stat"><div class="num" id="stat-tasks">0</div><div class="lbl">tarefas abertas no painel agora</div></div>
       </div>
 
@@ -950,7 +952,7 @@
 
       <div class="card" style="margin-bottom:18px">
         <h2>Provedores de IA no gateway</h2>
-        <p>O gateway responde nas 30 salas com três provedores, nesta ordem: Gemini (principal), Groq (reserva) e ChatGPT (reserva, sem crédito no momento). Claude e Muse não estão conectados — Muse não tem API pública. O piloto de IA local gratuita continua só na Sala 01, e você ativa manualmente dentro da sala dele.</p>
+        <p>O gateway responde nas 30 salas com cinco provedores, nesta ordem: Gemini (principal), Groq (reserva), ChatGPT (reserva, sem crédito no momento), Pollinations (reserva, grátis e sem chave) e OpenRouter (reserva, sem chave no momento — crie uma chave grátis para usar). Claude e Muse não estão conectados — Muse não tem API pública. O piloto de IA local gratuita continua só na Sala 01, e você ativa manualmente dentro da sala dele.</p>
         <div class="ia-grid" id="ia-grid"></div>
       </div>
 
@@ -1359,10 +1361,16 @@ var AGENTS = [
     perms:{ ler:true, criar:true, publicar:false, gastar:false, api:false, apagar:false } };
 });
 
+/* Card do gateway na Visão geral (16/12/2026): os 5 provedores do
+   gateway, com os mesmos textos honestos da lista de provedores. Os
+   textos fixos usam o mesmo estilo dos rótulos ao vivo do /status, para
+   o card não mudar de texto quando a verificação ao vivo chegar. */
 var IAS = [
-  ["Gemini","Pesquisa, dados e conteúdo visual","var(--gemini)","Conectado · principal","ok"],
-  ["Groq","Respostas rápidas quando o Gemini falha","var(--groq)","Conectado · reserva","ok"],
-  ["ChatGPT","Estratégia, vendas e textos rápidos","var(--chatgpt)","Sem crédito · chave conectada, sem saldo","warn"]
+  ["Gemini","Pesquisa, dados e conteúdo visual","var(--gemini)","Conectado — Principal","ok"],
+  ["Groq","Respostas rápidas quando o Gemini falha","var(--groq)","Conectado — Reserva","ok"],
+  ["ChatGPT","Estratégia, vendas e textos rápidos","var(--chatgpt)","Sem crédito — chave conectada, sem saldo","warn"],
+  ["Pollinations","Reserva grátis, sem chave","var(--pollinations)","Reserva — Grátis, sem chave","ok"],
+  ["OpenRouter","Reserva com chave grátis","var(--openrouter)","Sem chave — criar chave grátis","off"]
 ];
 
 var GUARDS = [
@@ -2636,9 +2644,18 @@ function brianProvStatusApply(parsed){
         BRIAN_PROVIDERS[i].ask=(u.st==="ok");
       }
     }
+    /* O card do gateway na Visão geral acompanha o /status ao vivo com
+       o mesmo texto honesto da lista (sem o "● "). Sem atualização para
+       um provedor, o card mantém o texto fixo dele. */
+    for(var j=0;j<IAS.length;j++){
+      if(IAS[j][0]===u.nome){
+        IAS[j][3]=u.rotulo.replace(/^● /,"");
+        IAS[j][4]=u.st;
+      }
+    }
   });
   brianProvStatusState={verificado:true, teto:parsed.teto, at:Date.now()};
-  renderBrianProviders(); renderBrianBig(); renderProvStatusLine();
+  renderBrianProviders(); renderBrianBig(); renderIAs(); renderProvStatusLine();
 }
 function brianProvStatusRefresh(){
   return brianLiveFetchPost(GW_FUNCTION_URL+"/status", {status:true}, 8000).then(function(d){
@@ -2919,8 +2936,18 @@ function renderBrianBig(){
   }).join("");
   var agents=document.getElementById("brian-big-agents"); if(!agents) return;
   agents.innerHTML=BRIAN_BIG_AGENTS.map(function(a){
+    /* Selo de prioridade na lista grande do celular (16/12/2026): a
+       mesma divisão 10/20 dos cartões das salas — Prioritário em verde,
+       Reserva discreto em cinza. "... e muito mais" abre as 30 salas e
+       não leva selo. */
     var meta=a.room?("Sala "+("0"+a.room).slice(-2)):"30 salas";
-    return '<li><button type="button" class="brian-big-row" data-brian-zone="'+a.zone+'"><span class="brian-big-name">'+esc(a.nome)+'</span><span class="brian-big-meta">'+meta+'</span></button></li>';
+    var cls="brian-big-meta";
+    if(a.room){
+      var ag=agentById(a.room);
+      if(ag && ag.prioridade==="prioritario"){ meta+=" · Prioritário"; cls+=" ok"; }
+      else if(ag){ meta+=" · Reserva"; }
+    }
+    return '<li><button type="button" class="brian-big-row" data-brian-zone="'+a.zone+'"><span class="brian-big-name">'+esc(a.nome)+'</span><span class="'+cls+'">'+meta+'</span></button></li>';
   }).join("");
   var control=document.getElementById("brian-big-control"); if(!control) return;
   var gem=BRIAN_PROVIDERS[0];
@@ -3071,9 +3098,10 @@ brianGlobeDragBox(document.getElementById("brian-live-globe"));
 /* ================= Visão geral ================= */
 function renderIAs(){
   document.getElementById("ia-grid").innerHTML = IAS.map(function(ia){
+    var cls = ia[4]==="warn" ? "prov-warn" : ia[4]==="off" ? "prov-off" : "prov-ok";
     return '<div class="ia"><span class="tag" style="color:'+ia[2]+'">Provedor do gateway</span>'+
       '<b>'+ia[0]+'</b><span>'+ia[1]+'</span>'+
-      '<div class="agents '+(ia[4]==="warn"?"prov-warn":"prov-ok")+'">● '+ia[3]+'</div></div>';
+      '<div class="agents '+cls+'">● '+ia[3]+'</div></div>';
   }).join("");
 }
 function guardsHTML(){
