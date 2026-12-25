@@ -50,36 +50,39 @@
   @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.07); opacity: .88; } }
   @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
   h1 { font-size: 34px; letter-spacing: 12px; color: #eafff1; text-shadow: 0 0 18px rgba(77,255,136,.65); font-weight: 800; }
-  .status { margin-top: 6px; font-size: 13px; letter-spacing: 3px; color: #4dff88; }
+  .status { margin-top: 6px; font-size: 13px; letter-spacing: 3px; color: #4dff88; min-height: 18px; }
   .status .dot-live { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
     background: #4dff88; box-shadow: 0 0 10px #4dff88; margin-right: 6px; animation: pulse 2s ease-in-out infinite; }
   .store-link { display: inline-block; margin-top: 8px; font-size: 13px; color: #9be8b6; text-decoration: none; }
-  /* ---------- conversa ---------- */
-  .chat { flex: 1 1 auto; overflow-y: auto; padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
-  .msg { max-width: 88%; padding: 11px 14px; border-radius: 16px; font-size: 16px; line-height: 1.45;
-    white-space: pre-wrap; word-break: break-word; }
-  .msg.brian { align-self: flex-start; background: #0a2a17; border: 1px solid rgba(77,255,136,.25); }
-  .msg.user { align-self: flex-end; background: #123f24; border: 1px solid rgba(77,255,136,.18); }
-  .msg .who { display: block; font-size: 11px; letter-spacing: 2px; color: #4dff88; margin-bottom: 4px; }
-  .msg.typing { color: #9be8b6; font-style: italic; }
-  /* ---------- pergunta ---------- */
-  .ask { flex: none; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); background: #04120a;
-    border-top: 1px solid rgba(77,255,136,.18); }
-  .ask-row { display: flex; gap: 8px; }
-  .ask input {
-    flex: 1; min-width: 0; padding: 13px 14px; font-size: 16px; color: #eafff1;
+  /* ---------- telas ---------- */
+  .screen { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-start; padding: 18px 20px calc(20px + env(safe-area-inset-bottom));
+    gap: 14px; overflow-y: auto; }
+  .screen.hidden { display: none; }
+  .heard { width: 100%; max-width: 520px; min-height: 24px; text-align: center;
+    font-size: 17px; line-height: 1.5; color: #eafff1; }
+  .heard .label { color: #4dff88; font-size: 12px; letter-spacing: 2px; display: block; margin-bottom: 4px; }
+  .big-btn {
+    width: 100%; max-width: 520px; padding: 20px 16px; font-size: 19px; font-weight: 800;
+    letter-spacing: 2px; color: #04120a; background: #4dff88; border: none; border-radius: 16px;
+    cursor: pointer; box-shadow: 0 0 28px rgba(77, 255, 136, .35);
+  }
+  .big-btn:disabled { opacity: .55; cursor: default; }
+  .big-btn.listening { background: #eafff1; animation: pulse 1.6s ease-in-out infinite; }
+  .big-btn.secondary { background: #0a2a17; color: #4dff88; border: 1px solid rgba(77,255,136,.4); box-shadow: none; }
+  .name-input {
+    width: 100%; max-width: 520px; padding: 14px 16px; font-size: 17px; color: #eafff1;
     background: #0a2a17; border: 1px solid rgba(77,255,136,.35); border-radius: 12px; outline: none;
+    text-align: center;
   }
-  .ask input:focus { border-color: #4dff88; }
-  .ask button {
-    flex: none; padding: 0 18px; font-size: 15px; font-weight: 700; letter-spacing: 1px;
-    color: #04120a; background: #4dff88; border: none; border-radius: 12px; cursor: pointer;
-  }
-  .ask button:disabled { opacity: .45; cursor: default; }
-  .ask button.mic { background: #0a2a17; color: #4dff88; border: 1px solid rgba(77,255,136,.35); padding: 0 13px; font-size: 19px; }
-  .ask button.mic.listening { background: #4dff88; color: #04120a; }
-  .ask button.mic.hidden { display: none; }
-  .hint { margin-top: 8px; text-align: center; font-size: 12px; color: #7fb894; line-height: 1.5; }
+  .name-input:focus { border-color: #4dff88; }
+  .consent { max-width: 520px; text-align: center; font-size: 14px; line-height: 1.6; color: #9be8b6; }
+  .hint { max-width: 520px; text-align: center; font-size: 12px; color: #7fb894; line-height: 1.5; }
+  /* ---------- bloqueado ---------- */
+  .blocked-msg { max-width: 520px; text-align: center; font-size: 16px; line-height: 1.6; color: #eafff1; }
+  .steps { max-width: 520px; text-align: left; font-size: 15px; line-height: 1.7; color: #d9ffe6; }
+  .steps li { margin-bottom: 8px; }
+  .steps b { color: #4dff88; }
 </style>
 </head>
 <body>
@@ -93,260 +96,329 @@
       <div class="beam"></div>
     </div>
     <h1>PV BRIAN</h1>
-    <div class="status"><span class="dot-live"></span><span id="status-text">ONLINE &middot; PV MEGA BRAIN</span></div>
+    <div class="status"><span class="dot-live"></span><span id="status-text">PV MEGA BRAIN</span></div>
     <a class="store-link" href="https://pvevolutionsupplements.com.br" target="_blank" rel="noopener">pvevolutionsupplements.com.br</a>
   </div>
 
-  <div class="chat" id="chat"></div>
+  <!-- entrada -->
+  <div class="screen" id="screen-entry">
+    <input class="name-input" id="name" type="text" placeholder="Seu nome (opcional)" autocomplete="off" maxlength="40">
+    <button class="big-btn" id="accept-btn" type="button">ACEITAR E FALAR COM O PV BRIAN</button>
+    <p class="consent">Ao aceitar, você permite que o PV Brian ouça a sua voz para responder falando.</p>
+    <p class="hint">Só voz, na voz do Jarvis &middot; sem chat, sem escrita</p>
+  </div>
 
-  <div class="ask">
-    <div class="ask-row">
-      <input id="q" type="text" placeholder="Me pergunte o que quiser..." autocomplete="off" maxlength="2000">
-      <button class="mic hidden" id="mic" type="button" title="Falar">&micro;</button>
-      <button id="ask-btn" type="button">PERGUNTAR</button>
-    </div>
-    <div class="hint">Respostas na voz do Jarvis &middot; limite de 50 perguntas por dia (PV MEGA BRAIN)</div>
+  <!-- conversa por voz -->
+  <div class="screen hidden" id="screen-talk">
+    <div class="heard"><span class="label" id="heard-label"></span><span id="heard-text"></span></div>
+    <button class="big-btn" id="talk-btn" type="button">TOCAR PARA FALAR</button>
+    <p class="hint">Toca no botão, fala a sua pergunta e ele responde falando na voz do Jarvis.</p>
+  </div>
+
+  <!-- microfone bloqueado -->
+  <div class="screen hidden" id="screen-blocked">
+    <p class="blocked-msg">O microfone tá bloqueado neste aparelho. Libera nos Ajustes seguindo os passos aqui embaixo e toca no botão de novo.</p>
+    <ol class="steps">
+      <li>Abre os <b>Ajustes</b> do iPhone.</li>
+      <li>Entra em <b>Safari</b>.</li>
+      <li>Em <b>Microfone</b>, escolhe <b>Permitir</b>.</li>
+      <li>Volta aqui e toca no botão abaixo.</li>
+    </ol>
+    <button class="big-btn" id="retry-btn" type="button">JÁ LIBEREI — TOCAR E FALAR</button>
   </div>
 
 <script>
 (function () {
   "use strict";
   var GW_URL = "https://hydfoukiyabvodgohteg.supabase.co/functions/v1/megabrain-gateway";
-  var GREETING = "Oi, eu sou Jarvis e estou gerenciando o PV Brian. Me pergunte o que quiser e eu respondo.";
-  var LS_KEY = "pv-brian-public-messages";
-  var MAX_MSG = 2000, MAX_HIST = 10, TIMEOUT_MS = 120000;
+  var GREETING_PLAIN = "Oi, eu sou Jarvis e estou gerenciando o PV Brian. Me pergunte o que quiser e eu respondo.";
+  var TIMEOUT_GW_MS = 120000, TIMEOUT_TTS_MS = 60000;
+  var NO_SPEECH_MS = 9000, TTS_RETRIES = 3;
 
-  var chatEl = document.getElementById("chat");
-  var inputEl = document.getElementById("q");
-  var askBtn = document.getElementById("ask-btn");
-  var micBtn = document.getElementById("mic");
   var statusEl = document.getElementById("status-text");
+  var entryScreen = document.getElementById("screen-entry");
+  var talkScreen = document.getElementById("screen-talk");
+  var blockedScreen = document.getElementById("screen-blocked");
+  var nameInput = document.getElementById("name");
+  var acceptBtn = document.getElementById("accept-btn");
+  var talkBtn = document.getElementById("talk-btn");
+  var retryBtn = document.getElementById("retry-btn");
+  var heardLabel = document.getElementById("heard-label");
+  var heardText = document.getElementById("heard-text");
 
-  var messages = [];
-  var generating = false;
+  var userName = "";
+  var greeted = false;
+  var busy = false;           /* pensando/falando: botão travado */
+  var jarvisAudio = null;     /* áudio persistente, destravado no toque */
   var audioUnlocked = false;
-  var greetedByVoice = false;
-  var jarvisAudio = null; /* elemento de áudio persistente, destravado no primeiro toque */
+  var history = [];           /* últimos turnos: {papel, texto} */
 
-  /* ---------- histórico local ---------- */
-  function loadMessages() {
-    try {
-      var raw = localStorage.getItem(LS_KEY);
-      if (raw) {
-        var arr = JSON.parse(raw);
-        if (Array.isArray(arr)) messages = arr.filter(function (m) {
-          return m && (m.from === "user" || m.from === "brian") && typeof m.text === "string";
-        }).slice(-30);
-      }
-    } catch (e) { messages = []; }
-  }
-  function saveMessages() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(messages.slice(-30))); } catch (e) {}
-  }
-  function renderMessages() {
-    chatEl.innerHTML = "";
-    messages.forEach(function (m) {
-      var div = document.createElement("div");
-      div.className = "msg " + (m.from === "user" ? "user" : "brian");
-      var who = document.createElement("span");
-      who.className = "who";
-      who.textContent = m.from === "user" ? "VOCÊ" : "PV BRIAN";
-      div.appendChild(who);
-      div.appendChild(document.createTextNode(m.text));
-      chatEl.appendChild(div);
-    });
-    chatEl.scrollTop = chatEl.scrollHeight;
-  }
-  function addMessage(from, text) {
-    messages.push({ from: from, text: text });
-    saveMessages();
-    renderMessages();
-  }
   function setStatus(t) { statusEl.textContent = t; }
-
-  /* ---------- voz do aparelho (fallback) ---------- */
-  var voiceCache = null, voiceTried = false;
-  function pickVoice() {
-    if (voiceTried) return voiceCache;
-    voiceTried = true;
-    try {
-      var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-      var pt = vs.filter(function (v) { return (v.lang || "").toLowerCase().indexOf("pt") === 0; });
-      if (!pt.length) { voiceCache = null; return null; }
-      var male = pt.filter(function (v) {
-        return /daniel|microsoft.*(daniel|antônio|antonio)|google.*português|masculin|male/i.test(v.name || "");
-      });
-      voiceCache = (male[0] || pt[0]) || null;
-    } catch (e) { voiceCache = null; }
-    return voiceCache;
+  function show(screen) {
+    entryScreen.classList.add("hidden");
+    talkScreen.classList.add("hidden");
+    blockedScreen.classList.add("hidden");
+    screen.classList.remove("hidden");
   }
-  function speakDevice(text) {
-    try {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      var v = pickVoice();
-      if (v) u.voice = v;
-      u.lang = (v && v.lang) || "pt-BR";
-      u.rate = 0.92; u.pitch = 0.75;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+  function showTalkButton() {
+    talkBtn.disabled = false;
+    talkBtn.classList.remove("listening");
+    talkBtn.textContent = "TOCAR PARA FALAR";
   }
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = function () { voiceTried = false; pickVoice(); };
+  function setHeard(label, text) {
+    heardLabel.textContent = label || "";
+    heardText.textContent = text || "";
   }
 
-  /* ---------- destrava o áudio no primeiro toque (iOS) ---------- */
+  function greetingText() {
+    if (userName) {
+      return "Oi, " + userName + ", eu sou Jarvis e estou gerenciando o PV Brian. Me pergunte o que quiser e eu respondo.";
+    }
+    return GREETING_PLAIN;
+  }
+  /* tira a apresentação da resposta, se o servidor repetir ela */
+  function stripGreeting(answer) {
+    var marker = "eu sou Jarvis e estou gerenciando o PV Brian";
+    var i = answer.indexOf(marker);
+    if (i === -1) return answer;
+    var end = answer.indexOf(".", i);
+    if (end === -1) return "";
+    var rest = answer.slice(end + 1).trim();
+    return rest;
+  }
+
+  /* ---------- áudio do Jarvis (nunca a voz do aparelho) ---------- */
   function unlockAudio() {
     if (audioUnlocked) return;
     audioUnlocked = true;
     try {
       jarvisAudio = new Audio();
       jarvisAudio.preload = "auto";
-      /* WAV silencioso curtíssimo, só para destravar a reprodução no iOS */
       jarvisAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
       var p = jarvisAudio.play();
       if (p && p.catch) p.catch(function () {});
     } catch (e) {}
-    if (!greetedByVoice) {
-      greetedByVoice = true;
-      setTimeout(function () { speakDevice(GREETING); }, 350);
-    }
   }
-  document.addEventListener("pointerdown", unlockAudio, { once: false });
-  document.addEventListener("touchstart", unlockAudio, { once: false });
-
-  function playJarvisAudio(base64) {
-    try {
-      if (!jarvisAudio) jarvisAudio = new Audio();
-      jarvisAudio.src = "data:audio/mp3;base64," + base64;
-      setStatus("FALANDO");
-      var p = jarvisAudio.play();
-      if (p && p.catch) p.catch(function () { setStatus("ONLINE · PV MEGA BRAIN"); });
-      jarvisAudio.onended = function () { setStatus("ONLINE · PV MEGA BRAIN"); };
-    } catch (e) { setStatus("ONLINE · PV MEGA BRAIN"); }
+  function playMp3(base64) {
+    return new Promise(function (resolve) {
+      try {
+        if (!jarvisAudio) jarvisAudio = new Audio();
+        jarvisAudio.src = "data:audio/mp3;base64," + base64;
+        jarvisAudio.onended = function () { resolve(true); };
+        jarvisAudio.onerror = function () { resolve(false); };
+        var p = jarvisAudio.play();
+        if (p && p.catch) p.catch(function () { resolve(false); });
+        setTimeout(function () { resolve(true); }, 90000); /* segurança: não trava */
+      } catch (e) { resolve(false); }
+    });
   }
-
-  /* ---------- gateway ---------- */
-  function buildHistory(currentText) {
-    var out = [];
-    for (var i = messages.length - 1; i >= 0 && out.length < MAX_HIST; i--) {
-      var m = messages[i];
-      if (m.from === "user" && m.text === currentText) continue;
-      out.unshift({ papel: m.from === "user" ? "usuario" : "agente", texto: String(m.text).slice(0, 2000) });
-    }
-    return out.slice(-MAX_HIST);
-  }
-  function gwErrorText(status, data) {
-    var detalhe = (data && typeof data.erro === "string" && data.erro) ? " (" + data.erro.slice(0, 160) + ")" : "";
-    if (status === 400) return "O gateway recusou a pergunta" + detalhe + ". Nada foi enviado à IA.";
-    if (status === 401) return "O gateway ainda exige login. Tente de novo mais tarde.";
-    if (status === 403) return "O gateway recusou o acesso.";
-    if (status === 429) return "O limite de perguntas do dia foi atingido. Tente de novo amanhã.";
-    if (status === 500) return "O gateway não está configurado no servidor. Tente de novo mais tarde.";
-    if (status === 502) return "O provedor de IA não respondeu. Tente de novo em alguns instantes.";
-    if (status === 504) return "A IA demorou demais para responder. Tente de novo.";
-    if (!status) return "Sem conexão com o gateway. Verifique a internet e tente de novo.";
-    return "O gateway respondeu com um erro (HTTP " + status + "). Tente de novo.";
-  }
-  function askGateway(text) {
+  function fetchJson(url, body, timeoutMs) {
     var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var timer = null;
-    if (controller) timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
-    var options = {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ agente: 1, mensagem: text, historico: buildHistory(text), voz: true })
-    };
+    if (controller) timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+    var options = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
     if (controller) options.signal = controller.signal;
-    return fetch(GW_URL, options).then(function (r) {
+    return fetch(url, options).then(function (r) {
       if (timer) clearTimeout(timer);
       return r.json()["catch"](function () { return null; }).then(function (data) {
         return { ok: r.ok, status: r.status, data: data };
       });
-    })["catch"](function (err) {
+    })["catch"](function () {
       if (timer) clearTimeout(timer);
       return { ok: false, status: 0, data: null };
     });
   }
+  function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
-  /* ---------- perguntar ---------- */
-  function ask() {
-    if (generating) return;
-    var text = inputEl.value.trim();
-    if (!text) return;
-    if (text.length > MAX_MSG) { alert("A pergunta tem " + text.length + " caracteres e o limite é 2.000."); return; }
-    unlockAudio();
-    generating = true;
-    askBtn.disabled = true;
-    inputEl.value = "";
-    addMessage("user", text);
+  /* pede o áudio do Jarvis para um texto, tentando de novo se falhar */
+  function speakJarvis(text) {
+    var attempt = 0;
+    function tryOnce() {
+      attempt++;
+      setStatus("FALANDO...");
+      return fetchJson(GW_URL + "/tts", { texto: text }, TIMEOUT_TTS_MS).then(function (res) {
+        if (res.ok && res.data && typeof res.data.audio === "string" && res.data.audio.length > 1000) {
+          return playMp3(res.data.audio).then(function () { return true; });
+        }
+        if (attempt < TTS_RETRIES) return sleep(1200).then(tryOnce);
+        return false;
+      });
+    }
+    return tryOnce();
+  }
+
+  /* ---------- gateway ---------- */
+  function gwErrorText(status, data) {
+    var detalhe = (data && typeof data.erro === "string" && data.erro) ? " (" + data.erro.slice(0, 120) + ")" : "";
+    if (status === 429) return "O limite de perguntas do dia foi atingido. Tenta de novo amanhã.";
+    if (status === 502) return "O provedor de IA não respondeu. Toca no botão e tenta de novo.";
+    if (status === 504) return "A IA demorou demais. Toca no botão e tenta de novo.";
+    if (!status) return "Sem conexão. Verifica a internet e toca no botão de novo.";
+    return "Não consegui responder agora" + detalhe + ". Toca no botão e tenta de novo.";
+  }
+  function askGateway(text) {
+    var hist = history.slice(-4).map(function (m) { return { papel: m.papel, texto: String(m.texto).slice(0, 2000) }; });
+    return fetchJson(GW_URL, { agente: 1, mensagem: text, historico: hist, voz: true }, TIMEOUT_GW_MS);
+  }
+
+  /* ---------- fluxo de uma pergunta ---------- */
+  function handleAnswer(text) {
     setStatus("PENSANDO...");
-    var typing = document.createElement("div");
-    typing.className = "msg brian typing";
-    typing.textContent = "PV Brian está pensando...";
-    chatEl.appendChild(typing);
-    chatEl.scrollTop = chatEl.scrollHeight;
+    talkBtn.disabled = true;
+    busy = true;
     askGateway(text).then(function (res) {
-      if (typing.parentNode) typing.parentNode.removeChild(typing);
-      generating = false;
-      askBtn.disabled = false;
       if (!res.ok || !res.data || typeof res.data.resposta !== "string" || !res.data.resposta.trim()) {
-        var err = gwErrorText(res.status, res.data);
-        addMessage("brian", err);
-        setStatus("ONLINE · PV MEGA BRAIN");
+        setStatus(gwErrorText(res.status, res.data));
+        busy = false;
+        showTalkButton();
         return;
       }
-      var answer = res.data.resposta.trim();
-      addMessage("brian", answer);
-      if (res.data.audio) {
-        playJarvisAudio(res.data.audio);
-      } else {
-        speakDevice(answer);
+      var answer = stripGreeting(res.data.resposta.trim());
+      history.push({ papel: "usuario", texto: text });
+      history.push({ papel: "agente", texto: answer });
+      if (!answer) { /* só veio a apresentação: não há o que falar */
+        setStatus("TOCA NO BOTÃO E FALA");
+        busy = false;
+        showTalkButton();
+        return;
       }
-      inputEl.focus();
+      function afterAudio() {
+        setStatus("TOCA NO BOTÃO E FALA");
+        busy = false;
+        showTalkButton();
+      }
+      if (res.data.audio && typeof res.data.audio === "string" && res.data.audio.length > 1000) {
+        setStatus("FALANDO...");
+        playMp3(res.data.audio).then(afterAudio);
+      } else {
+        speakJarvis(answer).then(afterAudio);
+      }
     });
   }
-  askBtn.addEventListener("click", ask);
-  inputEl.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); ask(); }
+
+  /* ---------- escuta: reconhecimento NOVO a cada pergunta ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function listenOnce() {
+    if (!SR) {
+      setStatus("Este navegador não suporta voz. Abre no Safari.");
+      showTalkButton();
+      return;
+    }
+    var recog = new SR();
+    recog.lang = "pt-BR";
+    recog.interimResults = true;
+    recog.maxAlternatives = 1;
+    var gotFinal = false;
+    var heardAnything = false;
+    var noSpeechTimer = setTimeout(function () {
+      if (!heardAnything && !gotFinal) {
+        try { recog.stop(); } catch (e) {}
+        setStatus("NÃO OUVI NADA — TOCA DE NOVO");
+        setHeard("", "");
+        showTalkButton();
+      }
+    }, NO_SPEECH_MS);
+    recog.onresult = function (ev) {
+      heardAnything = true;
+      var interim = "", finalText = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        if (r.isFinal) finalText += r[0].transcript;
+        else interim += r[0].transcript;
+      }
+      var show = (finalText || interim).trim();
+      if (show) setHeard("VOCÊ DISSE:", show);
+      if (finalText.trim()) {
+        gotFinal = true;
+        clearTimeout(noSpeechTimer);
+        try { recog.stop(); } catch (e) {}
+        var q = finalText.trim();
+        setHeard("VOCÊ DISSE:", q);
+        handleAnswer(q);
+      }
+    };
+    recog.onerror = function (ev) {
+      clearTimeout(noSpeechTimer);
+      var err = (ev && ev.error) || "";
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        show(blockedScreen);
+        setStatus("MICROFONE BLOQUEADO");
+        return;
+      }
+      if (!gotFinal) {
+        setStatus("NÃO OUVI — TOCA DE NOVO");
+        setHeard("", "");
+        showTalkButton();
+      }
+    };
+    recog.onend = function () {
+      clearTimeout(noSpeechTimer);
+      if (!gotFinal && !busy) {
+        setStatus("TOCA NO BOTÃO E FALA");
+        showTalkButton();
+      }
+    };
+    try {
+      recog.start();
+      talkBtn.disabled = true;
+      talkBtn.classList.add("listening");
+      talkBtn.textContent = "OUVINDO... FALA AÍ";
+      setStatus("OUVINDO...");
+      setHeard("", "");
+    } catch (e) {
+      clearTimeout(noSpeechTimer);
+      setStatus("NÃO CONSEGUI OUVIR — TOCA DE NOVO");
+      showTalkButton();
+    }
+  }
+  talkBtn.addEventListener("click", function () {
+    if (busy) return;
+    unlockAudio();
+    listenOnce();
   });
 
-  /* ---------- microfone (quando o navegador suporta) ---------- */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR) {
-    micBtn.classList.remove("hidden");
-    var recog = null, listening = false;
-    micBtn.addEventListener("click", function () {
-      unlockAudio();
-      if (listening && recog) { try { recog.stop(); } catch (e) {} return; }
-      try {
-        recog = new SR();
-        recog.lang = "pt-BR";
-        recog.interimResults = false;
-        recog.maxAlternatives = 1;
-        recog.onresult = function (ev) {
-          var t = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
-          if (t) { inputEl.value = t; inputEl.focus(); }
-        };
-        recog.onend = function () { listening = false; micBtn.classList.remove("listening"); micBtn.innerHTML = "&micro;"; };
-        recog.onerror = function () { listening = false; micBtn.classList.remove("listening"); micBtn.innerHTML = "&micro;"; };
-        recog.start();
-        listening = true;
-        micBtn.classList.add("listening");
-        micBtn.textContent = "■";
-      } catch (e) {}
+  /* ---------- aceitar: pede o microfone e faz a apresentação ---------- */
+  function requestMic() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        return true;
+      })["catch"](function () { return false; });
+    }
+    return Promise.resolve(!!SR);
+  }
+  function startTalking() {
+    unlockAudio();
+    setStatus("PEDINDO O MICROFONE...");
+    requestMic().then(function (ok) {
+      if (!ok) {
+        show(blockedScreen);
+        setStatus("MICROFONE BLOQUEADO");
+        return;
+      }
+      show(talkScreen);
+      showTalkButton();
+      if (!greeted) {
+        greeted = true;
+        setStatus("FALANDO...");
+        speakJarvis(greetingText()).then(function () {
+          setStatus("TOCA NO BOTÃO E FALA");
+        });
+      } else {
+        setStatus("TOCA NO BOTÃO E FALA");
+      }
     });
   }
+  acceptBtn.addEventListener("click", function () {
+    userName = (nameInput.value || "").trim().slice(0, 40);
+    startTalking();
+  });
+  retryBtn.addEventListener("click", function () {
+    startTalking();
+  });
 
   /* ---------- início ---------- */
-  loadMessages();
-  if (!messages.length) {
-    messages = [{ from: "brian", text: GREETING }];
-    saveMessages();
-  }
-  renderMessages();
-  inputEl.focus();
+  setStatus("PV MEGA BRAIN");
 })();
 </script>
 </body>
