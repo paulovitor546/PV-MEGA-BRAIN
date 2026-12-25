@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04120a">
+<title>PV Brian — PV MEGA BRAIN</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #04120a;
+    color: #d9ffe6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+    overflow: hidden;
+  }
+  a { color: #4dff88; }
+  /* ---------- holograma ---------- */
+  .hero { position: relative; text-align: center; padding: 26px 16px 8px; flex: none; }
+  .holo { position: relative; width: 190px; height: 190px; margin: 0 auto 10px; }
+  .holo .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid rgba(77, 255, 136, .55);
+    box-shadow: 0 0 24px rgba(77, 255, 136, .35), inset 0 0 24px rgba(77, 255, 136, .22);
+  }
+  .holo .ring.r2 { inset: 16px; border-style: dashed; border-color: rgba(77, 255, 136, .4);
+    animation: spin 14s linear infinite; }
+  .holo .ring.r3 { inset: 34px; border-width: 1px; border-color: rgba(77, 255, 136, .3);
+    animation: spinRev 22s linear infinite; }
+  .holo .core {
+    position: absolute; inset: 58px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #b8ffd2 0%, #4dff88 34%, #0a7a33 62%, #04120a 100%);
+    box-shadow: 0 0 42px rgba(77, 255, 136, .75), 0 0 90px rgba(77, 255, 136, .3);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  .holo .beam {
+    position: absolute; left: 50%; top: 100%; width: 130px; height: 46px; transform: translateX(-50%);
+    background: linear-gradient(to bottom, rgba(77, 255, 136, .28), transparent);
+    clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+  }
+  .holo .dot { position: absolute; width: 6px; height: 6px; border-radius: 50%;
+    background: #4dff88; box-shadow: 0 0 10px #4dff88; animation: float 3.4s ease-in-out infinite; }
+  .holo .dot.d1 { top: 12%; left: 22%; }
+  .holo .dot.d2 { top: 26%; right: 14%; animation-delay: .9s; }
+  .holo .dot.d3 { bottom: 18%; left: 12%; animation-delay: 1.6s; }
+  .holo .dot.d4 { bottom: 8%; right: 24%; animation-delay: 2.2s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spinRev { to { transform: rotate(-360deg); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.07); opacity: .88; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  h1 { font-size: 34px; letter-spacing: 12px; color: #eafff1; text-shadow: 0 0 18px rgba(77,255,136,.65); font-weight: 800; }
+  .status { margin-top: 6px; font-size: 13px; letter-spacing: 3px; color: #4dff88; }
+  .status .dot-live { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    background: #4dff88; box-shadow: 0 0 10px #4dff88; margin-right: 6px; animation: pulse 2s ease-in-out infinite; }
+  .store-link { display: inline-block; margin-top: 8px; font-size: 13px; color: #9be8b6; text-decoration: none; }
+  /* ---------- conversa ---------- */
+  .chat { flex: 1 1 auto; overflow-y: auto; padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 88%; padding: 11px 14px; border-radius: 16px; font-size: 16px; line-height: 1.45;
+    white-space: pre-wrap; word-break: break-word; }
+  .msg.brian { align-self: flex-start; background: #0a2a17; border: 1px solid rgba(77,255,136,.25); }
+  .msg.user { align-self: flex-end; background: #123f24; border: 1px solid rgba(77,255,136,.18); }
+  .msg .who { display: block; font-size: 11px; letter-spacing: 2px; color: #4dff88; margin-bottom: 4px; }
+  .msg.typing { color: #9be8b6; font-style: italic; }
+  /* ---------- pergunta ---------- */
+  .ask { flex: none; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); background: #04120a;
+    border-top: 1px solid rgba(77,255,136,.18); }
+  .ask-row { display: flex; gap: 8px; }
+  .ask input {
+    flex: 1; min-width: 0; padding: 13px 14px; font-size: 16px; color: #eafff1;
+    background: #0a2a17; border: 1px solid rgba(77,255,136,.35); border-radius: 12px; outline: none;
+  }
+  .ask input:focus { border-color: #4dff88; }
+  .ask button {
+    flex: none; padding: 0 18px; font-size: 15px; font-weight: 700; letter-spacing: 1px;
+    color: #04120a; background: #4dff88; border: none; border-radius: 12px; cursor: pointer;
+  }
+  .ask button:disabled { opacity: .45; cursor: default; }
+  .ask button.mic { background: #0a2a17; color: #4dff88; border: 1px solid rgba(77,255,136,.35); padding: 0 13px; font-size: 19px; }
+  .ask button.mic.listening { background: #4dff88; color: #04120a; }
+  .ask button.mic.hidden { display: none; }
+  .hint { margin-top: 8px; text-align: center; font-size: 12px; color: #7fb894; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="holo" aria-hidden="true">
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="core"></div>
+      <div class="ring"></div>
+      <div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="dot d4"></div>
+      <div class="beam"></div>
+    </div>
+    <h1>PV BRIAN</h1>
+    <div class="status"><span class="dot-live"></span><span id="status-text">ONLINE &middot; PV MEGA BRAIN</span></div>
+    <a class="store-link" href="https://pvevolutionsupplements.com.br" target="_blank" rel="noopener">pvevolutionsupplements.com.br</a>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="ask">
+    <div class="ask-row">
+      <input id="q" type="text" placeholder="Me pergunte o que quiser..." autocomplete="off" maxlength="2000">
+      <button class="mic hidden" id="mic" type="button" title="Falar">&micro;</button>
+      <button id="ask-btn" type="button">PERGUNTAR</button>
+    </div>
+    <div class="hint">Respostas na voz do Jarvis &middot; limite de 50 perguntas por dia (PV MEGA BRAIN)</div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var GW_URL = "https://hydfoukiyabvodgohteg.supabase.co/functions/v1/megabrain-gateway";
+  var GREETING = "Oi, eu sou Jarvis e estou gerenciando o PV Brian. Me pergunte o que quiser e eu respondo.";
+  var LS_KEY = "pv-brian-public-messages";
+  var MAX_MSG = 2000, MAX_HIST = 10, TIMEOUT_MS = 120000;
+
+  var chatEl = document.getElementById("chat");
+  var inputEl = document.getElementById("q");
+  var askBtn = document.getElementById("ask-btn");
+  var micBtn = document.getElementById("mic");
+  var statusEl = document.getElementById("status-text");
+
+  var messages = [];
+  var generating = false;
+  var audioUnlocked = false;
+  var greetedByVoice = false;
+  var jarvisAudio = null; /* elemento de áudio persistente, destravado no primeiro toque */
+
+  /* ---------- histórico local ---------- */
+  function loadMessages() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) messages = arr.filter(function (m) {
+          return m && (m.from === "user" || m.from === "brian") && typeof m.text === "string";
+        }).slice(-30);
+      }
+    } catch (e) { messages = []; }
+  }
+  function saveMessages() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(messages.slice(-30))); } catch (e) {}
+  }
+  function renderMessages() {
+    chatEl.innerHTML = "";
+    messages.forEach(function (m) {
+      var div = document.createElement("div");
+      div.className = "msg " + (m.from === "user" ? "user" : "brian");
+      var who = document.createElement("span");
+      who.className = "who";
+      who.textContent = m.from === "user" ? "VOCÊ" : "PV BRIAN";
+      div.appendChild(who);
+      div.appendChild(document.createTextNode(m.text));
+      chatEl.appendChild(div);
+    });
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+  function addMessage(from, text) {
+    messages.push({ from: from, text: text });
+    saveMessages();
+    renderMessages();
+  }
+  function setStatus(t) { statusEl.textContent = t; }
+
+  /* ---------- voz do aparelho (fallback) ---------- */
+  var voiceCache = null, voiceTried = false;
+  function pickVoice() {
+    if (voiceTried) return voiceCache;
+    voiceTried = true;
+    try {
+      var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      var pt = vs.filter(function (v) { return (v.lang || "").toLowerCase().indexOf("pt") === 0; });
+      if (!pt.length) { voiceCache = null; return null; }
+      var male = pt.filter(function (v) {
+        return /daniel|microsoft.*(daniel|antônio|antonio)|google.*português|masculin|male/i.test(v.name || "");
+      });
+      voiceCache = (male[0] || pt[0]) || null;
+    } catch (e) { voiceCache = null; }
+    return voiceCache;
+  }
+  function speakDevice(text) {
+    try {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      var v = pickVoice();
+      if (v) u.voice = v;
+      u.lang = (v && v.lang) || "pt-BR";
+      u.rate = 0.92; u.pitch = 0.75;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = function () { voiceTried = false; pickVoice(); };
+  }
+
+  /* ---------- destrava o áudio no primeiro toque (iOS) ---------- */
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      jarvisAudio = new Audio();
+      jarvisAudio.preload = "auto";
+      /* WAV silencioso curtíssimo, só para destravar a reprodução no iOS */
+      jarvisAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+      var p = jarvisAudio.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+    if (!greetedByVoice) {
+      greetedByVoice = true;
+      setTimeout(function () { speakDevice(GREETING); }, 350);
+    }
+  }
+  document.addEventListener("pointerdown", unlockAudio, { once: false });
+  document.addEventListener("touchstart", unlockAudio, { once: false });
+
+  function playJarvisAudio(base64) {
+    try {
+      if (!jarvisAudio) jarvisAudio = new Audio();
+      jarvisAudio.src = "data:audio/mp3;base64," + base64;
+      setStatus("FALANDO");
+      var p = jarvisAudio.play();
+      if (p && p.catch) p.catch(function () { setStatus("ONLINE · PV MEGA BRAIN"); });
+      jarvisAudio.onended = function () { setStatus("ONLINE · PV MEGA BRAIN"); };
+    } catch (e) { setStatus("ONLINE · PV MEGA BRAIN"); }
+  }
+
+  /* ---------- gateway ---------- */
+  function buildHistory(currentText) {
+    var out = [];
+    for (var i = messages.length - 1; i >= 0 && out.length < MAX_HIST; i--) {
+      var m = messages[i];
+      if (m.from === "user" && m.text === currentText) continue;
+      out.unshift({ papel: m.from === "user" ? "usuario" : "agente", texto: String(m.text).slice(0, 2000) });
+    }
+    return out.slice(-MAX_HIST);
+  }
+  function gwErrorText(status, data) {
+    var detalhe = (data && typeof data.erro === "string" && data.erro) ? " (" + data.erro.slice(0, 160) + ")" : "";
+    if (status === 400) return "O gateway recusou a pergunta" + detalhe + ". Nada foi enviado à IA.";
+    if (status === 401) return "O gateway ainda exige login. Tente de novo mais tarde.";
+    if (status === 403) return "O gateway recusou o acesso.";
+    if (status === 429) return "O limite de perguntas do dia foi atingido. Tente de novo amanhã.";
+    if (status === 500) return "O gateway não está configurado no servidor. Tente de novo mais tarde.";
+    if (status === 502) return "O provedor de IA não respondeu. Tente de novo em alguns instantes.";
+    if (status === 504) return "A IA demorou demais para responder. Tente de novo.";
+    if (!status) return "Sem conexão com o gateway. Verifique a internet e tente de novo.";
+    return "O gateway respondeu com um erro (HTTP " + status + "). Tente de novo.";
+  }
+  function askGateway(text) {
+    var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = null;
+    if (controller) timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+    var options = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agente: 1, mensagem: text, historico: buildHistory(text), voz: true })
+    };
+    if (controller) options.signal = controller.signal;
+    return fetch(GW_URL, options).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.json()["catch"](function () { return null; }).then(function (data) {
+        return { ok: r.ok, status: r.status, data: data };
+      });
+    })["catch"](function (err) {
+      if (timer) clearTimeout(timer);
+      return { ok: false, status: 0, data: null };
+    });
+  }
+
+  /* ---------- perguntar ---------- */
+  function ask() {
+    if (generating) return;
+    var text = inputEl.value.trim();
+    if (!text) return;
+    if (text.length > MAX_MSG) { alert("A pergunta tem " + text.length + " caracteres e o limite é 2.000."); return; }
+    unlockAudio();
+    generating = true;
+    askBtn.disabled = true;
+    inputEl.value = "";
+    addMessage("user", text);
+    setStatus("PENSANDO...");
+    var typing = document.createElement("div");
+    typing.className = "msg brian typing";
+    typing.textContent = "PV Brian está pensando...";
+    chatEl.appendChild(typing);
+    chatEl.scrollTop = chatEl.scrollHeight;
+    askGateway(text).then(function (res) {
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+      generating = false;
+      askBtn.disabled = false;
+      if (!res.ok || !res.data || typeof res.data.resposta !== "string" || !res.data.resposta.trim()) {
+        var err = gwErrorText(res.status, res.data);
+        addMessage("brian", err);
+        setStatus("ONLINE · PV MEGA BRAIN");
+        return;
+      }
+      var answer = res.data.resposta.trim();
+      addMessage("brian", answer);
+      if (res.data.audio) {
+        playJarvisAudio(res.data.audio);
+      } else {
+        speakDevice(answer);
+      }
+      inputEl.focus();
+    });
+  }
+  askBtn.addEventListener("click", ask);
+  inputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); ask(); }
+  });
+
+  /* ---------- microfone (quando o navegador suporta) ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    micBtn.classList.remove("hidden");
+    var recog = null, listening = false;
+    micBtn.addEventListener("click", function () {
+      unlockAudio();
+      if (listening && recog) { try { recog.stop(); } catch (e) {} return; }
+      try {
+        recog = new SR();
+        recog.lang = "pt-BR";
+        recog.interimResults = false;
+        recog.maxAlternatives = 1;
+        recog.onresult = function (ev) {
+          var t = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+          if (t) { inputEl.value = t; inputEl.focus(); }
+        };
+        recog.onend = function () { listening = false; micBtn.classList.remove("listening"); micBtn.innerHTML = "&micro;"; };
+        recog.onerror = function () { listening = false; micBtn.classList.remove("listening"); micBtn.innerHTML = "&micro;"; };
+        recog.start();
+        listening = true;
+        micBtn.classList.add("listening");
+        micBtn.textContent = "■";
+      } catch (e) {}
+    });
+  }
+
+  /* ---------- início ---------- */
+  loadMessages();
+  if (!messages.length) {
+    messages = [{ from: "brian", text: GREETING }];
+    saveMessages();
+  }
+  renderMessages();
+  inputEl.focus();
+})();
+</script>
+</body>
+</html>
